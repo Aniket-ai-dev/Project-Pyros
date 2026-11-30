@@ -3,7 +3,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import StarsBackground from '../ui/StarsBackground';
-import IntroWarpGate from './IntroWarpGate';
+import SupersonicLaunchLoader from './SupersonicLaunchLoader';
 
 interface EnvSpec {
   id: string;
@@ -294,7 +294,9 @@ export default function ShowcaseHomePortal() {
 
   return (
     <>
-      <IntroWarpGate isVisible={showIntro} onComplete={handleIntroComplete} />
+      {showIntro && (
+        <SupersonicLaunchLoader isVisible={showIntro} onComplete={handleIntroComplete} />
+      )}
       <div className="portal-shell">
       <div className="portal-canvas-bg">
         <StarsBackground count={160} size={1.1} color="#6f7c91" speedX={0.012} speedY={0.006} />
@@ -360,7 +362,7 @@ export default function ShowcaseHomePortal() {
             id="btn-replay-intro"
             className="topbar-btn"
             onClick={handleReplayIntro}
-            title="Replay galaxy warp intro screen"
+            title="Replay supersonic launch intro"
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
               <polygon points="5 3 19 12 5 21 5 3" />
