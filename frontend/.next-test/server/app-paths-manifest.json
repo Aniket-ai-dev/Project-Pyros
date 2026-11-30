@@ -1,0 +1,9 @@
+{
+  "/_not-found/page": "app/_not-found/page.js",
+  "/combustion/page": "app/combustion/page.js",
+  "/mars/page": "app/mars/page.js",
+  "/moon/page": "app/moon/page.js",
+  "/rover/page": "app/rover/page.js",
+  "/station/page": "app/station/page.js",
+  "/page": "app/page.js"
+}
