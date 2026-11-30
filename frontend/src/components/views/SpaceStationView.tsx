@@ -3,6 +3,27 @@
 import React, { useEffect, useRef } from 'react';
 import SimulationTopBar from '../layout/SimulationTopBar';
 import { SpaceStationApp } from '../../station/stationMain.js';
+import '../station/station-terminal.css';
+
+interface SpaceStationViewProps {
+  fontClassName?: string;
+}
+
+const SLIDER_IDS = [
+  'slider-station-oxygen',
+  'slider-station-gravity',
+  'slider-nasa-gravity',
+  'slider-nasa-o2',
+  'slider-nasa-pressure',
+] as const;
+
+const OBSERVED_READOUT_IDS = [
+  'val-oxygen-percent',
+  'val-gravity-g',
+  'val-nasa-gravity',
+  'val-nasa-o2',
+  'val-nasa-pressure',
+] as const;
 
 const STATION_SHORTCUTS = [
   { keys: ['W', 'A', 'S', 'D'], action: 'Translate through module' },
@@ -63,7 +84,7 @@ const O2_BAR_STEPS = [
   { step: 4, o2: 100, badge: '100% Pure', label: '100%', heightPct: 96 },
 ];
 
-export default function SpaceStationView() {
+export default function SpaceStationView({ fontClassName = '' }: SpaceStationViewProps) {
   const appRef = useRef<SpaceStationApp | null>(null);
 
   useEffect(() => {
@@ -75,17 +96,78 @@ export default function SpaceStationView() {
     };
   }, []);
 
+  // Strictly presentation-only CSS --slider-pct sync for muted-lime active track fill
+  useEffect(() => {
+    let rafId: number | null = null;
+
+    const syncSliderTrack = (el: HTMLInputElement | null) => {
+      if (!el) return;
+      const min = parseFloat(el.min || '0');
+      const max = parseFloat(el.max || '100');
+      const val = parseFloat(el.value || '0');
+      const span = max - min;
+      const pct = span > 0 ? Math.min(100, Math.max(0, ((val - min) / span) * 100)) : 0;
+      el.style.setProperty('--slider-pct', `${pct.toFixed(2)}%`);
+    };
+
+    const syncAllSliders = () => {
+      SLIDER_IDS.forEach((id) => {
+        syncSliderTrack(document.getElementById(id) as HTMLInputElement | null);
+      });
+    };
+
+    const scheduleSync = () => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => {
+        rafId = null;
+        syncAllSliders();
+      });
+    };
+
+    syncAllSliders();
+
+    const sliders: HTMLInputElement[] = [];
+    SLIDER_IDS.forEach((id) => {
+      const el = document.getElementById(id) as HTMLInputElement | null;
+      if (el) {
+        el.addEventListener('input', scheduleSync);
+        el.addEventListener('change', scheduleSync);
+        sliders.push(el);
+      }
+    });
+
+    const observer = new MutationObserver(scheduleSync);
+    OBSERVED_READOUT_IDS.forEach((id) => {
+      const target = document.getElementById(id);
+      if (target) {
+        observer.observe(target, { childList: true, characterData: true, subtree: true });
+      }
+    });
+
+    return () => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      observer.disconnect();
+      sliders.forEach((el) => {
+        el.removeEventListener('input', scheduleSync);
+        el.removeEventListener('change', scheduleSync);
+      });
+    };
+  }, []);
+
   return (
-    <div className="sim-viewport-page">
+    <div className={`sim-viewport-page pyros-station-terminal ${fontClassName}`.trim()}>
       <SimulationTopBar
         activeRoute="station"
         envCode="ISS-0G"
         shortcuts={STATION_SHORTCUTS}
+        variant="terminal"
         showExplorerBtn
         showAuditBtn
         showHudToggleBtn
         showResetCamBtn
+        showResetLabel
         showFullscreenBtn
+        showFullscreenLabel
       />
 
       {/* Fullscreen Three.js Canvas */}
@@ -93,30 +175,41 @@ export default function SpaceStationView() {
 
       {/* Reopen Tab (shown when HUD is collapsed) */}
       <button type="button" id="tab-reopen-hud" className="hud-reopen-tab">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="2" />
+          <path d="M9 3v18" />
+          <polyline points="13 9 16 12 13 15" />
+        </svg>
         <span>Open ECLSS HUD</span>
       </button>
 
       {/* Bottom Camera Viewpoint Strip */}
       <div className="viewpoint-strip" role="toolbar" aria-label="Station camera viewpoints">
         <button type="button" className="viewpoint-btn active" data-view="corridor">
-          Corridor
+          <span className="viewpoint-dot" aria-hidden="true" />
+          <span>Corridor</span>
         </button>
         <button type="button" className="viewpoint-btn" data-view="glovebox">
-          Glovebox MSG
+          <span className="viewpoint-dot" aria-hidden="true" />
+          <span>Glovebox MSG</span>
         </button>
         <button type="button" className="viewpoint-btn" data-view="candle">
-          Flame Rig
+          <span className="viewpoint-dot" aria-hidden="true" />
+          <span>Flame Rig</span>
         </button>
         <button type="button" className="viewpoint-btn" data-view="vents">
-          ECLSS Louvers
+          <span className="viewpoint-dot" aria-hidden="true" />
+          <span>ECLSS Louvers</span>
         </button>
         <button type="button" className="viewpoint-btn" data-view="hatch">
-          Crew Hatch
+          <span className="viewpoint-dot" aria-hidden="true" />
+          <span>Crew Hatch</span>
         </button>
       </div>
 
       {/* Left Collapsible Telemetry & Control HUD */}
       <aside id="hud-unified-panel" className="hud-panel-unified">
+        <span className="hud-terminal-notch" aria-hidden="true" />
         <div className="hud-panel-header">
           <div className="hud-panel-title-wrap">
             <span className="hud-panel-title">ISS Destiny &amp; Columbus</span>

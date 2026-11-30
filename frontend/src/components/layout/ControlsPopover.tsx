@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 
 export interface ControlShortcut {
   keys: string[];
@@ -19,6 +19,7 @@ export default function ControlsPopover({
   onToggle,
 }: ControlsPopoverProps) {
   const [internalOpen, setInternalOpen] = useState(false);
+  const wrapRef = useRef<HTMLDivElement | null>(null);
   const open = controlledOpen !== undefined ? controlledOpen : internalOpen;
 
   const toggle = () => {
@@ -41,8 +42,20 @@ export default function ControlsPopover({
     return () => window.removeEventListener('keydown', handleKey);
   }, [open, onToggle]);
 
+  useEffect(() => {
+    if (!open) return;
+    const handlePointerDown = (e: MouseEvent) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
+        if (onToggle) onToggle();
+        else setInternalOpen(false);
+      }
+    };
+    window.addEventListener('mousedown', handlePointerDown);
+    return () => window.removeEventListener('mousedown', handlePointerDown);
+  }, [open, onToggle]);
+
   return (
-    <div className="controls-popover-wrap">
+    <div className="controls-popover-wrap" ref={wrapRef}>
       <button
         type="button"
         className={`topbar-btn ${open ? 'active' : ''}`}

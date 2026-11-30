@@ -10,6 +10,7 @@ interface SimulationTopBarProps {
   activeRoute: SimRouteId;
   envCode: string;
   shortcuts: ControlShortcut[];
+  variant?: 'default' | 'terminal';
   showExplorerBtn?: boolean;
   showAuditBtn?: boolean;
   showGuideBtn?: boolean;
@@ -18,7 +19,9 @@ interface SimulationTopBarProps {
   showHudToggleBtn?: boolean;
   showCombustionDockToggles?: boolean;
   showResetCamBtn?: boolean;
+  showResetLabel?: boolean;
   showFullscreenBtn?: boolean;
+  showFullscreenLabel?: boolean;
 }
 
 const ROUTES: { id: SimRouteId; label: string; href: string }[] = [
@@ -33,6 +36,7 @@ export default function SimulationTopBar({
   activeRoute,
   envCode,
   shortcuts,
+  variant = 'default',
   showExplorerBtn = false,
   showAuditBtn = true,
   showGuideBtn = false,
@@ -41,20 +45,42 @@ export default function SimulationTopBar({
   showHudToggleBtn = true,
   showCombustionDockToggles = false,
   showResetCamBtn = true,
+  showResetLabel = false,
   showFullscreenBtn = true,
+  showFullscreenLabel = false,
 }: SimulationTopBarProps) {
+  const isTerminal = variant === 'terminal';
+
   return (
-    <header className="pyros-topbar">
+    <header className={`pyros-topbar ${isTerminal ? 'pyros-topbar--terminal' : ''}`.trim()}>
       <div className="topbar-brand-group">
         <Link href="/" className="topbar-brand-link" title="Return to Mission Control portal">
-          <img
-            src="/logo.png"
-            alt="Project Pyros mission patch"
-            width={24}
-            height={24}
-            style={{ width: 24, height: 24, borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }}
-          />
-          <span className="topbar-wordmark">Project Pyros</span>
+          {isTerminal ? (
+            <>
+              <span className="topbar-emblem-wrap">
+                <img
+                  src="/logo.png"
+                  alt="Project Pyros mission patch"
+                  width={28}
+                  height={28}
+                  className="topbar-emblem-img"
+                />
+              </span>
+              <span className="topbar-brand-divider" aria-hidden="true" />
+              <span className="topbar-wordmark">Project Pyros</span>
+            </>
+          ) : (
+            <>
+              <img
+                src="/logo.png"
+                alt="Project Pyros mission patch"
+                width={24}
+                height={24}
+                style={{ width: 24, height: 24, borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }}
+              />
+              <span className="topbar-wordmark">Project Pyros</span>
+            </>
+          )}
         </Link>
         <span className="topbar-env-tag">{envCode}</span>
       </div>
@@ -152,7 +178,7 @@ export default function SimulationTopBar({
           <button
             type="button"
             id="btn-reset-cam"
-            className="topbar-btn topbar-btn-icon"
+            className={`topbar-btn ${showResetLabel ? 'topbar-btn-reset' : 'topbar-btn-icon'}`}
             title="Reset viewport camera"
             aria-label="Reset camera"
           >
@@ -160,6 +186,7 @@ export default function SimulationTopBar({
               <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
               <path d="M3 3v5h5" />
             </svg>
+            {showResetLabel && <span className="topbar-btn-label">Reset</span>}
           </button>
         )}
 
@@ -220,13 +247,16 @@ export default function SimulationTopBar({
           <button
             type="button"
             id="btn-fullscreen"
-            className="topbar-btn topbar-btn-icon"
+            className={`topbar-btn ${showFullscreenLabel ? 'topbar-btn-fullscreen' : 'topbar-btn-icon'}`}
             title="Toggle fullscreen"
             aria-label="Toggle fullscreen"
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
               <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
             </svg>
+            {showFullscreenLabel && (
+              <span className="topbar-btn-label topbar-btn-label-wide">Fullscreen</span>
+            )}
           </button>
         )}
       </div>

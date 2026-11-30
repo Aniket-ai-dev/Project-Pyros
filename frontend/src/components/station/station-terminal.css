@@ -1,0 +1,1628 @@
+/* ============================================================================
+   PROJECT PYROS — ISS STATION NASA INDUSTRIAL SCIENTIFIC CONTROL TERMINAL
+   Strictly scoped under .pyros-station-terminal so global styles, 3D WebGL canvas,
+   modals, and other simulation routes remain completely untouched.
+   ============================================================================ */
+
+.pyros-station-terminal {
+  --st-bg-main: #171914;
+  --st-bg-secondary: #20221b;
+  --st-bg-elevated: #272a21;
+  --st-bg-deep: #10120e;
+  --st-cream: #e9dfc3;
+  --st-cream-dim: #cfc7ae;
+  --st-lime: #c4d18b;
+  --st-lime-hover: #d2df9b;
+  --st-olive: #a5b76c;
+  --st-tech-muted: #a7a58f;
+  --st-border: rgba(196, 209, 139, 0.25);
+  --st-border-subtle: rgba(196, 209, 139, 0.14);
+  --st-border-strong: rgba(196, 209, 139, 0.56);
+
+  --st-nominal: #4db882;
+  --st-nominal-soft: rgba(77, 184, 130, 0.14);
+  --st-warning: #e5a03b;
+  --st-warning-soft: rgba(229, 160, 59, 0.14);
+  --st-critical: #e5484d;
+  --st-critical-soft: rgba(229, 72, 77, 0.15);
+  --st-cyan: #38bdf8;
+  --st-cyan-soft: rgba(56, 189, 248, 0.13);
+
+  --st-font-display: var(--font-terminal-display), 'Oswald', 'Roboto Condensed', sans-serif;
+  --st-font-mono: var(--font-terminal-mono), 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --st-font-ui: var(--font-terminal-ui), 'Rajdhani', sans-serif;
+  --st-font-sans: var(--font-terminal-sans), 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  --st-topbar-h: 64px;
+  --st-hud-w: 372px;
+
+  font-family: var(--st-font-sans);
+  color: var(--st-cream);
+}
+
+.pyros-station-terminal .mono,
+.pyros-station-terminal .mono-cell,
+.pyros-station-terminal .cd-kpi-val,
+.pyros-station-terminal .cd-kpi-sub,
+.pyros-station-terminal .cd-slider-val {
+  font-family: var(--st-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.pyros-station-terminal button:focus-visible,
+.pyros-station-terminal a:focus-visible,
+.pyros-station-terminal input:focus-visible,
+.pyros-station-terminal textarea:focus-visible {
+  outline: 2px solid var(--st-lime);
+  outline-offset: 2px;
+}
+
+/* ============================================================================
+   1. TOP NAVIGATION BAR (NASA MISSION CONTROL HEADER)
+   ============================================================================ */
+
+.pyros-station-terminal .pyros-topbar.pyros-topbar--terminal {
+  height: var(--st-topbar-h);
+  padding: env(safe-area-inset-top, 0px) 16px 0;
+  background-color: var(--st-bg-main);
+  background-image: linear-gradient(180deg, rgba(32, 34, 27, 0.72) 0%, rgba(16, 18, 14, 0.96) 100%);
+  border-bottom: 1px solid rgba(196, 209, 139, 0.34);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.36);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pyros-station-terminal .pyros-topbar--terminal::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.04;
+  z-index: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+}
+
+.pyros-station-terminal .pyros-topbar--terminal > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Left: Brand Emblem + Wordmark + ISS-0G Badge */
+.pyros-station-terminal .pyros-topbar--terminal .topbar-brand-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+.pyros-station-terminal .pyros-topbar--terminal .topbar-brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  padding: 4px 8px 4px 4px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.pyros-station-terminal .pyros-topbar--terminal .topbar-brand-link:hover {
+  background: rgba(196, 209, 139, 0.08);
+  border-color: var(--st-border);
+}
+
+.pyros-station-terminal .topbar-emblem-wrap {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1.25px solid rgba(196, 209, 139, 0.52);
+  padding: 2px;
+  background: var(--st-bg-deep);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.pyros-station-terminal .topbar-emblem-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  filter: contrast(1.06) saturate(0.94);
+}
+
+.pyros-station-terminal .topbar-brand-divider {
+  width: 1px;
+  height: 22px;
+  background: var(--st-border);
+  margin: 0 10px;
+  flex-shrink: 0;
+}
+
+.pyros-station-terminal .pyros-topbar--terminal .topbar-wordmark {
+  font-family: var(--st-font-display);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  color: var(--st-cream);
+  white-space: nowrap;
+}
+
+.pyros-station-terminal .pyros-topbar--terminal .topbar-env-tag {
+  font-family: var(--st-font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--st-lime);
+  background: var(--st-bg-deep);
+  padding: 4px 8px;
+  border-radius: 3px;
+  border: 1px solid rgba(196, 209, 139, 0.42);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Center: Environment Tabs */
+.pyros-station-terminal .pyros-topbar--terminal .topbar-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 4px;
+  background: var(--st-bg-deep);
+  border: 1px solid var(--st-border);
+  overflow-x: auto;
+  scrollbar-width: none;
+  min-width: 0;
+}
+
+.pyros-station-terminal .pyros-topbar--terminal .topbar-nav-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 3px;
+  background: transparent;
+  border: 1px solid transparent;
+  font-family: var(--st-font-ui);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.025em;
+  color: var(--st-tech-muted);
+  white-space: nowrap;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.pyros-station-terminal .pyros-topbar--terminal .topbar-nav-item:hover:not(.active) {
+  background: rgba(196, 209, 139, 0.1);
+  border-color: rgba(196, 209, 139, 0.24);
+  color: var(--st-cream);
+}
+
+.pyros-station-terminal .pyros-topbar--terminal .topbar-nav-item.active {
+  background: var(--st-lime);
+  border-color: var(--st-lime);
+  color: var(--st-bg-main);
+}
+
+.pyros-station-terminal .pyros-topbar--terminal .topbar-nav-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(167, 165, 143, 0.58);
+  flex-shrink: 0;
+  transition: background-color 140ms ease;
+}
+
+.pyros-station-terminal .pyros-topbar--terminal .topbar-nav-item:hover:not(.active) .topbar-nav-dot {
+  background: var(--st-olive);
+}
+
+.pyros-station-terminal .pyros-topbar--terminal .topbar-nav-item.active .topbar-nav-dot {
+  background: var(--st-bg-main);
+  box-shadow: 0 0 0 2px rgba(23, 25, 20, 0.18);
+}
+
+/* Right: Station Utilities */
+.pyros-station-terminal .pyros-topbar--terminal .topbar-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.pyros-station-terminal .pyros-topbar--terminal .topbar-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 3px;
+  background: var(--st-bg-secondary);
+  border: 1px solid rgba(196, 209, 139, 0.28);
+  color: var(--st-cream);
+  font-family: var(--st-font-ui);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.025em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.pyros-station-terminal .pyros-topbar--terminal .topbar-btn svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  color: var(--st-olive);
+  transition: color 140ms ease;
+}
+
+.pyros-station-terminal .pyros-topbar--terminal .topbar-btn:hover {
+  background: rgba(196, 209, 139, 0.14);
+  border-color: var(--st-border-strong);
+  color: var(--st-cream);
+}
+
+.pyros-station-terminal .pyros-topbar--terminal .topbar-btn:hover svg {
+  color: var(--st-lime);
+}
+
+/* Inactive HUD button stays dark charcoal */
+.pyros-station-terminal .pyros-topbar--terminal #btn-toggle-hud:not(.active) {
+  background: var(--st-bg-main);
+  border-color: var(--st-border);
+  color: var(--st-tech-muted);
+}
+
+.pyros-station-terminal .pyros-topbar--terminal #btn-toggle-hud:not(.active) svg {
+  color: var(--st-tech-muted);
+}
+
+.pyros-station-terminal .pyros-topbar--terminal #btn-toggle-hud:not(.active):hover {
+  background: var(--st-bg-secondary);
+  color: var(--st-cream);
+}
+
+/* Active HUD & Controls highlight */
+.pyros-station-terminal .pyros-topbar--terminal .topbar-btn.active {
+  background: var(--st-lime);
+  border-color: var(--st-lime);
+  color: var(--st-bg-main);
+}
+
+.pyros-station-terminal .pyros-topbar--terminal .topbar-btn.active svg {
+  color: var(--st-bg-main);
+}
+
+.pyros-station-terminal .pyros-topbar--terminal .topbar-btn.active:hover {
+  background: var(--st-lime-hover);
+  border-color: var(--st-lime-hover);
+  color: var(--st-bg-main);
+}
+
+.pyros-station-terminal .pyros-topbar--terminal .topbar-btn-icon {
+  width: 32px;
+  padding: 0;
+}
+
+@media (max-width: 1379px) {
+  .pyros-station-terminal .pyros-topbar--terminal .topbar-btn-label-wide {
+    display: none;
+  }
+  .pyros-station-terminal .pyros-topbar--terminal .topbar-btn-fullscreen {
+    width: 32px;
+    padding: 0;
+  }
+}
+
+/* Controls Keybinding Popover */
+.pyros-station-terminal .pyros-controls-popover {
+  top: 72px;
+  right: 16px;
+  width: 292px;
+  background-color: var(--st-bg-main);
+  border: 1px solid rgba(196, 209, 139, 0.42);
+  border-radius: 4px;
+  padding: 12px 14px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+  color: var(--st-cream);
+}
+
+.pyros-station-terminal .pyros-controls-popover .popover-header {
+  border-bottom: 1px solid var(--st-border);
+  padding-bottom: 8px;
+  margin-bottom: 9px;
+  font-family: var(--st-font-display);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--st-cream);
+  white-space: nowrap;
+  gap: 10px;
+}
+
+.pyros-station-terminal .pyros-controls-popover .popover-header .kbd-cap {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.pyros-station-terminal .pyros-controls-popover .popover-row {
+  font-family: var(--st-font-sans);
+  font-size: 11.5px;
+  color: var(--st-cream-dim);
+}
+
+.pyros-station-terminal .pyros-controls-popover .kbd-cap {
+  font-family: var(--st-font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: var(--st-bg-deep);
+  border: 1px solid rgba(196, 209, 139, 0.34);
+  color: var(--st-lime);
+}
+
+/* ============================================================================
+   2. LEFT-SIDE ECLSS / ENVIRONMENT HUD
+   ============================================================================ */
+
+.pyros-station-terminal .hud-panel-unified {
+  top: 76px;
+  left: 16px;
+  bottom: 16px;
+  width: var(--st-hud-w);
+  background-color: var(--st-bg-main);
+  background-image: linear-gradient(180deg, rgba(28, 31, 24, 0.98) 0%, rgba(20, 22, 17, 0.98) 100%);
+  border: 1px solid rgba(196, 209, 139, 0.3);
+  border-radius: 4px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  color: var(--st-cream);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pyros-station-terminal .hud-panel-unified::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.04;
+  z-index: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)' opacity='1'/%3E%3C/svg%3E");
+}
+
+.pyros-station-terminal .hud-panel-unified > * {
+  position: relative;
+  z-index: 1;
+}
+
+.pyros-station-terminal .hud-terminal-notch {
+  position: absolute !important;
+  top: 0;
+  left: 0;
+  width: 150px;
+  height: 3px;
+  background: linear-gradient(90deg, var(--st-lime) 0%, var(--st-olive) 68%, transparent 100%);
+  pointer-events: none;
+  z-index: 3 !important;
+}
+
+.pyros-station-terminal .hud-panel-unified.collapsed,
+.pyros-station-terminal .hud-panel-unified.hud-collapsed {
+  transform: translateX(calc(-1 * (var(--st-hud-w) + 32px)));
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Reopen Tab when HUD collapsed */
+.pyros-station-terminal .hud-reopen-tab {
+  top: 76px;
+  left: 16px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 4px;
+  background: var(--st-bg-main);
+  border: 1px solid rgba(196, 209, 139, 0.42);
+  color: var(--st-cream);
+  font-family: var(--st-font-ui);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+}
+
+.pyros-station-terminal .hud-reopen-tab svg {
+  color: var(--st-lime);
+}
+
+.pyros-station-terminal .hud-reopen-tab:hover {
+  background: var(--st-bg-secondary);
+  border-color: var(--st-lime);
+  color: var(--st-lime);
+}
+
+/* Panel Header */
+.pyros-station-terminal .hud-panel-header {
+  padding: 11px 12px;
+  background: #1b1d17;
+  border-bottom: 1px solid var(--st-border);
+  gap: 8px;
+}
+
+.pyros-station-terminal .hud-panel-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.pyros-station-terminal .hud-panel-title {
+  font-family: var(--st-font-display);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--st-cream);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.pyros-station-terminal #nasa-backend-status-pill.hud-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 7px;
+  border-radius: 3px;
+  background: var(--st-bg-deep);
+  border: 1px solid var(--st-border);
+  font-family: var(--st-font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--st-tech-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.pyros-station-terminal #nasa-backend-status-pill.hud-pill::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--st-tech-muted);
+  flex-shrink: 0;
+}
+
+.pyros-station-terminal #nasa-backend-status-pill.hud-pill.online {
+  background: rgba(196, 209, 139, 0.1);
+  border-color: rgba(196, 209, 139, 0.45);
+  color: var(--st-lime);
+}
+
+.pyros-station-terminal #nasa-backend-status-pill.hud-pill.online::before {
+  background: var(--st-lime);
+  box-shadow: 0 0 0 2px rgba(196, 209, 139, 0.22);
+  animation: st-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes st-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.48; }
+}
+
+.pyros-station-terminal .hud-collapse-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 3px;
+  background: var(--st-bg-secondary);
+  border: 1px solid var(--st-border);
+  color: var(--st-cream-dim);
+  flex-shrink: 0;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.pyros-station-terminal .hud-collapse-btn:hover {
+  background: rgba(196, 209, 139, 0.14);
+  border-color: var(--st-lime);
+  color: var(--st-lime);
+}
+
+/* Internal Navigation Tabs */
+.pyros-station-terminal .cd-tabs-header {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  padding: 7px 10px;
+  background: #131510;
+  border-bottom: 1px solid var(--st-border);
+}
+
+.pyros-station-terminal .cd-tab-btn {
+  height: 29px;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--st-cream-dim);
+  font-family: var(--st-font-ui);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.pyros-station-terminal .cd-tab-btn:hover:not(.active) {
+  background: rgba(196, 209, 139, 0.08);
+  border-color: rgba(196, 209, 139, 0.22);
+  color: var(--st-cream);
+}
+
+.pyros-station-terminal .cd-tab-btn.active {
+  background: var(--st-lime);
+  border-color: var(--st-lime);
+  color: var(--st-bg-main);
+}
+
+/* Scrollable HUD Body & Slim Industrial Scrollbar */
+.pyros-station-terminal .cd-tabs-body {
+  padding: 10px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(165, 183, 108, 0.35) transparent;
+}
+
+.pyros-station-terminal .cd-tabs-body::-webkit-scrollbar {
+  width: 5px;
+}
+
+.pyros-station-terminal .cd-tabs-body::-webkit-scrollbar-thumb {
+  background: rgba(165, 183, 108, 0.32);
+  border-radius: 2px;
+}
+
+.pyros-station-terminal .cd-tabs-body::-webkit-scrollbar-thumb:hover {
+  background: rgba(196, 209, 139, 0.52);
+}
+
+.pyros-station-terminal .cd-tab-pane {
+  gap: 9px;
+}
+
+/* Cards & Section Headers */
+.pyros-station-terminal .cd-kpi-row {
+  gap: 8px;
+}
+
+.pyros-station-terminal .cd-kpi-card,
+.pyros-station-terminal .cd-chart-card,
+.pyros-station-terminal .cd-control-card,
+.pyros-station-terminal .mission-active-card,
+.pyros-station-terminal .scenario-result-card {
+  background: var(--st-bg-secondary);
+  border: 1px solid var(--st-border);
+  border-radius: 4px;
+  padding: 10px 11px;
+  gap: 8px;
+}
+
+.pyros-station-terminal .cd-kpi-card {
+  gap: 5px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.pyros-station-terminal .cd-kpi-top {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 5px;
+  min-width: 0;
+  width: 100%;
+}
+
+.pyros-station-terminal .cd-kpi-label {
+  font-family: var(--st-font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--st-tech-muted);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.pyros-station-terminal .cd-kpi-val {
+  font-family: var(--st-font-mono);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--st-cream);
+}
+
+.pyros-station-terminal .cd-kpi-sub {
+  font-family: var(--st-font-mono);
+  font-size: 10px;
+  line-height: 1.3;
+  color: var(--st-tech-muted);
+}
+
+.pyros-station-terminal .cd-section-title {
+  font-family: var(--st-font-display);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--st-cream);
+}
+
+.pyros-station-terminal .cd-section-badge {
+  font-family: var(--st-font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: var(--st-bg-deep);
+  border: 1px solid rgba(196, 209, 139, 0.34);
+  color: var(--st-lime);
+  white-space: nowrap;
+}
+
+.pyros-station-terminal .cd-section-hint {
+  font-family: var(--st-font-sans);
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--st-cream-dim);
+}
+
+/* Status Pills (Cabin O2 & Gravity Field) */
+.pyros-station-terminal .cd-trend-pill {
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-family: var(--st-font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  background: var(--st-bg-deep);
+  border: 1px solid var(--st-border);
+  color: var(--st-cream-dim);
+  white-space: nowrap;
+}
+
+.pyros-station-terminal .cd-trend-pill.nominal,
+.pyros-station-terminal .cd-trend-pill.success,
+.pyros-station-terminal .cd-trend-pill.online {
+  background: var(--st-nominal-soft);
+  border-color: rgba(77, 184, 130, 0.35);
+  color: var(--st-nominal);
+}
+
+.pyros-station-terminal .cd-trend-pill.warn,
+.pyros-station-terminal .cd-trend-pill.warning {
+  background: var(--st-warning-soft);
+  border-color: rgba(229, 160, 59, 0.42);
+  color: var(--st-warning);
+}
+
+.pyros-station-terminal .cd-trend-pill.crit,
+.pyros-station-terminal .cd-trend-pill.critical,
+.pyros-station-terminal .cd-trend-pill.danger {
+  background: var(--st-critical-soft);
+  border-color: rgba(229, 72, 77, 0.42);
+  color: var(--st-critical);
+}
+
+.pyros-station-terminal .cd-trend-pill.info {
+  background: var(--st-bg-deep);
+  border: 1px solid rgba(196, 209, 139, 0.28);
+  color: var(--st-cream);
+}
+
+/* Flatten inner #badge-gravity-status so no box-inside-box occurs */
+.pyros-station-terminal #badge-gravity-status {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  font-family: var(--st-font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--st-cream);
+}
+
+.pyros-station-terminal #badge-gravity-status.nominal {
+  color: var(--st-nominal);
+}
+
+.pyros-station-terminal #badge-gravity-status.eva {
+  color: var(--st-cyan);
+}
+
+.pyros-station-terminal #badge-gravity-status.critical {
+  color: var(--st-critical);
+}
+
+/* Gas Composition Scientific Plot Panel */
+.pyros-station-terminal .cd-donut-card {
+  background-color: var(--st-bg-deep);
+  background-image:
+    linear-gradient(to right, rgba(165, 183, 108, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(165, 183, 108, 0.07) 1px, transparent 1px);
+  background-size: 20px 20px;
+  border: 1px solid rgba(196, 209, 139, 0.28);
+  border-radius: 4px;
+  padding: 10px 11px;
+  gap: 10px;
+}
+
+.pyros-station-terminal .cd-donut-svg-wrap {
+  width: 92px;
+  height: 92px;
+}
+
+.pyros-station-terminal .cd-donut-svg circle:first-child {
+  stroke: rgba(196, 209, 139, 0.14);
+}
+
+.pyros-station-terminal .cd-donut-center strong {
+  font-family: var(--st-font-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--st-cream);
+}
+
+.pyros-station-terminal .cd-donut-center span {
+  font-family: var(--st-font-mono);
+  font-size: 9.5px;
+  color: var(--st-tech-muted);
+}
+
+.pyros-station-terminal .cd-legend-item {
+  font-family: var(--st-font-mono);
+  font-size: 11px;
+  color: var(--st-cream-dim);
+}
+
+.pyros-station-terminal .cd-legend-item > .mono {
+  color: var(--st-cream);
+  font-weight: 500;
+}
+
+.pyros-station-terminal .cd-legend-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+}
+
+/* Sliders & Oxygen Fraction Controls */
+.pyros-station-terminal .cd-slider-box {
+  gap: 7px;
+}
+
+.pyros-station-terminal .cd-slider-head {
+  font-size: 11.5px;
+}
+
+.pyros-station-terminal .cd-slider-head .label-text {
+  font-family: var(--st-font-sans);
+  font-weight: 500;
+  color: var(--st-cream);
+}
+
+.pyros-station-terminal .cd-slider-val {
+  font-family: var(--st-font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--st-lime);
+}
+
+.pyros-station-terminal .cd-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 5px;
+  border-radius: 2px;
+  background: linear-gradient(
+    90deg,
+    var(--st-lime) 0%,
+    var(--st-lime) var(--slider-pct, 21%),
+    var(--st-bg-deep) var(--slider-pct, 21%),
+    var(--st-bg-deep) 100%
+  );
+  border: 1px solid rgba(196, 209, 139, 0.26);
+  cursor: pointer;
+}
+
+.pyros-station-terminal .cd-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 15px;
+  border-radius: 2px;
+  background: var(--st-lime);
+  border: 1.5px solid var(--st-bg-main);
+  box-shadow: 0 0 0 1px rgba(196, 209, 139, 0.6);
+  cursor: pointer;
+  transition: background-color 120ms ease, transform 120ms ease;
+}
+
+.pyros-station-terminal .cd-range::-webkit-slider-thumb:hover {
+  background: var(--st-lime-hover);
+  transform: scale(1.06);
+}
+
+.pyros-station-terminal .cd-range::-moz-range-thumb {
+  width: 12px;
+  height: 15px;
+  border-radius: 2px;
+  background: var(--st-lime);
+  border: 1.5px solid var(--st-bg-main);
+  box-shadow: 0 0 0 1px rgba(196, 209, 139, 0.6);
+  cursor: pointer;
+}
+
+/* Outlined Industrial Preset & Action Chips */
+.pyros-station-terminal .cd-chip-row {
+  gap: 5px;
+}
+
+.pyros-station-terminal .o2-preset-btn,
+.pyros-station-terminal .gravity-preset-btn,
+.pyros-station-terminal .light-mode-btn,
+.pyros-station-terminal .cd-mini-btn,
+.pyros-station-terminal .nasa-preset-btn,
+.pyros-station-terminal .scenario-chip-btn {
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 3px;
+  background: var(--st-bg-main);
+  border: 1px solid var(--st-border);
+  color: var(--st-cream);
+  font-family: var(--st-font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.pyros-station-terminal .o2-preset-btn:hover,
+.pyros-station-terminal .gravity-preset-btn:hover,
+.pyros-station-terminal .light-mode-btn:hover,
+.pyros-station-terminal .cd-mini-btn:hover,
+.pyros-station-terminal .nasa-preset-btn:hover,
+.pyros-station-terminal .scenario-chip-btn:hover {
+  background: rgba(196, 209, 139, 0.12);
+  border-color: var(--st-border-strong);
+  color: var(--st-cream);
+}
+
+.pyros-station-terminal .o2-preset-btn.active,
+.pyros-station-terminal .gravity-preset-btn.active,
+.pyros-station-terminal .light-mode-btn.active,
+.pyros-station-terminal .cd-mini-btn.active,
+.pyros-station-terminal .nasa-preset-btn.active {
+  background: var(--st-lime);
+  border-color: var(--st-lime);
+  color: var(--st-bg-main);
+  font-weight: 700;
+}
+
+/* 5-Column Stepped O2 Scale (fixes 4-col wrap bug) */
+.pyros-station-terminal .cd-bar-chart-row {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+  height: 88px;
+  padding: 7px 6px 5px;
+  border-radius: 3px;
+  background: var(--st-bg-deep);
+  border: 1px solid var(--st-border-subtle);
+}
+
+.pyros-station-terminal .cd-bar-col {
+  gap: 3px;
+}
+
+.pyros-station-terminal .cd-bar-badge {
+  font-family: var(--st-font-mono);
+  font-size: 8.5px;
+  line-height: 1.1;
+  color: var(--st-tech-muted);
+  white-space: nowrap;
+}
+
+.pyros-station-terminal .cd-bar-fill {
+  border-radius: 2px 2px 1px 1px;
+  background: rgba(165, 183, 108, 0.12);
+  border: 1px solid rgba(196, 209, 139, 0.22);
+}
+
+.pyros-station-terminal .cd-bar-col:hover:not(.active) .cd-bar-fill {
+  background: rgba(196, 209, 139, 0.22);
+  border-color: rgba(196, 209, 139, 0.44);
+}
+
+.pyros-station-terminal .cd-bar-col.active .cd-bar-fill {
+  background: rgba(196, 209, 139, 0.36);
+  border-color: var(--st-lime);
+}
+
+.pyros-station-terminal .cd-bar-col.active .cd-bar-badge,
+.pyros-station-terminal .cd-bar-col.active .cd-bar-label {
+  color: var(--st-lime);
+  font-weight: 600;
+}
+
+.pyros-station-terminal .cd-bar-label {
+  font-family: var(--st-font-mono);
+  font-size: 9.5px;
+  color: var(--st-tech-muted);
+}
+
+/* Alert Banners */
+.pyros-station-terminal .o2-alert-banner {
+  padding: 7px 9px;
+  border-radius: 3px;
+  font-family: var(--st-font-sans);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+.pyros-station-terminal .o2-alert-banner.nominal {
+  background: var(--st-nominal-soft);
+  border-color: rgba(77, 184, 130, 0.32);
+  color: #8ee0b5;
+}
+
+.pyros-station-terminal .o2-alert-banner.warning {
+  background: var(--st-warning-soft);
+  border-color: rgba(229, 160, 59, 0.4);
+  color: #f3c173;
+}
+
+.pyros-station-terminal .o2-alert-banner.critical {
+  background: var(--st-critical-soft);
+  border-color: rgba(229, 72, 77, 0.44);
+  color: #f79b9e;
+}
+
+.pyros-station-terminal .o2-alert-banner.eva {
+  background: var(--st-cyan-soft);
+  border-color: rgba(56, 189, 248, 0.38);
+  color: #8ad8fb;
+}
+
+/* Hardware Data Table */
+.pyros-station-terminal .cd-data-table {
+  font-size: 11.5px;
+}
+
+.pyros-station-terminal .cd-data-table td {
+  padding: 5px 4px;
+  border-bottom: 1px solid var(--st-border-subtle);
+  color: var(--st-cream-dim);
+}
+
+.pyros-station-terminal .cd-data-table tr:last-child td {
+  border-bottom: none;
+}
+
+.pyros-station-terminal .cd-data-table td.mono-cell {
+  color: var(--st-cream);
+  font-weight: 500;
+}
+
+.pyros-station-terminal .cd-sub-row {
+  font-size: 11.5px;
+  color: var(--st-cream-dim);
+  padding-top: 2px;
+}
+
+.pyros-station-terminal .tag-pill,
+.pyros-station-terminal .tag-pill-sm {
+  border-radius: 3px;
+  font-family: var(--st-font-mono);
+  font-size: 9.5px;
+  background: var(--st-bg-deep);
+  border: 1px solid var(--st-border);
+  color: var(--st-cream-dim);
+}
+
+.pyros-station-terminal .tag-pill.badge-red {
+  background: var(--st-critical-soft);
+  border-color: rgba(229, 72, 77, 0.42);
+  color: #f79b9e;
+}
+
+/* Tab 2: Missions */
+.pyros-station-terminal .mission-active-card {
+  border-color: rgba(196, 209, 139, 0.45);
+  background: linear-gradient(180deg, rgba(196, 209, 139, 0.08) 0%, var(--st-bg-secondary) 100%);
+}
+
+.pyros-station-terminal .mission-active-name {
+  font-family: var(--st-font-ui);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--st-cream);
+}
+
+.pyros-station-terminal .mission-active-desc {
+  font-family: var(--st-font-mono);
+  font-size: 10.5px;
+  color: var(--st-lime);
+}
+
+.pyros-station-terminal .mission-item-card {
+  background: var(--st-bg-secondary);
+  border: 1px solid var(--st-border);
+  border-radius: 4px;
+  padding: 9px 10px;
+}
+
+.pyros-station-terminal .mission-item-card:hover {
+  background: var(--st-bg-elevated);
+  border-color: var(--st-border-strong);
+}
+
+.pyros-station-terminal .mission-item-card.active {
+  border-color: var(--st-lime);
+  background: rgba(196, 209, 139, 0.12);
+}
+
+.pyros-station-terminal .mission-item-title {
+  font-family: var(--st-font-ui);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--st-cream);
+}
+
+.pyros-station-terminal .mission-badge {
+  font-family: var(--st-font-mono);
+  font-size: 9.5px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: var(--st-bg-deep);
+  border: 1px solid var(--st-border);
+  color: var(--st-lime);
+}
+
+/* Tab 3: Combustion Roper Plot */
+.pyros-station-terminal #roper-chart-svg {
+  background-color: var(--st-bg-deep);
+  background-image:
+    linear-gradient(to right, rgba(165, 183, 108, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(165, 183, 108, 0.07) 1px, transparent 1px);
+  background-size: 18px 18px;
+  border: 1px solid var(--st-border);
+  border-radius: 3px;
+}
+
+/* Tab 4: Scenario SI */
+.pyros-station-terminal .scenario-input {
+  background: var(--st-bg-deep);
+  border: 1px solid var(--st-border);
+  border-radius: 3px;
+  color: var(--st-cream);
+  font-family: var(--st-font-sans);
+  font-size: 11.5px;
+}
+
+.pyros-station-terminal .scenario-input::placeholder {
+  color: var(--st-tech-muted);
+}
+
+.pyros-station-terminal .scenario-input:focus {
+  border-color: var(--st-lime);
+}
+
+.pyros-station-terminal .btn-analyze-primary,
+.pyros-station-terminal .btn-simulate-cta {
+  height: 34px;
+  border-radius: 3px;
+  background: var(--st-lime);
+  border: 1px solid var(--st-bg-main);
+  color: var(--st-bg-main);
+  font-family: var(--st-font-ui);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.pyros-station-terminal .btn-analyze-primary:hover:not(:disabled),
+.pyros-station-terminal .btn-simulate-cta:hover:not(:disabled) {
+  background: var(--st-lime-hover);
+  filter: none;
+}
+
+.pyros-station-terminal .btn-secondary-inline {
+  height: 32px;
+  border-radius: 3px;
+  background: var(--st-bg-main);
+  border: 1px solid var(--st-border);
+  color: var(--st-cream);
+  font-family: var(--st-font-ui);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.pyros-station-terminal .btn-secondary-inline:hover {
+  background: rgba(196, 209, 139, 0.12);
+  border-color: var(--st-lime);
+}
+
+.pyros-station-terminal .bound-param-name,
+.pyros-station-terminal .ranked-inv-title {
+  font-family: var(--st-font-ui);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--st-cream);
+}
+
+.pyros-station-terminal .bound-basis-text,
+.pyros-station-terminal .ranked-inv-justification,
+.pyros-station-terminal .insight-body-text {
+  font-family: var(--st-font-sans);
+  font-size: 11.5px;
+  color: var(--st-cream-dim);
+}
+
+.pyros-station-terminal .bound-confidence-row {
+  font-family: var(--st-font-mono);
+  font-size: 10px;
+  color: var(--st-tech-muted);
+}
+
+.pyros-station-terminal .physics-bound-item {
+  border-bottom-color: var(--st-border-subtle);
+}
+
+.pyros-station-terminal .bound-val-badge {
+  color: var(--st-lime);
+}
+
+.pyros-station-terminal .score-pill,
+.pyros-station-terminal .source-badge,
+.pyros-station-terminal .transparency-pill {
+  background: var(--st-bg-deep);
+  border: 1px solid var(--st-border);
+  border-radius: 3px;
+  color: var(--st-cream-dim);
+}
+
+.pyros-station-terminal .transparency-pill.pill-direct {
+  background: var(--st-nominal-soft);
+  border-color: rgba(77, 184, 130, 0.34);
+  color: var(--st-nominal);
+}
+
+.pyros-station-terminal .transparency-pill.pill-telemetry {
+  background: var(--st-cyan-soft);
+  border-color: rgba(56, 189, 248, 0.34);
+  color: var(--st-cyan);
+}
+
+.pyros-station-terminal .transparency-pill.pill-derived {
+  background: var(--st-warning-soft);
+  border-color: rgba(229, 160, 59, 0.38);
+  color: var(--st-warning);
+}
+
+.pyros-station-terminal .ranked-inv-card {
+  background: var(--st-bg-deep);
+  border-color: var(--st-border);
+  border-radius: 3px;
+}
+
+.pyros-station-terminal .ranked-inv-card:hover {
+  border-color: var(--st-lime);
+}
+
+.pyros-station-terminal .sim-status-banner {
+  background: var(--st-bg-deep);
+  border-color: var(--st-border);
+  border-radius: 3px;
+  color: var(--st-cream-dim);
+}
+
+.pyros-station-terminal .sim-status-banner.status-active {
+  background: rgba(196, 209, 139, 0.12);
+  border-color: var(--st-lime);
+  color: var(--st-lime);
+}
+
+.pyros-station-terminal .sim-status-banner.status-override {
+  background: var(--st-warning-soft);
+  border-color: rgba(229, 160, 59, 0.42);
+  color: var(--st-warning);
+}
+
+/* ============================================================================
+   3. BOTTOM STATION LOCATION NAVIGATION BAR
+   ============================================================================ */
+
+.pyros-station-terminal .viewpoint-strip {
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  left: 404px;
+  right: 16px;
+  max-width: calc(100vw - 420px);
+  padding: 4px;
+  gap: 4px;
+  background-color: var(--st-bg-main);
+  background-image: linear-gradient(180deg, rgba(28, 31, 24, 0.96) 0%, rgba(16, 18, 14, 0.98) 100%);
+  border: 1px solid rgba(196, 209, 139, 0.34);
+  border-radius: 4px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+  transition: left 220ms cubic-bezier(0.22, 1, 0.36, 1), max-width 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pyros-station-terminal:has(.hud-panel-unified.collapsed) .viewpoint-strip,
+.pyros-station-terminal:has(.hud-panel-unified.hud-collapsed) .viewpoint-strip {
+  left: 16px;
+  max-width: calc(100vw - 32px);
+}
+
+.pyros-station-terminal .viewpoint-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 13px;
+  border-radius: 3px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--st-cream-dim);
+  font-family: var(--st-font-ui);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.025em;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.pyros-station-terminal .viewpoint-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(167, 165, 143, 0.58);
+  flex-shrink: 0;
+  transition: background-color 140ms ease;
+}
+
+.pyros-station-terminal .viewpoint-btn:hover:not(.active) {
+  background: rgba(196, 209, 139, 0.1);
+  border-color: rgba(196, 209, 139, 0.28);
+  color: var(--st-cream);
+}
+
+.pyros-station-terminal .viewpoint-btn:hover:not(.active) .viewpoint-dot {
+  background: var(--st-olive);
+}
+
+.pyros-station-terminal .viewpoint-btn.active {
+  background: var(--st-lime);
+  border-color: var(--st-lime);
+  color: var(--st-bg-main);
+}
+
+.pyros-station-terminal .viewpoint-btn.active .viewpoint-dot {
+  background: var(--st-bg-main);
+  box-shadow: 0 0 0 2px rgba(23, 25, 20, 0.16);
+}
+
+/* ============================================================================
+   4. RESPONSIVE BREAKPOINTS (TABLET 768–1279px & MOBILE <= 767px)
+   ============================================================================ */
+
+@media (min-width: 768px) and (max-width: 1279px) {
+  .pyros-station-terminal {
+    --st-topbar-h: 58px;
+    --st-hud-w: 344px;
+  }
+
+  .pyros-station-terminal .hud-panel-title {
+    font-size: 13.5px;
+    letter-spacing: 0.025em;
+  }
+
+  .pyros-station-terminal #nasa-backend-status-pill.hud-pill {
+    font-size: 9px;
+    padding: 2px 6px;
+  }
+
+  .pyros-station-terminal .pyros-topbar.pyros-topbar--terminal {
+    padding: 0 12px;
+    gap: 8px;
+  }
+
+  .pyros-station-terminal .topbar-emblem-wrap {
+    width: 30px;
+    height: 30px;
+  }
+
+  .pyros-station-terminal .topbar-brand-divider {
+    height: 18px;
+    margin: 0 8px;
+  }
+
+  .pyros-station-terminal .pyros-topbar--terminal .topbar-wordmark {
+    display: inline-block;
+    font-size: 16px;
+  }
+
+  .pyros-station-terminal .pyros-topbar--terminal .topbar-env-tag {
+    display: inline-flex;
+    font-size: 10px;
+    padding: 3px 6px;
+  }
+
+  .pyros-station-terminal .pyros-topbar--terminal .topbar-nav-item {
+    height: 28px;
+    padding: 0 8px;
+    font-size: 12px;
+    gap: 5px;
+  }
+
+  .pyros-station-terminal .pyros-topbar--terminal .topbar-tools {
+    gap: 4px;
+  }
+
+  .pyros-station-terminal .pyros-topbar--terminal .topbar-btn {
+    height: 30px;
+    padding: 0 7px;
+    font-size: 11.5px;
+    gap: 4px;
+  }
+
+  .pyros-station-terminal .pyros-topbar--terminal .topbar-btn svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  .pyros-station-terminal .pyros-topbar--terminal .topbar-btn-label {
+    display: inline;
+  }
+
+  .pyros-station-terminal .pyros-topbar--terminal .topbar-btn-label-wide {
+    display: none;
+  }
+
+  .pyros-station-terminal .pyros-topbar--terminal .topbar-btn-fullscreen {
+    width: 30px;
+    padding: 0;
+  }
+
+  .pyros-station-terminal .pyros-controls-popover {
+    top: 66px;
+    right: 12px;
+  }
+
+  .pyros-station-terminal .hud-panel-unified {
+    top: 68px;
+    left: 12px;
+    bottom: 12px;
+  }
+
+  .pyros-station-terminal .hud-reopen-tab {
+    top: 68px;
+    left: 12px;
+  }
+
+  .pyros-station-terminal .viewpoint-strip {
+    bottom: 12px;
+    left: 368px;
+    right: 12px;
+    max-width: calc(100vw - 380px);
+  }
+
+  .pyros-station-terminal .viewpoint-btn {
+    height: 30px;
+    padding: 0 9px;
+    font-size: 12px;
+    gap: 5px;
+  }
+}
+
+@media (max-width: 767px) {
+  .pyros-station-terminal {
+    --st-topbar-h: 82px;
+  }
+
+  /* Compact 2-tier mobile header preserving identity, all 5 envs, and all 6 tools */
+  .pyros-station-terminal .pyros-topbar.pyros-topbar--terminal {
+    height: auto;
+    min-height: 76px;
+    padding: calc(6px + env(safe-area-inset-top, 0px)) 8px 6px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    row-gap: 6px;
+    column-gap: 4px;
+    align-items: center;
+  }
+
+  .pyros-station-terminal .pyros-topbar--terminal .topbar-brand-group {
+    grid-column: 1;
+    grid-row: 1;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .pyros-station-terminal .pyros-topbar--terminal .topbar-brand-link {
+    padding: 2px 2px 2px 1px;
+    flex-shrink: 0;
+  }
+
+  .pyros-station-terminal .topbar-emblem-wrap {
+    width: 24px;
+    height: 24px;
+  }
+
+  .pyros-station-terminal .topbar-brand-divider {
+    height: 14px;
+    margin: 0 4px;
+  }
+
+  .pyros-station-terminal .pyros-topbar--terminal .topbar-wordmark {
+    display: inline-block;
+    font-size: 12px;
+    letter-spacing: 0.02em;
+  }
+
+  .pyros-station-terminal .pyros-topbar--terminal .topbar-env-tag {
+    display: inline-flex;
+    font-size: 8.5px;
+    padding: 2px 4px;
+    letter-spacing: 0.03em;
+  }
+
+  .pyros-station-terminal .pyros-topbar--terminal .topbar-tools {
+    grid-column: 2;
+    grid-row: 1;
+    gap: 2.5px;
+  }
+
+  .pyros-station-terminal .pyros-topbar--terminal .topbar-btn {
+    width: 25px;
+    height: 25px;
+    padding: 0;
+  }
+
+  .pyros-station-terminal .pyros-topbar--terminal .topbar-btn svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .pyros-station-terminal .pyros-topbar--terminal .topbar-btn-label {
+    display: none;
+  }
+
+  .pyros-station-terminal .pyros-topbar--terminal .topbar-nav-links {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: 100%;
+    justify-content: space-between;
+    padding: 2px;
+    gap: 2px;
+  }
+
+  .pyros-station-terminal .pyros-topbar--terminal .topbar-nav-item {
+    flex: 1 0 auto;
+    justify-content: center;
+    height: 26px;
+    padding: 0 7px;
+    font-size: 11.5px;
+    gap: 4px;
+  }
+
+  .pyros-station-terminal .pyros-topbar--terminal .topbar-nav-dot {
+    width: 4px;
+    height: 4px;
+  }
+
+  .pyros-station-terminal .pyros-controls-popover {
+    top: calc(86px + env(safe-area-inset-top, 0px));
+    right: 10px;
+    width: min(276px, calc(100vw - 20px));
+  }
+
+  /* Responsive bottom sheet HUD leaving upper 55%+ of 3D station clearly visible */
+  .pyros-station-terminal .hud-panel-unified {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: min(41vh, 352px);
+    border-radius: 6px 6px 0 0;
+    border-left: none;
+    border-right: none;
+    border-bottom: none;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .pyros-station-terminal .hud-panel-unified.collapsed,
+  .pyros-station-terminal .hud-panel-unified.hud-collapsed {
+    transform: translateY(104%);
+    opacity: 0;
+  }
+
+  /* Reopen pill cleanly top-left beneath mobile header when collapsed */
+  .pyros-station-terminal .hud-reopen-tab {
+    top: calc(88px + env(safe-area-inset-top, 0px));
+    bottom: auto;
+    left: 10px;
+    height: 30px;
+    padding: 0 10px;
+    font-size: 11.5px;
+  }
+
+  /* Keep Bottom Location Navigation Strip at the bottom, above mobile HUD when expanded */
+  .pyros-station-terminal .viewpoint-strip {
+    top: auto;
+    left: 10px;
+    right: 10px;
+    width: auto;
+    max-width: calc(100vw - 20px);
+    bottom: calc(min(41vh, 352px) + 8px);
+    justify-content: flex-start;
+    overflow-x: auto;
+    transition: bottom 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .pyros-station-terminal:has(.hud-panel-unified.collapsed) .viewpoint-strip,
+  .pyros-station-terminal:has(.hud-panel-unified.hud-collapsed) .viewpoint-strip {
+    left: 10px;
+    right: 10px;
+    max-width: calc(100vw - 20px);
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .pyros-station-terminal .hud-panel-header .hud-panel-title {
+    font-size: 14px;
+    letter-spacing: 0.03em;
+  }
+
+  .pyros-station-terminal .viewpoint-btn {
+    height: 28px;
+    padding: 0 8px;
+    font-size: 11px;
+    gap: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pyros-station-terminal #nasa-backend-status-pill.hud-pill.online::before {
+    animation: none;
+  }
+
+  .pyros-station-terminal .hud-panel-unified,
+  .pyros-station-terminal .viewpoint-strip,
+  .pyros-station-terminal .topbar-btn,
+  .pyros-station-terminal .topbar-nav-item,
+  .pyros-station-terminal .cd-tab-btn,
+  .pyros-station-terminal .viewpoint-btn,
+  .pyros-station-terminal .o2-preset-btn,
+  .pyros-station-terminal .gravity-preset-btn,
+  .pyros-station-terminal .light-mode-btn,
+  .pyros-station-terminal .cd-mini-btn,
+  .pyros-station-terminal .nasa-preset-btn,
+  .pyros-station-terminal .cd-range::-webkit-slider-thumb {
+    transition: none;
+  }
+}
