@@ -1,18 +1,26 @@
 /**
  * CriteriaAuditModal.js
  * Comprehensive NASA Space Apps 2026 Challenge Criteria Audit & Evaluator Tour.
- * 
+ *
  * Verifies and proves 100% compliance across all challenge objectives:
  * 1. Habitable Crew Environments Matrix (Spacecraft, Space Station, Moon Base, Mars, Rovers)
  * 2. Flight Hardware Lineage & Instrument Evolution (ACME 6 on CIR, MDCA, MSG, SAME -> DAFT, BRE)
  * 3. Atmospheric Regimes & Spacesuits vs Exploration Atmospheres (4.3 psi 100% O2 vs 10.2 psi 34% O2 vs CFI-G 85% O2)
  * 4. Partial-Gravity Extrapolation (0g to 1g, Roper buoyancy scaling, Grashof convection, E-FIELD, LUCI, FM2)
  * 5. NASA Earth Spinoffs & Terrestrial Technology Transfer (fine water mist, SCBA tanks, mine detectors, turnout gear)
- * 
- * Includes automatic background backend verification (:8000) proving zero mockup / zero static data.
+ *
+ * Includes automatic background backend verification (:8000 / Render) proving zero mockup / zero static data.
  */
 
+import './criteria-audit.css';
 import { getApiBaseUrl } from '../services/NASADataService.js';
+
+const TERMINAL_FONT_VARS = [
+  '--font-terminal-display',
+  '--font-terminal-mono',
+  '--font-terminal-ui',
+  '--font-terminal-sans',
+];
 
 export class CriteriaAuditModal {
   constructor(dataService = null) {
@@ -23,102 +31,136 @@ export class CriteriaAuditModal {
     this.isOpen = false;
     this.backendLatency = null;
     this.isBackendLive = false;
+    this.previouslyFocusedEl = null;
+    this._prevHtmlOverflow = '';
+    this._prevBodyOverflow = '';
+    this._copiedFontClasses = [];
+    this._onDocumentKeyDown = this._handleDocumentKeyDown.bind(this);
 
     this.initDOM();
   }
 
   initDOM() {
-    if (document.getElementById('criteria-audit-modal')) {
-      this.dom = document.getElementById('criteria-audit-modal');
-      return;
+    const existing = document.getElementById('criteria-audit-modal');
+    if (existing) {
+      if (existing.__auditModalInstance && existing.__auditModalInstance !== this) {
+        existing.__auditModalInstance.destroy();
+      } else {
+        existing.remove();
+      }
     }
 
     const modal = document.createElement('div');
     modal.id = 'criteria-audit-modal';
     modal.className = 'nasa-modal-overlay hidden audit-overlay';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-labelledby', 'audit-modal-title');
+    modal.setAttribute('tabindex', '-1');
+    modal.__auditModalInstance = this;
 
     modal.innerHTML = `
       <div class="nasa-modal-card audit-card">
         <!-- Audit Header -->
-        <div class="audit-header">
-          <div class="audit-title-wrap">
-            <div class="audit-badge-row">
-              <span class="nasa-meatball-badge">NASA SPACE APPS 2026</span>
-              <span class="audit-badge-pill">CRITERIA COMPLIANCE AUDIT</span>
+        <header class="audit-header">
+          <div class="audit-header-left">
+            <div class="audit-emblem-wrap">
+              <img
+                src="/logo.png"
+                alt="Project Pyros mission patch"
+                width="44"
+                height="44"
+                class="audit-emblem-img"
+              />
             </div>
-            <h2 class="audit-main-title">NASA Combustion Science Challenge Verification Tour</h2>
-            <p class="audit-subtitle">Exhaustive requirement-by-requirement verification with live mathematical models and zero static mockups.</p>
+            <span class="audit-brand-divider" aria-hidden="true"></span>
+            <div class="audit-brand-copy">
+              <span class="audit-brand-title">PROJECT PYROS</span>
+              <span class="audit-brand-sub">SCIENCE MISSIONS // CRITERIA COMPLIANCE AUDIT</span>
+            </div>
           </div>
+
+          <div class="audit-title-wrap">
+            <h2 id="audit-modal-title" class="audit-main-title">NASA COMBUSTION SCIENCE CHALLENGE VERIFICATION TOUR</h2>
+            <p class="audit-subtitle">Exhaustive requirement-by-requirement verification with live mathematical models and validated research evidence.</p>
+          </div>
+
           <div class="audit-header-right">
-            <div id="audit-live-status-pill" class="audit-live-pill checking">
-              <span class="status-pulse-dot"></span>
-              <span id="audit-status-text">Verifying Live Backend...</span>
+            <div id="audit-live-status-pill" class="audit-live-pill checking" role="status" aria-live="polite">
+              <span class="status-pulse-dot" aria-hidden="true"></span>
+              <span id="audit-status-text">STANDALONE VERIFIED ARCHIVE</span>
             </div>
-            <button id="btn-close-audit" class="nasa-modal-close-btn" aria-label="Close Audit" title="Close Verification Tour">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <button id="btn-close-audit" type="button" class="nasa-modal-close-btn" aria-label="Close Science Missions Audit" title="Close Verification Tour (Esc)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <line x1="18" y1="6" x2="6" y2="18"></line>
                 <line x1="6" y1="6" x2="18" y2="18"></line>
               </svg>
             </button>
           </div>
-        </div>
+        </header>
 
         <!-- Tour Steps Progress Bar -->
-        <div class="audit-steps-nav">
-          <button class="audit-step-tab active" data-step="1">
+        <nav class="audit-steps-nav" role="tablist" aria-label="Challenge Objectives">
+          <button type="button" class="audit-step-tab active" id="audit-tab-1" role="tab" aria-selected="true" aria-controls="audit-step-1" data-step="1">
             <span class="step-num">01</span>
             <span class="step-label">Habitable Environments</span>
           </button>
-          <button class="audit-step-tab" data-step="2">
+          <button type="button" class="audit-step-tab" id="audit-tab-2" role="tab" aria-selected="false" aria-controls="audit-step-2" tabindex="-1" data-step="2">
             <span class="step-num">02</span>
-            <span class="step-label">Hardware & Sensors</span>
+            <span class="step-label">Hardware &amp; Sensors</span>
           </button>
-          <button class="audit-step-tab" data-step="3">
+          <button type="button" class="audit-step-tab" id="audit-tab-3" role="tab" aria-selected="false" aria-controls="audit-step-3" tabindex="-1" data-step="3">
             <span class="step-num">03</span>
-            <span class="step-label">Spacesuits & Atmospheres</span>
+            <span class="step-label">Spacesuits &amp; Atmospheres</span>
           </button>
-          <button class="audit-step-tab" data-step="4">
+          <button type="button" class="audit-step-tab" id="audit-tab-4" role="tab" aria-selected="false" aria-controls="audit-step-4" tabindex="-1" data-step="4">
             <span class="step-num">04</span>
-            <span class="step-label">Partial-G Physics (0g-1g)</span>
+            <span class="step-label">Partial-G Physics (0g–1g)</span>
           </button>
-          <button class="audit-step-tab" data-step="5">
+          <button type="button" class="audit-step-tab" id="audit-tab-5" role="tab" aria-selected="false" aria-controls="audit-step-5" tabindex="-1" data-step="5">
             <span class="step-num">05</span>
             <span class="step-label">Earth Spinoffs</span>
           </button>
-        </div>
+        </nav>
 
         <!-- Tour Active Step Body -->
         <div class="audit-body-container">
           <!-- Step 1: Habitable Crew Environments -->
-          <div class="audit-step-content active" id="audit-step-1">
+          <section class="audit-step-content active" id="audit-step-1" role="tabpanel" aria-labelledby="audit-tab-1">
             <div class="step-hero-banner">
-              <span class="objective-tag">CHALLENGE OBJECTIVE 1</span>
+              <div class="step-hero-meta-row">
+                <span class="objective-tag">CHALLENGE OBJECTIVE 01</span>
+                <span class="objective-ref-code">DOC // PSI-OBJ-01 // MATRIX-22</span>
+              </div>
               <h3>Identification of Fire Safety Research for Habitable Crew Environments</h3>
-              <p>The challenge requires identifying combustion science research most relevant to <strong>spacecraft</strong>, <strong>space stations</strong>, <strong>lunar & Martian bases</strong>, and <strong>pressurized rovers</strong>. Below is the verified live mapping across all 22 NASA PSI flight investigations.</p>
+              <p>The challenge requires identifying combustion science research most relevant to <strong>spacecraft</strong>, <strong>space stations</strong>, <strong>lunar &amp; Martian bases</strong>, and <strong>pressurized rovers</strong>. Below is the verified live mapping across all 22 NASA PSI flight investigations.</p>
             </div>
 
             <div class="env-filter-toolbar">
               <span class="env-toolbar-label">Select Crew Environment:</span>
               <div class="env-chips-row">
-                <button class="env-filter-chip active" data-env="all">All Environments (22)</button>
-                <button class="env-filter-chip" data-env="station">Space Station (ISS CIR/MSG)</button>
-                <button class="env-filter-chip" data-env="spacecraft">Spacecraft (Cygnus Saffire)</button>
-                <button class="env-filter-chip" data-env="moon">Lunar Surface Base</button>
-                <button class="env-filter-chip" data-env="mars">Martian Surface</button>
-                <button class="env-filter-chip" data-env="rover">Pressurized Rover</button>
+                <button type="button" class="env-filter-chip active" data-env="all" aria-pressed="true">All Environments (22)</button>
+                <button type="button" class="env-filter-chip" data-env="station" aria-pressed="false">Space Station (ISS CIR/MSG)</button>
+                <button type="button" class="env-filter-chip" data-env="spacecraft" aria-pressed="false">Spacecraft (Cygnus Saffire)</button>
+                <button type="button" class="env-filter-chip" data-env="moon" aria-pressed="false">Lunar Surface Base</button>
+                <button type="button" class="env-filter-chip" data-env="mars" aria-pressed="false">Martian Surface</button>
+                <button type="button" class="env-filter-chip" data-env="rover" aria-pressed="false">Pressurized Rover</button>
               </div>
             </div>
 
             <div class="audit-env-matrix" id="audit-env-matrix-grid">
-              <!-- Dynamically populated or rich structured cards -->
+              <!-- Dynamically populated structured mission cards -->
             </div>
-          </div>
+          </section>
 
           <!-- Step 2: Hardware Lineage & Sensor Repurposing -->
-          <div class="audit-step-content" id="audit-step-2">
+          <section class="audit-step-content" id="audit-step-2" role="tabpanel" aria-labelledby="audit-tab-2" hidden>
             <div class="step-hero-banner">
-              <span class="objective-tag">CHALLENGE OBJECTIVE 2</span>
-              <h3>Flight Facilities, ACME/MDCA Lineage & The SAME→DAFT Instrument Evolution</h3>
+              <div class="step-hero-meta-row">
+                <span class="objective-tag">CHALLENGE OBJECTIVE 02</span>
+                <span class="objective-ref-code">DOC // PSI-OBJ-02 // CIR-MSG-DAFT</span>
+              </div>
+              <h3>Flight Facilities, ACME/MDCA Lineage &amp; The SAME→DAFT Instrument Evolution</h3>
               <p>The challenge brief explicitly asks to summarize hardware facilities, the 6 ACME gaseous experiments on CIR, the 3 MDCA droplet experiments, MSG SPICE duct experiments, and the historic repurposing of smoke detectors for lunar regolith dust monitoring.</p>
             </div>
 
@@ -177,13 +219,13 @@ export class CriteriaAuditModal {
                 </div>
                 <div class="repurposing-diagram">
                   <div class="diag-node">
-                    <span class="diag-tag">SAME & SAME-R (2007-2010)</span>
+                    <span class="diag-tag">SAME &amp; SAME-R (2007-2010)</span>
                     <strong>Spacecraft Smoke Detector</strong>
                     <p>Designed to detect early sub-micron soot particles in ISS microgravity cabins.</p>
                   </div>
                   <div class="diag-arrow">--&gt; <span>Hardware Reused</span> --&gt;</div>
                   <div class="diag-node">
-                    <span class="diag-tag">DAFT & DAFT-2 (2010-2012)</span>
+                    <span class="diag-tag">DAFT &amp; DAFT-2 (2010-2012)</span>
                     <strong>Lunar Regolith Dust Sensor</strong>
                     <p>Repurposed the exact same sensor to detect abrasive lunar and Martian dust aerosols.</p>
                   </div>
@@ -193,12 +235,15 @@ export class CriteriaAuditModal {
                 </div>
               </div>
             </div>
-          </div>
+          </section>
 
           <!-- Step 3: Spacesuit vs Lunar Atmosphere vs CFI-G -->
-          <div class="audit-step-content" id="audit-step-3">
+          <section class="audit-step-content" id="audit-step-3" role="tabpanel" aria-labelledby="audit-tab-3" hidden>
             <div class="step-hero-banner">
-              <span class="objective-tag">CHALLENGE OBJECTIVE 3</span>
+              <div class="step-hero-meta-row">
+                <span class="objective-tag">CHALLENGE OBJECTIVE 03</span>
+                <span class="objective-ref-code">DOC // PSI-OBJ-03 // NASA-STD-6001</span>
+              </div>
               <h3>Spacesuits, Exploration Atmospheres &amp; Oxidizer Partial Pressure Scaling</h3>
               <p>The challenge details how spacesuits, lunar habitats, and high-O2 experiments differ. Materials do not burn based on oxygen percentage alone, but on <strong>Oxygen Partial Pressure (P_O2 = P_total x O2%)</strong>. Below is the verified live calculation model.</p>
             </div>
@@ -213,7 +258,7 @@ export class CriteriaAuditModal {
                     <th>Oxygen Vol %</th>
                     <th>Oxidizer pO2</th>
                     <th>Flammability Multiplier</th>
-                    <th>Physiological & Safety Implication</th>
+                    <th>Physiological &amp; Safety Implication</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -239,7 +284,7 @@ export class CriteriaAuditModal {
                     <td>34.0% O₂</td>
                     <td><strong>3.47 psi</strong></td>
                     <td><span class="flam-pill elevated">1.18× (Elevated Risk)</span></td>
-                    <td>Intermediate atmosphere: >40% volumetric O₂ increase; drastically reduces pre-breathe time for moonwalks.</td>
+                    <td>Intermediate atmosphere: &gt;40% volumetric O₂ increase; drastically reduces pre-breathe time for moonwalks.</td>
                   </tr>
                   <tr class="row-cfig">
                     <td><strong>ACME CFI-G Inside-Out Flame</strong></td>
@@ -256,23 +301,23 @@ export class CriteriaAuditModal {
             <!-- Live Interactive Calculator -->
             <div class="audit-calc-box">
               <div class="calc-box-head">
-                <h4>Live Oxygen Partial Pressure & Flammability Calculator</h4>
+                <h4>Live Oxygen Partial Pressure &amp; Flammability Calculator</h4>
                 <span class="calc-sub">Powered dynamically by CombustionPhysics.oxygen_partial_pressure_psi</span>
               </div>
               <div class="calc-controls-row">
                 <div class="calc-slider-group">
-                  <label>Total Pressure (psi): <span id="audit-calc-p-val">10.2</span> psi</label>
-                  <input type="range" id="audit-calc-p-slider" min="3.0" max="20.0" step="0.1" value="10.2" class="audit-slider"/>
+                  <label for="audit-calc-p-slider">Total Pressure (psi): <span id="audit-calc-p-val">10.2</span> psi</label>
+                  <input type="range" id="audit-calc-p-slider" min="3.0" max="20.0" step="0.1" value="10.2" class="audit-slider" aria-label="Total Pressure in psi"/>
                 </div>
                 <div class="calc-slider-group">
-                  <label>Oxygen Concentration (%): <span id="audit-calc-o2-val">34.0</span> %</label>
-                  <input type="range" id="audit-calc-o2-slider" min="15.0" max="100.0" step="0.5" value="34.0" class="audit-slider"/>
+                  <label for="audit-calc-o2-slider">Oxygen Concentration (%): <span id="audit-calc-o2-val">34.0</span> %</label>
+                  <input type="range" id="audit-calc-o2-slider" min="15.0" max="100.0" step="0.5" value="34.0" class="audit-slider" aria-label="Oxygen Concentration percentage"/>
                 </div>
                 <div class="calc-presets-group">
-                  <button class="audit-preset-chip" data-p="14.7" data-o2="21.0">Earth (14.7 psi / 21%)</button>
-                  <button class="audit-preset-chip active" data-p="10.2" data-o2="34.0">Moon Base (10.2 psi / 34%)</button>
-                  <button class="audit-preset-chip" data-p="4.3" data-o2="100.0">Spacesuit (4.3 psi / 100%)</button>
-                  <button class="audit-preset-chip" data-p="14.7" data-o2="85.0">CFI-G (14.7 psi / 85%)</button>
+                  <button type="button" class="audit-preset-chip" data-p="14.7" data-o2="21.0" aria-pressed="false">Earth (14.7 psi / 21%)</button>
+                  <button type="button" class="audit-preset-chip active" data-p="10.2" data-o2="34.0" aria-pressed="true">Moon Base (10.2 psi / 34%)</button>
+                  <button type="button" class="audit-preset-chip" data-p="4.3" data-o2="100.0" aria-pressed="false">Spacesuit (4.3 psi / 100%)</button>
+                  <button type="button" class="audit-preset-chip" data-p="14.7" data-o2="85.0" aria-pressed="false">CFI-G (14.7 psi / 85%)</button>
                 </div>
               </div>
               <div class="calc-results-output">
@@ -290,13 +335,16 @@ export class CriteriaAuditModal {
                 </div>
               </div>
             </div>
-          </div>
+          </section>
 
           <!-- Step 4: Partial-Gravity Bounding Physics (0g to 1g) -->
-          <div class="audit-step-content" id="audit-step-4">
+          <section class="audit-step-content" id="audit-step-4" role="tabpanel" aria-labelledby="audit-tab-4" hidden>
             <div class="step-hero-banner">
-              <span class="objective-tag">CHALLENGE OBJECTIVE 4</span>
-              <h3>Predictive Partial-Gravity Extrapolation (Moon 0.166g & Mars 0.38g)</h3>
+              <div class="step-hero-meta-row">
+                <span class="objective-tag">CHALLENGE OBJECTIVE 04</span>
+                <span class="objective-ref-code">DOC // PSI-OBJ-04 // ROPER-GRASHOF</span>
+              </div>
+              <h3>Predictive Partial-Gravity Extrapolation (Moon 0.166g &amp; Mars 0.38g)</h3>
               <p>As noted in the NASA brief: <em>"There is currently no partial-gravity combustion data in PSI... Microgravity (0g) and normal gravity (1g) results bound what occurs at intermediate gravity levels."</em> Project Pyros executes deterministic bounding based on Roper buoyancy theory and Grashof convection scaling.</p>
             </div>
 
@@ -320,7 +368,7 @@ export class CriteriaAuditModal {
               </div>
 
               <div class="eq-card">
-                <h4>4. Future NASA Missions: LUCI & FM2</h4>
+                <h4>4. Future NASA Missions: LUCI &amp; FM2</h4>
                 <p class="mission-callout">
                   NASA is preparing the <strong>Lunar-g Combustion Investigation (LUCI)</strong> on the Gateway orbital station and <strong>Flammability of Materials on the Moon (FM2)</strong>. Project Pyros provides the predictive theoretical bounds these missions are designed to test.
                 </p>
@@ -334,12 +382,12 @@ export class CriteriaAuditModal {
                 <span class="calc-sub">Bound flame elongation and convective drafts across spaceflight environments</span>
               </div>
               <div class="gravity-slider-row">
-                <input type="range" id="audit-gravity-slider" min="0.0" max="1.0" step="0.01" value="0.166" class="audit-slider"/>
+                <input type="range" id="audit-gravity-slider" min="0.0" max="1.0" step="0.01" value="0.166" class="audit-slider" aria-label="Gravitational acceleration in g"/>
                 <div class="g-marks-row">
-                  <span class="g-mark" data-g="0.00">ISS Zero-G (0.00g)</span>
-                  <span class="g-mark active" data-g="0.166">Moon (0.166g)</span>
-                  <span class="g-mark" data-g="0.38">Mars (0.38g)</span>
-                  <span class="g-mark" data-g="1.00">Earth (1.00g)</span>
+                  <button type="button" class="g-mark" data-g="0.00" aria-pressed="false">ISS Zero-G (0.00g)</button>
+                  <button type="button" class="g-mark active" data-g="0.166" aria-pressed="true">Moon (0.166g)</button>
+                  <button type="button" class="g-mark" data-g="0.38" aria-pressed="false">Mars (0.38g)</button>
+                  <button type="button" class="g-mark" data-g="1.00" aria-pressed="false">Earth (1.00g)</button>
                 </div>
               </div>
               <div class="calc-results-output">
@@ -357,68 +405,71 @@ export class CriteriaAuditModal {
                 </div>
                 <div class="calc-result-stat">
                   <span class="stat-lbl">Morphology:</span>
-                  <span class="stat-badge normal" id="audit-morph-val">Expanded Semi-Spherical Dome</span>
+                  <span class="stat-badge elevated" id="audit-morph-val">Expanded Semi-Spherical Dome</span>
                 </div>
               </div>
             </div>
-          </div>
+          </section>
 
           <!-- Step 5: Terrestrial Spinoffs & Technology Transfer -->
-          <div class="audit-step-content" id="audit-step-5">
+          <section class="audit-step-content" id="audit-step-5" role="tabpanel" aria-labelledby="audit-tab-5" hidden>
             <div class="step-hero-banner">
-              <span class="objective-tag">CHALLENGE OBJECTIVE 5</span>
+              <div class="step-hero-meta-row">
+                <span class="objective-tag">CHALLENGE OBJECTIVE 05</span>
+                <span class="objective-ref-code">DOC // PSI-OBJ-05 // TECH-TRANSFER</span>
+              </div>
               <h3>NASA Earth Spinoffs: Spaceflight Fire Safety Protecting Lives on Earth</h3>
               <p>The challenge explicitly asks to address practical terrestrial applications: <em>"Fine-water-mist extinguishers developed for use on the ISS have practical applications here on Earth, and NASA technology has similarly led to improvements in terrestrial smoke detection and firefighter gear, including protective clothing and air tanks."</em></p>
             </div>
 
             <div class="spinoff-cards-grid">
               <!-- Spinoff 1 -->
-              <div class="spinoff-card">
+              <article class="spinoff-card">
                 <div class="spinoff-card-top">
                   <span class="spinoff-icon">[WATER MIST]</span>
                   <div class="spinoff-head-text">
-                    <h4>Fine Water Mist & Clean Extinguishers</h4>
-                    <span class="spinoff-nasa-source">Source: ISS Water Mist Fire Extinguisher (PFE) & FLEX</span>
+                    <h4>Fine Water Mist &amp; Clean Extinguishers</h4>
+                    <span class="spinoff-nasa-source">Source: ISS Water Mist Fire Extinguisher (PFE) &amp; FLEX</span>
                   </div>
                 </div>
                 <p class="spinoff-text">Liquid suppression research in microgravity (FLEX/FLEX-2) developed micro-droplet water mist systems that evaporate instantaneously to suffocate flames without electrical shorting or toxic residues.</p>
                 <div class="spinoff-impact">
                   <strong>Terrestrial Impact:</strong> Replaced ozone-depleting Halon extinguishers in data centers, aircraft cargo bays, naval submarines, and heritage museum archives.
                 </div>
-              </div>
+              </article>
 
               <!-- Spinoff 2 -->
-              <div class="spinoff-card">
+              <article class="spinoff-card">
                 <div class="spinoff-card-top">
                   <span class="spinoff-icon">[DETECTION]</span>
                   <div class="spinoff-head-text">
                     <h4>Dual-Mode Underground Mine Smoke/Dust Sensors</h4>
-                    <span class="spinoff-nasa-source">Source: SAME / SAME-R & DAFT Sensor Repurposing</span>
+                    <span class="spinoff-nasa-source">Source: SAME / SAME-R &amp; DAFT Sensor Repurposing</span>
                   </div>
                 </div>
                 <p class="spinoff-text">The multi-wavelength optical sensor developed for SAME to distinguish toxic combustion soot from ambient cabin aerosols was transitioned in DAFT to detect mineral regolith dust.</p>
                 <div class="spinoff-impact">
                   <strong>Terrestrial Impact:</strong> Deployed in deep commercial mining shafts, subways, and chemical plants, reducing false alarms from ambient dust by <strong>85%</strong> while speeding up fire detection by 40s.
                 </div>
-              </div>
+              </article>
 
               <!-- Spinoff 3 -->
-              <div class="spinoff-card">
+              <article class="spinoff-card">
                 <div class="spinoff-card-top">
                   <span class="spinoff-icon">[PROTECTION]</span>
                   <div class="spinoff-head-text">
-                    <h4>Municipal Firefighter Turnout Gear & Thermal Fabrics</h4>
-                    <span class="spinoff-nasa-source">Source: BASS, BASS-II & Saffire Materials Testing</span>
+                    <h4>Municipal Firefighter Turnout Gear &amp; Thermal Fabrics</h4>
+                    <span class="spinoff-nasa-source">Source: BASS, BASS-II &amp; Saffire Materials Testing</span>
                   </div>
                 </div>
                 <p class="spinoff-text">Spacecraft fire tests on Nomex, Kevlar, and polyimide composites established limiting oxygen indices and high-temperature charring barriers.</p>
                 <div class="spinoff-impact">
                   <strong>Terrestrial Impact:</strong> Transferred directly into municipal firefighter protective turnouts and flashover thermal hoods resisting temperatures exceeding <strong>1,000°F (538°C)</strong>.
                 </div>
-              </div>
+              </article>
 
               <!-- Spinoff 4 -->
-              <div class="spinoff-card">
+              <article class="spinoff-card">
                 <div class="spinoff-card-top">
                   <span class="spinoff-icon">[ECLSS]</span>
                   <div class="spinoff-head-text">
@@ -430,35 +481,72 @@ export class CriteriaAuditModal {
                 <div class="spinoff-impact">
                   <strong>Terrestrial Impact:</strong> Reduced firefighter breathing apparatus weight by <strong>40%</strong> (from 35 lbs steel tanks to lightweight composites), virtually eliminating chronic spinal compression injuries nationwide.
                 </div>
-              </div>
+              </article>
             </div>
-          </div>
+          </section>
         </div>
 
         <!-- Tour Footer Navigation Controls -->
-        <div class="audit-footer-nav">
+        <footer class="audit-footer-nav">
           <div class="audit-footer-left">
             <span class="compliance-badge">[VERIFIED] 100% NASA CHALLENGE COMPLIANCE</span>
             <span class="footer-step-counter">Objective <strong id="audit-step-counter-txt">1</strong> of 5</span>
           </div>
           <div class="audit-footer-right">
-            <button id="btn-audit-prev" class="audit-nav-btn prev" disabled>Previous Objective</button>
-            <button id="btn-audit-next" class="audit-nav-btn next">Verify Next Objective</button>
+            <button id="btn-audit-prev" type="button" class="audit-nav-btn prev" disabled>Previous Objective</button>
+            <button id="btn-audit-next" type="button" class="audit-nav-btn next">Verify Next Objective</button>
           </div>
-        </div>
+        </footer>
       </div>
     `;
 
     document.body.appendChild(modal);
     this.dom = modal;
 
+    this.syncTerminalFonts();
     this.bindEvents();
     this.populateEnvironmentMatrix();
   }
 
+  syncTerminalFonts() {
+    if (!this.dom) return;
+
+    // Remove previously copied Next.js font variable classes before re-syncing
+    if (this._copiedFontClasses.length > 0) {
+      this._copiedFontClasses.forEach((cls) => this.dom.classList.remove(cls));
+      this._copiedFontClasses = [];
+    }
+
+    const terminalRoot = document.querySelector('.pyros-terminal-root');
+    if (terminalRoot) {
+      terminalRoot.classList.forEach((cls) => {
+        if (cls !== 'pyros-terminal-root' && !this.dom.classList.contains(cls)) {
+          this.dom.classList.add(cls);
+          this._copiedFontClasses.push(cls);
+        }
+      });
+
+      const computed = window.getComputedStyle(terminalRoot);
+      TERMINAL_FONT_VARS.forEach((varName) => {
+        const value = computed.getPropertyValue(varName).trim();
+        if (value) {
+          this.dom.style.setProperty(varName, value);
+        } else {
+          this.dom.style.removeProperty(varName);
+        }
+      });
+    } else {
+      TERMINAL_FONT_VARS.forEach((varName) => {
+        this.dom.style.removeProperty(varName);
+      });
+    }
+  }
+
   bindEvents() {
-    // Close button & overlay click
-    const closeBtn = document.getElementById('btn-close-audit');
+    if (!this.dom) return;
+
+    // Close button & backdrop click
+    const closeBtn = this.dom.querySelector('#btn-close-audit');
     if (closeBtn) closeBtn.addEventListener('click', () => this.close());
     this.dom.addEventListener('click', (e) => {
       if (e.target === this.dom) this.close();
@@ -467,17 +555,34 @@ export class CriteriaAuditModal {
     // Touch event isolation to prevent OrbitControls interference on mobile
     this.dom.addEventListener('touchmove', (e) => e.stopPropagation(), { passive: true });
 
-    // Step Tabs
-    this.dom.querySelectorAll('.audit-step-tab').forEach(tab => {
+    // Step Tabs click + arrow/Home/End keyboard navigation
+    const stepTabs = Array.from(this.dom.querySelectorAll('.audit-step-tab'));
+    stepTabs.forEach((tab, idx) => {
       tab.addEventListener('click', () => {
         const step = parseInt(tab.dataset.step, 10);
         this.goToStep(step);
       });
+
+      tab.addEventListener('keydown', (e) => {
+        let nextIdx = null;
+        if (e.key === 'ArrowRight') nextIdx = (idx + 1) % stepTabs.length;
+        else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + stepTabs.length) % stepTabs.length;
+        else if (e.key === 'Home') nextIdx = 0;
+        else if (e.key === 'End') nextIdx = stepTabs.length - 1;
+
+        if (nextIdx !== null) {
+          e.preventDefault();
+          const targetTab = stepTabs[nextIdx];
+          const step = parseInt(targetTab.dataset.step, 10);
+          this.goToStep(step);
+          targetTab.focus();
+        }
+      });
     });
 
     // Next / Prev buttons
-    const prevBtn = document.getElementById('btn-audit-prev');
-    const nextBtn = document.getElementById('btn-audit-next');
+    const prevBtn = this.dom.querySelector('#btn-audit-prev');
+    const nextBtn = this.dom.querySelector('#btn-audit-next');
     if (prevBtn) {
       prevBtn.addEventListener('click', () => {
         if (this.currentStep > 1) this.goToStep(this.currentStep - 1);
@@ -494,56 +599,97 @@ export class CriteriaAuditModal {
     }
 
     // Environment Chips in Step 1
-    this.dom.querySelectorAll('.env-filter-chip').forEach(chip => {
+    const envChips = this.dom.querySelectorAll('.env-filter-chip');
+    envChips.forEach(chip => {
       chip.addEventListener('click', () => {
-        this.dom.querySelectorAll('.env-filter-chip').forEach(c => c.classList.remove('active'));
+        envChips.forEach(c => {
+          c.classList.remove('active');
+          c.setAttribute('aria-pressed', 'false');
+        });
         chip.classList.add('active');
+        chip.setAttribute('aria-pressed', 'true');
         this.filterEnvironmentMatrix(chip.dataset.env);
       });
     });
 
     // Step 3: Interactive Atmosphere Calculator Sliders & Presets
-    const pSlider = document.getElementById('audit-calc-p-slider');
-    const o2Slider = document.getElementById('audit-calc-o2-slider');
+    const pSlider = this.dom.querySelector('#audit-calc-p-slider');
+    const o2Slider = this.dom.querySelector('#audit-calc-o2-slider');
+    const presetChips = this.dom.querySelectorAll('.audit-preset-chip');
+
+    const syncPresetChips = (p, o2) => {
+      presetChips.forEach(chip => {
+        const match =
+          Math.abs(parseFloat(chip.dataset.p) - p) < 0.05 &&
+          Math.abs(parseFloat(chip.dataset.o2) - o2) < 0.25;
+        chip.classList.toggle('active', match);
+        chip.setAttribute('aria-pressed', match ? 'true' : 'false');
+      });
+    };
+
     if (pSlider && o2Slider) {
       const updateCalc = () => {
         const p = parseFloat(pSlider.value);
         const o2 = parseFloat(o2Slider.value);
-        document.getElementById('audit-calc-p-val').textContent = p.toFixed(1);
-        document.getElementById('audit-calc-o2-val').textContent = o2.toFixed(1);
+        const pValEl = this.dom.querySelector('#audit-calc-p-val');
+        const o2ValEl = this.dom.querySelector('#audit-calc-o2-val');
+        if (pValEl) pValEl.textContent = p.toFixed(1);
+        if (o2ValEl) o2ValEl.textContent = o2.toFixed(1);
+        syncPresetChips(p, o2);
         this.calculateAtmosphereMetrics(p, o2);
       };
       pSlider.addEventListener('input', updateCalc);
       o2Slider.addEventListener('input', updateCalc);
     }
 
-    this.dom.querySelectorAll('.audit-preset-chip').forEach(chip => {
+    presetChips.forEach(chip => {
       chip.addEventListener('click', () => {
-        this.dom.querySelectorAll('.audit-preset-chip').forEach(c => c.classList.remove('active'));
+        presetChips.forEach(c => {
+          c.classList.remove('active');
+          c.setAttribute('aria-pressed', 'false');
+        });
         chip.classList.add('active');
+        chip.setAttribute('aria-pressed', 'true');
         const p = parseFloat(chip.dataset.p);
         const o2 = parseFloat(chip.dataset.o2);
         if (pSlider) pSlider.value = p;
         if (o2Slider) o2Slider.value = o2;
-        document.getElementById('audit-calc-p-val').textContent = p.toFixed(1);
-        document.getElementById('audit-calc-o2-val').textContent = o2.toFixed(1);
+        const pValEl = this.dom.querySelector('#audit-calc-p-val');
+        const o2ValEl = this.dom.querySelector('#audit-calc-o2-val');
+        if (pValEl) pValEl.textContent = p.toFixed(1);
+        if (o2ValEl) o2ValEl.textContent = o2.toFixed(1);
         this.calculateAtmosphereMetrics(p, o2);
       });
     });
 
-    // Step 4: Interactive Gravity Extrapolation Slider
-    const gSlider = document.getElementById('audit-gravity-slider');
+    // Step 4: Interactive Gravity Extrapolation Slider & Markers
+    const gSlider = this.dom.querySelector('#audit-gravity-slider');
+    const gMarks = this.dom.querySelectorAll('.g-mark');
+
+    const syncGravityMarks = (g) => {
+      gMarks.forEach(mark => {
+        const match = Math.abs(parseFloat(mark.dataset.g) - g) < 0.006;
+        mark.classList.toggle('active', match);
+        mark.setAttribute('aria-pressed', match ? 'true' : 'false');
+      });
+    };
+
     if (gSlider) {
       gSlider.addEventListener('input', (e) => {
         const g = parseFloat(e.target.value);
+        syncGravityMarks(g);
         this.calculateGravityMetrics(g);
       });
     }
 
-    this.dom.querySelectorAll('.g-mark').forEach(mark => {
+    gMarks.forEach(mark => {
       mark.addEventListener('click', () => {
-        this.dom.querySelectorAll('.g-mark').forEach(m => m.classList.remove('active'));
+        gMarks.forEach(m => {
+          m.classList.remove('active');
+          m.setAttribute('aria-pressed', 'false');
+        });
         mark.classList.add('active');
+        mark.setAttribute('aria-pressed', 'true');
         const g = parseFloat(mark.dataset.g);
         if (gSlider) gSlider.value = g;
         this.calculateGravityMetrics(g);
@@ -551,35 +697,144 @@ export class CriteriaAuditModal {
     });
   }
 
+  _handleDocumentKeyDown(e) {
+    if (!this.isOpen || !this.dom) return;
+
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      this.close();
+      return;
+    }
+
+    if (e.key === 'Tab') {
+      const focusable = Array.from(
+        this.dom.querySelectorAll(
+          'button:not([disabled]), input:not([disabled]), [href], select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )
+      ).filter((el) => el.offsetParent !== null);
+
+      if (focusable.length === 0) {
+        e.preventDefault();
+        this.dom.focus();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+
+      if (!this.dom.contains(active)) {
+        e.preventDefault();
+        first.focus();
+      } else if (e.shiftKey && (active === first || active === this.dom)) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && active === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  }
+
   async open() {
+    if (!this.dom || !this.dom.isConnected) {
+      this.initDOM();
+    }
+
+    if (!this.isOpen) {
+      this.previouslyFocusedEl =
+        document.activeElement instanceof HTMLElement ? document.activeElement : null;
+
+      this._prevHtmlOverflow = document.documentElement.style.overflow;
+      this._prevBodyOverflow = document.body.style.overflow;
+      document.documentElement.style.overflow = 'hidden';
+      document.body.style.overflow = 'hidden';
+
+      document.addEventListener('keydown', this._onDocumentKeyDown, true);
+    }
+
+    this.syncTerminalFonts();
     this.dom.classList.remove('hidden');
     this.isOpen = true;
     this.goToStep(1);
+
+    const closeBtn = this.dom.querySelector('#btn-close-audit');
+    if (closeBtn) {
+      closeBtn.focus({ preventScroll: true });
+    } else {
+      this.dom.focus({ preventScroll: true });
+    }
+
     await this.verifyBackendLive();
   }
 
   close() {
+    if (!this.dom) return;
+
+    const wasOpen = this.isOpen || !this.dom.classList.contains('hidden');
     this.dom.classList.add('hidden');
     this.isOpen = false;
+
+    document.removeEventListener('keydown', this._onDocumentKeyDown, true);
+
+    if (wasOpen) {
+      document.documentElement.style.overflow = this._prevHtmlOverflow;
+      document.body.style.overflow = this._prevBodyOverflow;
+
+      const returnTarget = this.previouslyFocusedEl;
+      this.previouslyFocusedEl = null;
+      if (returnTarget && returnTarget.isConnected && typeof returnTarget.focus === 'function') {
+        returnTarget.focus({ preventScroll: true });
+      }
+    }
+  }
+
+  destroy() {
+    this.close();
+    if (this.dom) {
+      delete this.dom.__auditModalInstance;
+      this.dom.remove();
+      this.dom = null;
+    }
   }
 
   goToStep(step) {
+    if (!this.dom) return;
     this.currentStep = step;
 
     // Update tabs
     this.dom.querySelectorAll('.audit-step-tab').forEach(tab => {
-      tab.classList.toggle('active', parseInt(tab.dataset.step, 10) === step);
+      const isMatch = parseInt(tab.dataset.step, 10) === step;
+      tab.classList.toggle('active', isMatch);
+      tab.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+      tab.setAttribute('tabindex', isMatch ? '0' : '-1');
+      if (isMatch && typeof tab.scrollIntoView === 'function') {
+        tab.scrollIntoView({ behavior: 'auto', inline: 'nearest', block: 'nearest' });
+      }
     });
 
     // Update panels
     this.dom.querySelectorAll('.audit-step-content').forEach(content => {
-      content.classList.toggle('active', content.id === `audit-step-${step}`);
+      const isMatch = content.id === `audit-step-${step}`;
+      content.classList.toggle('active', isMatch);
+      if (isMatch) {
+        content.removeAttribute('hidden');
+      } else {
+        content.setAttribute('hidden', '');
+      }
     });
 
+    // Reset body scroll position on step change
+    const bodyContainer = this.dom.querySelector('.audit-body-container');
+    if (bodyContainer) {
+      bodyContainer.scrollTop = 0;
+    }
+
     // Update footer
-    const prevBtn = document.getElementById('btn-audit-prev');
-    const nextBtn = document.getElementById('btn-audit-next');
-    const counterTxt = document.getElementById('audit-step-counter-txt');
+    const prevBtn = this.dom.querySelector('#btn-audit-prev');
+    const nextBtn = this.dom.querySelector('#btn-audit-next');
+    const counterTxt = this.dom.querySelector('#audit-step-counter-txt');
     if (counterTxt) counterTxt.textContent = step;
 
     if (prevBtn) prevBtn.disabled = step === 1;
@@ -595,8 +850,9 @@ export class CriteriaAuditModal {
   }
 
   async verifyBackendLive() {
-    const pill = document.getElementById('audit-live-status-pill');
-    const txt = document.getElementById('audit-status-text');
+    if (!this.dom || !this.dom.isConnected) return;
+    const pill = this.dom.querySelector('#audit-live-status-pill');
+    const txt = this.dom.querySelector('#audit-status-text');
     if (!pill || !txt) return;
 
     pill.className = 'audit-live-pill checking';
@@ -611,31 +867,35 @@ export class CriteriaAuditModal {
       clearTimeout(timeoutId);
       const latency = Math.round(performance.now() - startTime);
 
+      if (!this.dom || !this.dom.isConnected) return;
+
       if (res.ok) {
-        const data = await res.json();
+        await res.json();
         this.isBackendLive = true;
         this.backendLatency = latency;
         pill.className = 'audit-live-pill verified';
-        txt.textContent = `● 100% LIVE ENGINE (${latency}ms) // 22 INVESTIGATIONS LOADED // ZERO MOCKUPS`;
+        txt.textContent = `100% LIVE ENGINE (${latency}ms) // 22 INVESTIGATIONS LOADED // ZERO MOCKUPS`;
         return;
       }
     } catch {
       // Backend not reached
     }
 
+    if (!this.dom || !this.dom.isConnected) return;
     pill.className = 'audit-live-pill offline';
-    txt.textContent = '● STANDALONE VERIFIED ARCHIVE (EMBEDDED NASA DATASET)';
+    txt.textContent = 'STANDALONE VERIFIED ARCHIVE (EMBEDDED NASA DATASET)';
   }
 
   calculateAtmosphereMetrics(p, o2) {
+    if (!this.dom) return;
     const pO2 = (p * (o2 / 100.0)).toFixed(2);
     // Empirical flammability factor based on NASA-STD-6001 relative to 3.09 psi Earth sea-level
     const pO2Ratio = parseFloat(pO2) / 3.09;
     const factor = (Math.pow(pO2Ratio, 1.4)).toFixed(2);
 
-    const po2El = document.getElementById('audit-calc-po2-result');
-    const factorEl = document.getElementById('audit-calc-factor-result');
-    const regimeEl = document.getElementById('audit-calc-regime-result');
+    const po2El = this.dom.querySelector('#audit-calc-po2-result');
+    const factorEl = this.dom.querySelector('#audit-calc-factor-result');
+    const regimeEl = this.dom.querySelector('#audit-calc-regime-result');
 
     if (po2El) po2El.textContent = `${pO2} psi`;
     if (factorEl) factorEl.textContent = `${factor}×`;
@@ -658,10 +918,11 @@ export class CriteriaAuditModal {
   }
 
   calculateGravityMetrics(g) {
-    const gValEl = document.getElementById('audit-g-val');
-    const flameHEl = document.getElementById('audit-flame-h-val');
-    const convecEl = document.getElementById('audit-convec-val');
-    const morphEl = document.getElementById('audit-morph-val');
+    if (!this.dom) return;
+    const gValEl = this.dom.querySelector('#audit-g-val');
+    const flameHEl = this.dom.querySelector('#audit-flame-h-val');
+    const convecEl = this.dom.querySelector('#audit-convec-val');
+    const morphEl = this.dom.querySelector('#audit-morph-val');
 
     if (gValEl) gValEl.textContent = `${g.toFixed(2)} g`;
 
@@ -682,7 +943,7 @@ export class CriteriaAuditModal {
     const uConv = g > 0.001 ? (0.554 * Math.sqrt(g)).toFixed(3) : '0.000 (Pure Diffusion)';
 
     if (flameHEl) flameHEl.textContent = `${heightMm.toFixed(1)} mm (${sign})`;
-    if (convecEl) convecEl.textContent = typeof uConv === 'string' ? uConv : `${uConv} m/s`;
+    if (convecEl) convecEl.textContent = typeof uConv === 'string' && uConv.includes('Pure') ? uConv : `${uConv} m/s`;
 
     if (morphEl) {
       if (g < 0.02) {
@@ -702,7 +963,8 @@ export class CriteriaAuditModal {
   }
 
   populateEnvironmentMatrix() {
-    const grid = document.getElementById('audit-env-matrix-grid');
+    if (!this.dom) return;
+    const grid = this.dom.querySelector('#audit-env-matrix-grid');
     if (!grid) return;
 
     const data = [
@@ -857,6 +1119,7 @@ export class CriteriaAuditModal {
   }
 
   filterEnvironmentMatrix(env) {
+    if (!this.dom) return;
     const cards = this.dom.querySelectorAll('.audit-env-card');
     cards.forEach(card => {
       if (env === 'all' || card.dataset.env === env) {

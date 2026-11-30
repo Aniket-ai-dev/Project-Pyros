@@ -1,0 +1,1707 @@
+/* ============================================================================
+   PROJECT PYROS — SCIENCE MISSIONS // CRITERIA COMPLIANCE AUDIT
+   Full-Viewport NASA Industrial Scientific Control Terminal Stylesheet
+   Strictly scoped under #criteria-audit-modal.audit-overlay to avoid global CSS bleed.
+   ============================================================================ */
+
+#criteria-audit-modal.audit-overlay {
+  --audit-parchment: #E9DFC3;
+  --audit-charcoal: #171914;
+  --audit-graphite: #20221B;
+  --audit-graphite-elevated: #262920;
+  --audit-plot-bg: #0E100C;
+  --audit-lime: #C4D18B;
+  --audit-lime-hover: #D2DF9B;
+  --audit-olive: #A5B76C;
+  --audit-cream: #E9DFC3;
+  --audit-cream-dim: #CFC7AE;
+  --audit-dark-ink: #191A15;
+  --audit-sage: #8FA36B;
+  --audit-border: rgba(201, 210, 150, 0.35);
+  --audit-border-subtle: rgba(201, 210, 150, 0.18);
+  --audit-border-strong: rgba(196, 209, 139, 0.72);
+
+  --audit-font-display: var(--font-terminal-display, 'Oswald', 'Roboto Condensed', sans-serif);
+  --audit-font-mono: var(--font-terminal-mono, 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+  --audit-font-ui: var(--font-terminal-ui, 'Rajdhani', sans-serif);
+  --audit-font-sans: var(--font-terminal-sans, 'Inter', -apple-system, BlinkMacSystemFont, sans-serif);
+
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  z-index: 10050;
+  background-color: var(--audit-charcoal);
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(165, 183, 108, 0.06) 0%, transparent 58%),
+    linear-gradient(180deg, #171914 0%, #12140f 100%);
+  color: var(--audit-cream);
+  font-family: var(--audit-font-sans);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: stretch;
+  overflow: hidden;
+  box-sizing: border-box;
+  -webkit-font-smoothing: antialiased;
+}
+
+#criteria-audit-modal.audit-overlay.hidden {
+  display: none !important;
+}
+
+/* Subtle tactile paper-grain noise matching homepage terminal surfaces */
+#criteria-audit-modal.audit-overlay::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+}
+
+#criteria-audit-modal.audit-overlay *,
+#criteria-audit-modal.audit-overlay *::before,
+#criteria-audit-modal.audit-overlay *::after {
+  box-sizing: border-box;
+}
+
+#criteria-audit-modal.audit-overlay .audit-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--audit-cream);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Focus visibility */
+#criteria-audit-modal.audit-overlay button:focus-visible,
+#criteria-audit-modal.audit-overlay input:focus-visible {
+  outline: 2px solid var(--audit-lime);
+  outline-offset: 2px;
+}
+
+/* ============================================================================
+   1. PERSISTENT INDUSTRIAL MISSION HEADER
+   ============================================================================ */
+
+#criteria-audit-modal.audit-overlay .audit-header {
+  flex-shrink: 0;
+  min-height: 88px;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) calc(28px + env(safe-area-inset-right, 0px)) 10px calc(28px + env(safe-area-inset-left, 0px));
+  background: var(--audit-charcoal);
+  border-bottom: 1px solid var(--audit-border);
+  display: grid;
+  grid-template-columns: auto minmax(340px, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+}
+
+/* Header Left: Project Emblem + Divider + Title */
+#criteria-audit-modal.audit-overlay .audit-header-left {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+#criteria-audit-modal.audit-overlay .audit-emblem-wrap {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1.5px solid var(--audit-border-strong);
+  padding: 2px;
+  background: var(--audit-plot-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+#criteria-audit-modal.audit-overlay .audit-emblem-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  filter: contrast(1.06) saturate(0.92);
+}
+
+#criteria-audit-modal.audit-overlay .audit-brand-divider {
+  width: 1.5px;
+  height: 36px;
+  background: var(--audit-border);
+  margin: 0 14px;
+  flex-shrink: 0;
+}
+
+#criteria-audit-modal.audit-overlay .audit-brand-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+
+#criteria-audit-modal.audit-overlay .audit-brand-title {
+  font-family: var(--audit-font-display);
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--audit-cream);
+  white-space: nowrap;
+}
+
+#criteria-audit-modal.audit-overlay .audit-brand-sub {
+  margin-top: 4px;
+  font-family: var(--audit-font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--audit-sage);
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+/* Header Center: Challenge Verification Title + Subtitle */
+#criteria-audit-modal.audit-overlay .audit-title-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 0 16px;
+  border-left: 1px solid var(--audit-border-subtle);
+  border-right: 1px solid var(--audit-border-subtle);
+}
+
+#criteria-audit-modal.audit-overlay .audit-main-title {
+  margin: 0;
+  font-family: var(--audit-font-display);
+  font-size: 17.5px;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--audit-cream);
+}
+
+#criteria-audit-modal.audit-overlay .audit-subtitle {
+  margin: 0;
+  font-family: var(--audit-font-sans);
+  font-size: 11.5px;
+  line-height: 1.38;
+  color: var(--audit-cream-dim);
+}
+
+/* Header Right: Status Indicator + Outlined Close Button */
+#criteria-audit-modal.audit-overlay .audit-header-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+#criteria-audit-modal.audit-overlay .audit-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  max-width: 420px;
+  padding: 5px 12px;
+  border-radius: 4px;
+  background: var(--audit-plot-bg);
+  border: 1px solid var(--audit-border);
+  font-family: var(--audit-font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--audit-lime);
+  line-height: 1.25;
+}
+
+#criteria-audit-modal.audit-overlay .audit-live-pill.checking {
+  color: var(--audit-cream-dim);
+  border-color: var(--audit-border);
+}
+
+#criteria-audit-modal.audit-overlay .audit-live-pill.verified {
+  color: var(--audit-lime);
+  border-color: var(--audit-border-strong);
+}
+
+#criteria-audit-modal.audit-overlay .audit-live-pill.offline {
+  color: var(--audit-olive);
+  border-color: var(--audit-border);
+}
+
+#criteria-audit-modal.audit-overlay .status-pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--audit-lime);
+  box-shadow: 0 0 0 2px rgba(196, 209, 139, 0.22);
+  animation: audit-pulse-dot 2.2s ease-in-out infinite;
+}
+
+#criteria-audit-modal.audit-overlay .audit-live-pill.checking .status-pulse-dot {
+  background: var(--audit-sage);
+}
+
+@keyframes audit-pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+#criteria-audit-modal.audit-overlay .nasa-modal-close-btn {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 4px;
+  background: rgba(32, 34, 27, 0.84);
+  border: 1.25px solid var(--audit-border);
+  color: var(--audit-cream);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+#criteria-audit-modal.audit-overlay .nasa-modal-close-btn:hover {
+  background: rgba(196, 209, 139, 0.16);
+  border-color: var(--audit-lime);
+  color: var(--audit-lime);
+}
+
+/* ============================================================================
+   2. FULL-WIDTH OBJECTIVE NAVIGATION BAR
+   ============================================================================ */
+
+#criteria-audit-modal.audit-overlay .audit-steps-nav {
+  flex-shrink: 0;
+  width: 100%;
+  background: #141611;
+  border-bottom: 1px solid var(--audit-border);
+  padding: 0 calc(28px + env(safe-area-inset-right, 0px)) 0 calc(28px + env(safe-area-inset-left, 0px));
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+#criteria-audit-modal.audit-overlay .audit-steps-nav::-webkit-scrollbar {
+  display: none;
+}
+
+#criteria-audit-modal.audit-overlay .audit-step-tab {
+  position: relative;
+  height: 46px;
+  padding: 0 16px;
+  background: transparent;
+  border: none;
+  border-right: 1px solid var(--audit-border-subtle);
+  border-bottom: 2px solid transparent;
+  color: var(--audit-cream-dim);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+#criteria-audit-modal.audit-overlay .audit-step-tab:first-child {
+  border-left: 1px solid var(--audit-border-subtle);
+}
+
+#criteria-audit-modal.audit-overlay .audit-step-tab:hover:not(.active) {
+  background: rgba(196, 209, 139, 0.07);
+  color: var(--audit-cream);
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+#criteria-audit-modal.audit-overlay .audit-step-tab.active {
+  background: var(--audit-graphite);
+  color: var(--audit-lime);
+  border-bottom-color: var(--audit-lime);
+  box-shadow: inset 0 0 0 1px rgba(196, 209, 139, 0.45);
+}
+
+#criteria-audit-modal.audit-overlay .audit-step-tab .step-num {
+  font-family: var(--audit-font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--audit-sage);
+  padding: 2px 5px;
+  border-radius: 2px;
+  background: rgba(14, 16, 12, 0.55);
+  border: 1px solid var(--audit-border-subtle);
+}
+
+#criteria-audit-modal.audit-overlay .audit-step-tab.active .step-num {
+  color: var(--audit-dark-ink);
+  background: var(--audit-lime);
+  border-color: var(--audit-lime);
+  font-weight: 700;
+}
+
+#criteria-audit-modal.audit-overlay .audit-step-tab .step-label {
+  font-family: var(--audit-font-ui);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.025em;
+}
+
+/* ============================================================================
+   3. SCROLLABLE RESEARCH CONTENT AREA
+   ============================================================================ */
+
+#criteria-audit-modal.audit-overlay .audit-body-container {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  padding: 18px calc(28px + env(safe-area-inset-right, 0px)) 24px calc(28px + env(safe-area-inset-left, 0px));
+  scrollbar-width: thin;
+  scrollbar-color: rgba(165, 183, 108, 0.42) rgba(14, 16, 12, 0.6);
+}
+
+#criteria-audit-modal.audit-overlay .audit-body-container::-webkit-scrollbar {
+  width: 8px;
+}
+
+#criteria-audit-modal.audit-overlay .audit-body-container::-webkit-scrollbar-track {
+  background: rgba(14, 16, 12, 0.65);
+}
+
+#criteria-audit-modal.audit-overlay .audit-body-container::-webkit-scrollbar-thumb {
+  background: rgba(165, 183, 108, 0.35);
+  border-radius: 4px;
+  border: 1px solid rgba(23, 25, 20, 0.8);
+}
+
+#criteria-audit-modal.audit-overlay .audit-body-container::-webkit-scrollbar-thumb:hover {
+  background: rgba(196, 209, 139, 0.55);
+}
+
+#criteria-audit-modal.audit-overlay .audit-step-content {
+  display: none;
+  width: 100%;
+  max-width: 1500px;
+  margin: 0 auto;
+  flex-direction: column;
+  gap: 14px;
+}
+
+#criteria-audit-modal.audit-overlay .audit-step-content.active {
+  display: flex;
+  animation: audit-step-in 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes audit-step-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Objective Introduction Panel */
+#criteria-audit-modal.audit-overlay .step-hero-banner {
+  position: relative;
+  background: var(--audit-graphite);
+  border: 1px solid var(--audit-border);
+  border-radius: 4px;
+  padding: 16px 22px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  overflow: hidden;
+}
+
+/* Signature lime chamfered notch matching homepage feature panel */
+#criteria-audit-modal.audit-overlay .step-hero-banner::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 220px;
+  height: 5px;
+  background: linear-gradient(90deg, var(--audit-lime) 0%, var(--audit-olive) 68%, transparent 100%);
+  clip-path: polygon(0 0, 100% 0, 92% 100%, 0 100%);
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+/* Subtle corner registration tick mark */
+#criteria-audit-modal.audit-overlay .step-hero-banner::after {
+  content: '';
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 12px;
+  height: 12px;
+  border-top: 1.25px solid var(--audit-sage);
+  border-right: 1.25px solid var(--audit-sage);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+#criteria-audit-modal.audit-overlay .step-hero-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+#criteria-audit-modal.audit-overlay .objective-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  border-radius: 3px;
+  background: var(--audit-plot-bg);
+  border: 1px solid var(--audit-border);
+  color: var(--audit-lime);
+  font-family: var(--audit-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+
+#criteria-audit-modal.audit-overlay .objective-ref-code {
+  font-family: var(--audit-font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--audit-sage);
+  padding-right: 14px;
+}
+
+#criteria-audit-modal.audit-overlay .step-hero-banner h3 {
+  margin: 0;
+  font-family: var(--audit-font-display);
+  font-size: clamp(22px, 2.2vw, 28px);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: 0.015em;
+  color: var(--audit-cream);
+}
+
+#criteria-audit-modal.audit-overlay .step-hero-banner p {
+  margin: 0;
+  font-family: var(--audit-font-sans);
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--audit-cream-dim);
+  max-width: 1120px;
+}
+
+#criteria-audit-modal.audit-overlay .step-hero-banner p strong {
+  color: var(--audit-cream);
+  font-weight: 600;
+}
+
+#criteria-audit-modal.audit-overlay .step-hero-banner p em {
+  display: inline-block;
+  margin-top: 4px;
+  padding-left: 10px;
+  border-left: 2px solid var(--audit-olive);
+  font-style: italic;
+  color: var(--audit-parchment);
+}
+
+/* ============================================================================
+   OBJECTIVE 01: HABITABLE ENVIRONMENTS MATRIX
+   ============================================================================ */
+
+#criteria-audit-modal.audit-overlay .env-filter-toolbar {
+  background: var(--audit-graphite);
+  border: 1px solid var(--audit-border);
+  border-radius: 4px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+#criteria-audit-modal.audit-overlay .env-toolbar-label {
+  font-family: var(--audit-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--audit-sage);
+}
+
+#criteria-audit-modal.audit-overlay .env-chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+#criteria-audit-modal.audit-overlay .env-filter-chip {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 4px;
+  background: var(--audit-charcoal);
+  border: 1px solid var(--audit-border);
+  color: var(--audit-cream-dim);
+  font-family: var(--audit-font-ui);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+#criteria-audit-modal.audit-overlay .env-filter-chip:hover:not(.active) {
+  background: rgba(196, 209, 139, 0.1);
+  border-color: var(--audit-olive);
+  color: var(--audit-cream);
+}
+
+#criteria-audit-modal.audit-overlay .env-filter-chip.active {
+  background: var(--audit-lime);
+  border-color: var(--audit-lime);
+  color: var(--audit-dark-ink);
+}
+
+#criteria-audit-modal.audit-overlay .audit-env-matrix {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  align-items: stretch;
+}
+
+#criteria-audit-modal.audit-overlay .audit-env-card {
+  position: relative;
+  background: var(--audit-graphite);
+  border: 1px solid var(--audit-border);
+  border-radius: 4px;
+  padding: 15px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+#criteria-audit-modal.audit-overlay .audit-env-card:hover {
+  border-color: var(--audit-olive);
+  background: var(--audit-graphite-elevated);
+}
+
+#criteria-audit-modal.audit-overlay .card-env-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+#criteria-audit-modal.audit-overlay .card-env-pill {
+  font-family: var(--audit-font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 3px 7px;
+  border-radius: 3px;
+  background: var(--audit-plot-bg);
+  border: 1px solid var(--audit-border);
+  color: var(--audit-cream-dim);
+}
+
+#criteria-audit-modal.audit-overlay .card-env-pill.station {
+  color: var(--audit-lime);
+  border-color: rgba(196, 209, 139, 0.45);
+}
+
+#criteria-audit-modal.audit-overlay .card-env-pill.spacecraft {
+  color: var(--audit-cream);
+  border-color: rgba(233, 223, 195, 0.35);
+}
+
+#criteria-audit-modal.audit-overlay .card-env-pill.moon {
+  color: var(--audit-olive);
+  border-color: rgba(165, 183, 108, 0.48);
+}
+
+#criteria-audit-modal.audit-overlay .card-env-pill.mars {
+  color: #D7BA7A;
+  border-color: rgba(215, 186, 122, 0.42);
+}
+
+#criteria-audit-modal.audit-overlay .card-env-pill.rover {
+  color: #D69B72;
+  border-color: rgba(214, 155, 114, 0.42);
+}
+
+#criteria-audit-modal.audit-overlay .card-relevance-pill {
+  font-family: var(--audit-font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--audit-lime);
+  white-space: nowrap;
+}
+
+#criteria-audit-modal.audit-overlay .card-env-title {
+  font-family: var(--audit-font-ui);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--audit-cream);
+}
+
+#criteria-audit-modal.audit-overlay .card-env-meta {
+  padding: 8px 10px;
+  border-radius: 3px;
+  background: var(--audit-plot-bg);
+  border: 1px solid var(--audit-border-subtle);
+  font-family: var(--audit-font-mono);
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--audit-sage);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+#criteria-audit-modal.audit-overlay .card-env-meta strong {
+  color: var(--audit-cream);
+  font-weight: 600;
+}
+
+#criteria-audit-modal.audit-overlay .card-env-note {
+  margin: auto 0 0;
+  font-family: var(--audit-font-sans);
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--audit-cream-dim);
+}
+
+/* ============================================================================
+   OBJECTIVE 02: HARDWARE LINEAGE & SENSOR REPURPOSING
+   ============================================================================ */
+
+#criteria-audit-modal.audit-overlay .hardware-lineage-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  align-items: stretch;
+}
+
+#criteria-audit-modal.audit-overlay .lineage-card {
+  background: var(--audit-graphite);
+  border: 1px solid var(--audit-border);
+  border-radius: 4px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: border-color 150ms ease;
+}
+
+#criteria-audit-modal.audit-overlay .lineage-card:hover {
+  border-color: var(--audit-olive);
+}
+
+#criteria-audit-modal.audit-overlay .lineage-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+}
+
+#criteria-audit-modal.audit-overlay .facility-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 3px;
+  background: var(--audit-plot-bg);
+  border: 1px solid var(--audit-border);
+  font-family: var(--audit-font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--audit-lime);
+}
+
+#criteria-audit-modal.audit-overlay .facility-badge.msg {
+  color: var(--audit-olive);
+}
+
+#criteria-audit-modal.audit-overlay .facility-badge.spotlight {
+  background: rgba(196, 209, 139, 0.14);
+  border-color: var(--audit-border-strong);
+  color: var(--audit-lime);
+}
+
+#criteria-audit-modal.audit-overlay .lineage-head h4 {
+  margin: 0;
+  font-family: var(--audit-font-display);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--audit-cream);
+}
+
+#criteria-audit-modal.audit-overlay .lineage-desc {
+  margin: 0;
+  font-family: var(--audit-font-sans);
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--audit-cream-dim);
+}
+
+#criteria-audit-modal.audit-overlay .lineage-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+#criteria-audit-modal.audit-overlay .lineage-list li {
+  position: relative;
+  padding-left: 14px;
+  font-family: var(--audit-font-sans);
+  font-size: 12.5px;
+  line-height: 1.48;
+  color: var(--audit-cream-dim);
+}
+
+#criteria-audit-modal.audit-overlay .lineage-list li::before {
+  content: '▸';
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--audit-lime);
+  font-family: var(--audit-font-mono);
+  font-size: 11px;
+}
+
+#criteria-audit-modal.audit-overlay .lineage-list li strong {
+  color: var(--audit-cream);
+  font-weight: 600;
+}
+
+#criteria-audit-modal.audit-overlay .spotlight-card {
+  grid-column: 1 / -1;
+  background: var(--audit-graphite);
+  border-color: var(--audit-border-strong);
+}
+
+#criteria-audit-modal.audit-overlay .repurposing-diagram {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 18px;
+  padding: 18px 20px;
+  border-radius: 4px;
+  background-color: var(--audit-plot-bg);
+  background-image:
+    linear-gradient(to right, rgba(165, 183, 108, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(165, 183, 108, 0.08) 1px, transparent 1px);
+  background-size: 24px 24px;
+  border: 1px solid var(--audit-border);
+}
+
+#criteria-audit-modal.audit-overlay .diag-node {
+  background: rgba(23, 25, 20, 0.9);
+  border: 1px solid var(--audit-border-subtle);
+  border-radius: 4px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+#criteria-audit-modal.audit-overlay .diag-tag {
+  font-family: var(--audit-font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--audit-lime);
+}
+
+#criteria-audit-modal.audit-overlay .diag-node strong {
+  font-family: var(--audit-font-ui);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--audit-cream);
+}
+
+#criteria-audit-modal.audit-overlay .diag-node p {
+  margin: 0;
+  font-family: var(--audit-font-sans);
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--audit-cream-dim);
+}
+
+#criteria-audit-modal.audit-overlay .diag-arrow {
+  font-family: var(--audit-font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--audit-lime);
+  padding: 6px 10px;
+  border-radius: 3px;
+  background: var(--audit-graphite);
+  border: 1px solid var(--audit-border);
+  white-space: nowrap;
+  text-align: center;
+}
+
+#criteria-audit-modal.audit-overlay .repurposing-verdict {
+  padding: 10px 14px;
+  border-radius: 4px;
+  background: rgba(196, 209, 139, 0.08);
+  border: 1px solid var(--audit-border);
+  font-family: var(--audit-font-mono);
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--audit-lime);
+}
+
+/* ============================================================================
+   OBJECTIVE 03: SPACESUITS, EXPLORATION ATMOSPHERES & LIVE pO2 CALCULATOR
+   ============================================================================ */
+
+#criteria-audit-modal.audit-overlay .atmosphere-comparison-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 4px;
+  border: 1px solid var(--audit-border);
+  background: var(--audit-graphite);
+}
+
+#criteria-audit-modal.audit-overlay .audit-table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  text-align: left;
+  font-family: var(--audit-font-sans);
+  font-size: 12.5px;
+}
+
+#criteria-audit-modal.audit-overlay .audit-table th {
+  background: var(--audit-plot-bg);
+  padding: 9px 13px;
+  font-family: var(--audit-font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--audit-sage);
+  border-bottom: 1px solid var(--audit-border);
+  white-space: nowrap;
+}
+
+#criteria-audit-modal.audit-overlay .audit-table td {
+  padding: 8px 13px;
+  border-bottom: 1px solid var(--audit-border-subtle);
+  color: var(--audit-cream-dim);
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+#criteria-audit-modal.audit-overlay .audit-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+#criteria-audit-modal.audit-overlay .audit-table tbody tr:hover {
+  background: rgba(196, 209, 139, 0.05);
+}
+
+#criteria-audit-modal.audit-overlay .audit-table td strong {
+  color: var(--audit-cream);
+  font-weight: 600;
+}
+
+#criteria-audit-modal.audit-overlay .flam-pill,
+#criteria-audit-modal.audit-overlay .stat-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 3px;
+  font-family: var(--audit-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  border: 1px solid var(--audit-border);
+  background: var(--audit-plot-bg);
+  color: var(--audit-lime);
+}
+
+#criteria-audit-modal.audit-overlay .flam-pill.normal,
+#criteria-audit-modal.audit-overlay .stat-badge.normal {
+  color: var(--audit-lime);
+  border-color: rgba(196, 209, 139, 0.45);
+  background: rgba(196, 209, 139, 0.1);
+}
+
+#criteria-audit-modal.audit-overlay .flam-pill.elevated,
+#criteria-audit-modal.audit-overlay .stat-badge.elevated {
+  color: #D7BA7A;
+  border-color: rgba(215, 186, 122, 0.45);
+  background: rgba(215, 186, 122, 0.11);
+}
+
+#criteria-audit-modal.audit-overlay .flam-pill.high {
+  color: #DF9E6E;
+  border-color: rgba(223, 158, 110, 0.45);
+  background: rgba(223, 158, 110, 0.11);
+}
+
+#criteria-audit-modal.audit-overlay .flam-pill.extreme,
+#criteria-audit-modal.audit-overlay .stat-badge.extreme {
+  color: #E07D70;
+  border-color: rgba(224, 125, 112, 0.5);
+  background: rgba(224, 125, 112, 0.12);
+}
+
+/* Shared Interactive Calculator Box (Objectives 03 & 04) */
+#criteria-audit-modal.audit-overlay .audit-calc-box {
+  background: var(--audit-graphite);
+  border: 1px solid var(--audit-border);
+  border-radius: 4px;
+  padding: 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+#criteria-audit-modal.audit-overlay .calc-box-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--audit-border-subtle);
+}
+
+#criteria-audit-modal.audit-overlay .calc-box-head h4 {
+  margin: 0;
+  font-family: var(--audit-font-display);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--audit-cream);
+}
+
+#criteria-audit-modal.audit-overlay .calc-box-head .calc-sub {
+  font-family: var(--audit-font-mono);
+  font-size: 11px;
+  color: var(--audit-sage);
+}
+
+#criteria-audit-modal.audit-overlay .calc-controls-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+#criteria-audit-modal.audit-overlay .calc-slider-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#criteria-audit-modal.audit-overlay .calc-slider-group label {
+  font-family: var(--audit-font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--audit-cream-dim);
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+#criteria-audit-modal.audit-overlay .calc-slider-group label span {
+  color: var(--audit-lime);
+  font-weight: 700;
+}
+
+#criteria-audit-modal.audit-overlay .audit-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--audit-plot-bg);
+  border: 1px solid var(--audit-border);
+  outline: none;
+  cursor: pointer;
+}
+
+#criteria-audit-modal.audit-overlay .audit-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  background: var(--audit-lime);
+  border: 1.5px solid var(--audit-dark-ink);
+  cursor: pointer;
+  transition: background-color 140ms ease, transform 120ms ease;
+}
+
+#criteria-audit-modal.audit-overlay .audit-slider::-webkit-slider-thumb:hover {
+  background: var(--audit-lime-hover);
+  transform: scale(1.06);
+}
+
+#criteria-audit-modal.audit-overlay .audit-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  background: var(--audit-lime);
+  border: 1.5px solid var(--audit-dark-ink);
+  cursor: pointer;
+}
+
+#criteria-audit-modal.audit-overlay .calc-presets-group {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#criteria-audit-modal.audit-overlay .audit-preset-chip,
+#criteria-audit-modal.audit-overlay .g-mark {
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 4px;
+  background: var(--audit-charcoal);
+  border: 1px solid var(--audit-border);
+  color: var(--audit-cream-dim);
+  font-family: var(--audit-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+#criteria-audit-modal.audit-overlay .audit-preset-chip:hover:not(.active),
+#criteria-audit-modal.audit-overlay .g-mark:hover:not(.active) {
+  background: rgba(196, 209, 139, 0.1);
+  border-color: var(--audit-olive);
+  color: var(--audit-cream);
+}
+
+#criteria-audit-modal.audit-overlay .audit-preset-chip.active,
+#criteria-audit-modal.audit-overlay .g-mark.active {
+  background: var(--audit-lime);
+  border-color: var(--audit-lime);
+  color: var(--audit-dark-ink);
+}
+
+#criteria-audit-modal.audit-overlay .calc-results-output {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px;
+  padding: 12px;
+  border-radius: 4px;
+  background-color: var(--audit-plot-bg);
+  background-image:
+    linear-gradient(to right, rgba(165, 183, 108, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(165, 183, 108, 0.08) 1px, transparent 1px);
+  background-size: 24px 24px;
+  border: 1px solid var(--audit-border);
+}
+
+#criteria-audit-modal.audit-overlay .calc-result-stat {
+  background: rgba(23, 25, 20, 0.9);
+  border: 1px solid var(--audit-border-subtle);
+  border-radius: 3px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+#criteria-audit-modal.audit-overlay .stat-lbl {
+  font-family: var(--audit-font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--audit-sage);
+}
+
+#criteria-audit-modal.audit-overlay .stat-num {
+  font-family: var(--audit-font-mono);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--audit-lime);
+  font-variant-numeric: tabular-nums;
+}
+
+#criteria-audit-modal.audit-overlay .calc-result-stat .stat-badge {
+  align-self: flex-start;
+  white-space: normal;
+  line-height: 1.3;
+}
+
+/* ============================================================================
+   OBJECTIVE 04: PARTIAL-GRAVITY PHYSICS EQUATIONS & BOUNDING TOOL
+   ============================================================================ */
+
+#criteria-audit-modal.audit-overlay .physics-equations-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+#criteria-audit-modal.audit-overlay .eq-card {
+  background: var(--audit-graphite);
+  border: 1px solid var(--audit-border);
+  border-radius: 4px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: border-color 150ms ease;
+}
+
+#criteria-audit-modal.audit-overlay .eq-card:hover {
+  border-color: var(--audit-olive);
+}
+
+#criteria-audit-modal.audit-overlay .eq-card h4 {
+  margin: 0;
+  font-family: var(--audit-font-display);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--audit-cream);
+}
+
+#criteria-audit-modal.audit-overlay .eq-latex {
+  font-family: var(--audit-font-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--audit-lime);
+  background-color: var(--audit-plot-bg);
+  background-image:
+    linear-gradient(to right, rgba(165, 183, 108, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(165, 183, 108, 0.07) 1px, transparent 1px);
+  background-size: 20px 20px;
+  border: 1px solid var(--audit-border);
+  border-radius: 4px;
+  padding: 10px 12px;
+  overflow-x: auto;
+}
+
+#criteria-audit-modal.audit-overlay .eq-card p,
+#criteria-audit-modal.audit-overlay .mission-callout {
+  margin: 0;
+  font-family: var(--audit-font-sans);
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--audit-cream-dim);
+}
+
+#criteria-audit-modal.audit-overlay .eq-card p strong,
+#criteria-audit-modal.audit-overlay .mission-callout strong {
+  color: var(--audit-cream);
+}
+
+#criteria-audit-modal.audit-overlay .gravity-slider-row {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#criteria-audit-modal.audit-overlay .g-marks-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+/* ============================================================================
+   OBJECTIVE 05: EARTH SPINOFFS RESEARCH & EVIDENCE CARDS
+   ============================================================================ */
+
+#criteria-audit-modal.audit-overlay .spinoff-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  align-items: stretch;
+}
+
+#criteria-audit-modal.audit-overlay .spinoff-card {
+  position: relative;
+  background: var(--audit-graphite);
+  border: 1px solid var(--audit-border);
+  border-radius: 4px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+/* Subtle bottom-right documentation registration mark */
+#criteria-audit-modal.audit-overlay .spinoff-card::after {
+  content: '';
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 9px;
+  height: 9px;
+  border-top: 1px solid var(--audit-sage);
+  border-right: 1px solid var(--audit-sage);
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+#criteria-audit-modal.audit-overlay .spinoff-card:hover {
+  border-color: var(--audit-lime);
+  background: var(--audit-graphite-elevated);
+}
+
+#criteria-audit-modal.audit-overlay .spinoff-card-top {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+#criteria-audit-modal.audit-overlay .spinoff-icon {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 3px;
+  background: var(--audit-plot-bg);
+  border: 1px solid var(--audit-border);
+  font-family: var(--audit-font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--audit-lime);
+  line-height: 1.2;
+}
+
+#criteria-audit-modal.audit-overlay .spinoff-head-text {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+}
+
+#criteria-audit-modal.audit-overlay .spinoff-head-text h4 {
+  margin: 0;
+  font-family: var(--audit-font-display);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.18;
+  color: var(--audit-cream);
+}
+
+#criteria-audit-modal.audit-overlay .spinoff-nasa-source {
+  font-family: var(--audit-font-mono);
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--audit-sage);
+}
+
+#criteria-audit-modal.audit-overlay .spinoff-text {
+  margin: 0;
+  font-family: var(--audit-font-sans);
+  font-size: 13px;
+  line-height: 1.56;
+  color: var(--audit-cream-dim);
+}
+
+#criteria-audit-modal.audit-overlay .spinoff-impact {
+  margin-top: auto;
+  padding: 11px 12px;
+  border-radius: 4px;
+  background: var(--audit-plot-bg);
+  border: 1px solid var(--audit-border);
+  font-family: var(--audit-font-sans);
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--audit-cream-dim);
+}
+
+#criteria-audit-modal.audit-overlay .spinoff-impact strong {
+  color: var(--audit-lime);
+  font-weight: 600;
+}
+
+/* ============================================================================
+   4. FIXED BOTTOM VERIFICATION FOOTER
+   ============================================================================ */
+
+#criteria-audit-modal.audit-overlay .audit-footer-nav {
+  flex-shrink: 0;
+  padding: 12px calc(28px + env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) calc(28px + env(safe-area-inset-left, 0px));
+  background: var(--audit-charcoal);
+  border-top: 1px solid var(--audit-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+#criteria-audit-modal.audit-overlay .audit-footer-left {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  min-width: 0;
+}
+
+#criteria-audit-modal.audit-overlay .compliance-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 3px;
+  background: var(--audit-plot-bg);
+  border: 1px solid var(--audit-border);
+  font-family: var(--audit-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--audit-lime);
+}
+
+#criteria-audit-modal.audit-overlay .footer-step-counter {
+  font-family: var(--audit-font-mono);
+  font-size: 12px;
+  color: var(--audit-cream-dim);
+}
+
+#criteria-audit-modal.audit-overlay .footer-step-counter strong {
+  color: var(--audit-cream);
+  font-weight: 700;
+}
+
+#criteria-audit-modal.audit-overlay .audit-footer-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+#criteria-audit-modal.audit-overlay .audit-nav-btn {
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 4px;
+  font-family: var(--audit-font-ui);
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+  transition: background-color 140ms ease, border-color 140ms ease, transform 120ms ease, opacity 140ms ease;
+}
+
+#criteria-audit-modal.audit-overlay .audit-nav-btn.prev {
+  background: transparent;
+  border: 1.25px solid var(--audit-border);
+  color: var(--audit-cream);
+}
+
+#criteria-audit-modal.audit-overlay .audit-nav-btn.prev:hover:not(:disabled) {
+  background: rgba(196, 209, 139, 0.12);
+  border-color: var(--audit-lime);
+}
+
+#criteria-audit-modal.audit-overlay .audit-nav-btn.prev:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+#criteria-audit-modal.audit-overlay .audit-nav-btn.next {
+  background: var(--audit-lime);
+  border: 1.25px solid var(--audit-charcoal);
+  color: var(--audit-dark-ink);
+}
+
+#criteria-audit-modal.audit-overlay .audit-nav-btn.next:hover {
+  background: var(--audit-lime-hover);
+  transform: translateY(-1px);
+}
+
+/* ============================================================================
+   5. RESPONSIVE BREAKPOINTS (TABLET <= 1199px, MOBILE <= 767px)
+   ============================================================================ */
+
+@media (max-width: 1199px) {
+  #criteria-audit-modal.audit-overlay .audit-header {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'left right'
+      'center center';
+    row-gap: 10px;
+    padding: calc(12px + env(safe-area-inset-top, 0px)) calc(20px + env(safe-area-inset-right, 0px)) 12px calc(20px + env(safe-area-inset-left, 0px));
+  }
+
+  #criteria-audit-modal.audit-overlay .audit-header-left {
+    grid-area: left;
+  }
+
+  #criteria-audit-modal.audit-overlay .audit-header-right {
+    grid-area: right;
+  }
+
+  #criteria-audit-modal.audit-overlay .audit-title-wrap {
+    grid-area: center;
+    padding: 8px 0 0;
+    border-left: none;
+    border-right: none;
+    border-top: 1px solid var(--audit-border-subtle);
+  }
+
+  #criteria-audit-modal.audit-overlay .audit-steps-nav {
+    padding: 0 calc(20px + env(safe-area-inset-right, 0px)) 0 calc(20px + env(safe-area-inset-left, 0px));
+  }
+
+  #criteria-audit-modal.audit-overlay .audit-body-container {
+    padding: 18px calc(20px + env(safe-area-inset-right, 0px)) 24px calc(20px + env(safe-area-inset-left, 0px));
+  }
+
+  #criteria-audit-modal.audit-overlay .audit-footer-nav {
+    padding: 12px calc(20px + env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) calc(20px + env(safe-area-inset-left, 0px));
+  }
+
+  #criteria-audit-modal.audit-overlay .audit-env-matrix {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #criteria-audit-modal.audit-overlay .hardware-lineage-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #criteria-audit-modal.audit-overlay .spinoff-cards-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1180px) {
+  #criteria-audit-modal.audit-overlay .audit-steps-nav {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    padding-left: calc(16px + env(safe-area-inset-left, 0px));
+    padding-right: calc(16px + env(safe-area-inset-right, 0px));
+  }
+
+  #criteria-audit-modal.audit-overlay .audit-step-tab {
+    flex: 1 0 auto;
+    min-width: max-content;
+    padding: 0 13px;
+  }
+}
+
+@media (max-width: 767px) {
+  #criteria-audit-modal.audit-overlay .audit-header {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'left close'
+      'center center'
+      'status status';
+    padding: calc(10px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-right, 0px)) 10px calc(14px + env(safe-area-inset-left, 0px));
+    row-gap: 7px;
+    column-gap: 8px;
+  }
+
+  #criteria-audit-modal.audit-overlay .audit-emblem-wrap {
+    width: 34px;
+    height: 34px;
+  }
+
+  #criteria-audit-modal.audit-overlay .audit-brand-divider {
+    height: 26px;
+    margin: 0 10px;
+  }
+
+  #criteria-audit-modal.audit-overlay .audit-brand-title {
+    font-size: 17px;
+  }
+
+  #criteria-audit-modal.audit-overlay .audit-brand-sub {
+    font-size: 8.5px;
+    letter-spacing: 0.08em;
+  }
+
+  #criteria-audit-modal.audit-overlay .audit-header-right {
+    display: contents;
+  }
+
+  #criteria-audit-modal.audit-overlay .nasa-modal-close-btn {
+    grid-area: close;
+    justify-self: end;
+    width: 34px;
+    height: 34px;
+  }
+
+  #criteria-audit-modal.audit-overlay .audit-live-pill {
+    grid-area: status;
+    width: 100%;
+    max-width: none;
+    min-height: 28px;
+    padding: 4px 9px;
+    font-size: 9.5px;
+  }
+
+  #criteria-audit-modal.audit-overlay .audit-title-wrap {
+    padding-top: 7px;
+    gap: 3px;
+  }
+
+  #criteria-audit-modal.audit-overlay .audit-main-title {
+    font-size: 15px;
+  }
+
+  #criteria-audit-modal.audit-overlay .audit-subtitle {
+    font-size: 11px;
+  }
+
+  #criteria-audit-modal.audit-overlay .audit-body-container {
+    padding: 14px calc(14px + env(safe-area-inset-right, 0px)) 20px calc(14px + env(safe-area-inset-left, 0px));
+  }
+
+  #criteria-audit-modal.audit-overlay .step-hero-banner {
+    padding: 15px 14px;
+  }
+
+  #criteria-audit-modal.audit-overlay .step-hero-banner h3 {
+    font-size: 20px;
+  }
+
+  #criteria-audit-modal.audit-overlay .step-hero-banner p {
+    font-size: 12.5px;
+  }
+
+  #criteria-audit-modal.audit-overlay .audit-env-matrix,
+  #criteria-audit-modal.audit-overlay .hardware-lineage-grid,
+  #criteria-audit-modal.audit-overlay .physics-equations-grid,
+  #criteria-audit-modal.audit-overlay .spinoff-cards-grid,
+  #criteria-audit-modal.audit-overlay .calc-controls-row {
+    grid-template-columns: 1fr;
+  }
+
+  #criteria-audit-modal.audit-overlay .repurposing-diagram {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding: 12px;
+  }
+
+  #criteria-audit-modal.audit-overlay .g-marks-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #criteria-audit-modal.audit-overlay .audit-footer-nav {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 10px calc(14px + env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) calc(14px + env(safe-area-inset-left, 0px));
+  }
+
+  #criteria-audit-modal.audit-overlay .audit-footer-left {
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  #criteria-audit-modal.audit-overlay .compliance-badge {
+    font-size: 10px;
+    padding: 3px 8px;
+  }
+
+  #criteria-audit-modal.audit-overlay .audit-footer-right {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr;
+    gap: 8px;
+    width: 100%;
+  }
+
+  #criteria-audit-modal.audit-overlay .audit-nav-btn {
+    width: 100%;
+    height: 40px;
+    padding: 0 10px;
+    font-size: 13.5px;
+  }
+}
+
+/* ============================================================================
+   6. REDUCED MOTION SUPPORT
+   ============================================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  #criteria-audit-modal.audit-overlay .status-pulse-dot,
+  #criteria-audit-modal.audit-overlay .audit-step-content.active {
+    animation: none;
+  }
+
+  #criteria-audit-modal.audit-overlay .nasa-modal-close-btn,
+  #criteria-audit-modal.audit-overlay .audit-step-tab,
+  #criteria-audit-modal.audit-overlay .env-filter-chip,
+  #criteria-audit-modal.audit-overlay .audit-env-card,
+  #criteria-audit-modal.audit-overlay .lineage-card,
+  #criteria-audit-modal.audit-overlay .eq-card,
+  #criteria-audit-modal.audit-overlay .spinoff-card,
+  #criteria-audit-modal.audit-overlay .audit-preset-chip,
+  #criteria-audit-modal.audit-overlay .g-mark,
+  #criteria-audit-modal.audit-overlay .audit-nav-btn,
+  #criteria-audit-modal.audit-overlay .audit-slider::-webkit-slider-thumb {
+    transition: none;
+  }
+}
