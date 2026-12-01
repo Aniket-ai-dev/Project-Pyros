@@ -1,0 +1,1444 @@
+/* ============================================================================
+   PROJECT PYROS — MARS PLANETARY SIMULATION NASA INDUSTRIAL TERMINAL
+   Strictly scoped under .pyros-mars-terminal so global styles, 3D WebGL canvas,
+   modals, and other simulation routes remain completely untouched.
+   ============================================================================ */
+
+.pyros-mars-terminal {
+  --mr-bg-main: #171914;
+  --mr-bg-secondary: #20221b;
+  --mr-bg-elevated: #272a21;
+  --mr-bg-deep: #10120e;
+  --mr-cream: #e9dfc3;
+  --mr-cream-dim: #cfc7ae;
+  --mr-lime: #c4d18b;
+  --mr-lime-hover: #d2df9b;
+  --mr-olive: #a5b76c;
+  --mr-tech-muted: #a7a58f;
+  --mr-border: rgba(196, 209, 139, 0.30);
+  --mr-border-subtle: rgba(196, 209, 139, 0.15);
+  --mr-border-strong: rgba(196, 209, 139, 0.56);
+
+  /* Scientific Status & Mars Telemetry Semantics */
+  --mr-nominal: #4db882;
+  --mr-nominal-soft: rgba(77, 184, 130, 0.14);
+  --mr-warning: #e5a03b;
+  --mr-warning-soft: rgba(229, 160, 59, 0.14);
+  --mr-critical: #e5484d;
+  --mr-critical-soft: rgba(229, 72, 77, 0.15);
+  --mr-cyan: #38bdf8;
+  --mr-cyan-soft: rgba(56, 189, 248, 0.12);
+  --mr-mars-rust: #d97742;
+
+  --mr-font-display: var(--font-terminal-display), 'Oswald', 'Roboto Condensed', sans-serif;
+  --mr-font-mono: var(--font-terminal-mono), 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --mr-font-ui: var(--font-terminal-ui), 'Rajdhani', sans-serif;
+  --mr-font-sans: var(--font-terminal-sans), 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  --mr-topbar-h: 64px;
+  --mr-hud-w: 372px;
+  --mr-chamber-w: 292px;
+
+  font-family: var(--mr-font-sans);
+  color: var(--mr-cream);
+}
+
+.pyros-mars-terminal .mono,
+.pyros-mars-terminal .mono-cell,
+.pyros-mars-terminal .cd-kpi-val,
+.pyros-mars-terminal .cd-kpi-sub,
+.pyros-mars-terminal .chamber-status-badge {
+  font-family: var(--mr-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.pyros-mars-terminal button:focus-visible,
+.pyros-mars-terminal a:focus-visible,
+.pyros-mars-terminal input:focus-visible,
+.pyros-mars-terminal textarea:focus-visible {
+  outline: 2px solid var(--mr-lime);
+  outline-offset: 2px;
+}
+
+/* ============================================================================
+   1. TOP NAVIGATION BAR (NASA MISSION CONTROL HEADER)
+   ============================================================================ */
+
+.pyros-mars-terminal .pyros-topbar.pyros-topbar--terminal {
+  height: var(--mr-topbar-h);
+  padding: env(safe-area-inset-top, 0px) 16px 0;
+  background-color: var(--mr-bg-main);
+  background-image: linear-gradient(180deg, rgba(32, 34, 27, 0.72) 0%, rgba(16, 18, 14, 0.96) 100%);
+  border-bottom: 1px solid rgba(196, 209, 139, 0.34);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.36);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pyros-mars-terminal .pyros-topbar--terminal::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.04;
+  z-index: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+}
+
+.pyros-mars-terminal .pyros-topbar--terminal > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Left: Brand Emblem + Wordmark + MARS-0.38G Muted Amber Badge */
+.pyros-mars-terminal .pyros-topbar--terminal .topbar-brand-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+.pyros-mars-terminal .pyros-topbar--terminal .topbar-brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  padding: 4px 8px 4px 4px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.pyros-mars-terminal .pyros-topbar--terminal .topbar-brand-link:hover {
+  background: rgba(196, 209, 139, 0.08);
+  border-color: var(--mr-border);
+}
+
+.pyros-mars-terminal .topbar-emblem-wrap {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1.25px solid rgba(196, 209, 139, 0.52);
+  padding: 2px;
+  background: var(--mr-bg-deep);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.pyros-mars-terminal .topbar-emblem-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  filter: contrast(1.06) saturate(0.94);
+}
+
+.pyros-mars-terminal .topbar-brand-divider {
+  width: 1px;
+  height: 22px;
+  background: var(--mr-border);
+  margin: 0 10px;
+  flex-shrink: 0;
+}
+
+.pyros-mars-terminal .pyros-topbar--terminal .topbar-wordmark {
+  font-family: var(--mr-font-display);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  color: var(--mr-cream);
+  white-space: nowrap;
+}
+
+/* User Decision #2: MARS-0.38G badge uses muted amber #E5A03B text/border on #10120E */
+.pyros-mars-terminal .pyros-topbar--terminal .topbar-env-tag {
+  font-family: var(--mr-font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mr-warning);
+  background: var(--mr-bg-deep);
+  padding: 4px 8px;
+  border-radius: 3px;
+  border: 1px solid rgba(229, 160, 59, 0.45);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Center: Environment Tabs */
+.pyros-mars-terminal .pyros-topbar--terminal .topbar-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 4px;
+  background: var(--mr-bg-deep);
+  border: 1px solid var(--mr-border);
+  overflow-x: auto;
+  scrollbar-width: none;
+  min-width: 0;
+}
+
+.pyros-mars-terminal .pyros-topbar--terminal .topbar-nav-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 3px;
+  background: transparent;
+  border: 1px solid transparent;
+  font-family: var(--mr-font-ui);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.025em;
+  color: var(--mr-tech-muted);
+  white-space: nowrap;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.pyros-mars-terminal .pyros-topbar--terminal .topbar-nav-item:hover:not(.active) {
+  background: rgba(196, 209, 139, 0.1);
+  border-color: rgba(196, 209, 139, 0.24);
+  color: var(--mr-cream);
+}
+
+.pyros-mars-terminal .pyros-topbar--terminal .topbar-nav-item.active {
+  background: var(--mr-lime);
+  border-color: var(--mr-lime);
+  color: var(--mr-bg-main);
+}
+
+.pyros-mars-terminal .pyros-topbar--terminal .topbar-nav-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(167, 165, 143, 0.58);
+  flex-shrink: 0;
+  transition: background-color 140ms ease;
+}
+
+.pyros-mars-terminal .pyros-topbar--terminal .topbar-nav-item:hover:not(.active) .topbar-nav-dot {
+  background: var(--mr-olive);
+}
+
+.pyros-mars-terminal .pyros-topbar--terminal .topbar-nav-item.active .topbar-nav-dot {
+  background: var(--mr-bg-main);
+  box-shadow: 0 0 0 2px rgba(23, 25, 20, 0.18);
+}
+
+/* Right: Utilities (Audit, Reset, HUD, Controls, Fullscreen) */
+.pyros-mars-terminal .pyros-topbar--terminal .topbar-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.pyros-mars-terminal .pyros-topbar--terminal .topbar-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 3px;
+  background: var(--mr-bg-secondary);
+  border: 1px solid rgba(196, 209, 139, 0.28);
+  color: var(--mr-cream);
+  font-family: var(--mr-font-ui);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.025em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.pyros-mars-terminal .pyros-topbar--terminal .topbar-btn svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  color: var(--mr-olive);
+  transition: color 140ms ease;
+}
+
+.pyros-mars-terminal .pyros-topbar--terminal .topbar-btn:hover {
+  background: rgba(196, 209, 139, 0.14);
+  border-color: var(--mr-border-strong);
+  color: var(--mr-cream);
+}
+
+.pyros-mars-terminal .pyros-topbar--terminal .topbar-btn:hover svg {
+  color: var(--mr-lime);
+}
+
+.pyros-mars-terminal .pyros-topbar--terminal #btn-toggle-hud:not(.active) {
+  background: var(--mr-bg-main);
+  border-color: var(--mr-border);
+  color: var(--mr-tech-muted);
+}
+
+.pyros-mars-terminal .pyros-topbar--terminal #btn-toggle-hud:not(.active) svg {
+  color: var(--mr-tech-muted);
+}
+
+.pyros-mars-terminal .pyros-topbar--terminal #btn-toggle-hud:not(.active):hover {
+  background: var(--mr-bg-secondary);
+  color: var(--mr-cream);
+}
+
+.pyros-mars-terminal .pyros-topbar--terminal .topbar-btn.active {
+  background: var(--mr-lime);
+  border-color: var(--mr-lime);
+  color: var(--mr-bg-main);
+}
+
+.pyros-mars-terminal .pyros-topbar--terminal .topbar-btn.active svg {
+  color: var(--mr-bg-main);
+}
+
+.pyros-mars-terminal .pyros-topbar--terminal .topbar-btn.active:hover {
+  background: var(--mr-lime-hover);
+  border-color: var(--mr-lime-hover);
+  color: var(--mr-bg-main);
+}
+
+.pyros-mars-terminal .pyros-topbar--terminal .topbar-btn-icon {
+  width: 32px;
+  padding: 0;
+}
+
+@media (max-width: 1379px) {
+  .pyros-mars-terminal .pyros-topbar--terminal .topbar-btn-label-wide {
+    display: none;
+  }
+  .pyros-mars-terminal .pyros-topbar--terminal .topbar-btn-fullscreen {
+    width: 32px;
+    padding: 0;
+  }
+}
+
+/* Controls Keybinding Popover */
+.pyros-mars-terminal .pyros-controls-popover {
+  top: 72px;
+  right: 16px;
+  width: 292px;
+  background-color: var(--mr-bg-main);
+  border: 1px solid rgba(196, 209, 139, 0.42);
+  border-radius: 4px;
+  padding: 12px 14px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+  color: var(--mr-cream);
+}
+
+.pyros-mars-terminal .pyros-controls-popover .popover-header {
+  border-bottom: 1px solid var(--mr-border);
+  padding-bottom: 8px;
+  margin-bottom: 9px;
+  font-family: var(--mr-font-display);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--mr-cream);
+  white-space: nowrap;
+  gap: 10px;
+}
+
+.pyros-mars-terminal .pyros-controls-popover .popover-header .kbd-cap {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.pyros-mars-terminal .pyros-controls-popover .popover-row {
+  font-family: var(--mr-font-sans);
+  font-size: 11.5px;
+  color: var(--mr-cream-dim);
+}
+
+.pyros-mars-terminal .pyros-controls-popover .kbd-cap {
+  font-family: var(--mr-font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: var(--mr-bg-deep);
+  border: 1px solid rgba(196, 209, 139, 0.34);
+  color: var(--mr-lime);
+}
+
+/* ============================================================================
+   2. LEFT-SIDE MARS ENVIRONMENTAL MONITORING CONSOLE
+   ============================================================================ */
+
+.pyros-mars-terminal .hud-panel-unified {
+  top: 76px;
+  left: 16px;
+  bottom: 16px;
+  width: var(--mr-hud-w);
+  background-color: var(--mr-bg-main);
+  background-image: linear-gradient(180deg, rgba(28, 31, 24, 0.98) 0%, rgba(20, 22, 17, 0.98) 100%);
+  border: 1px solid var(--mr-border);
+  border-radius: 4px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  color: var(--mr-cream);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pyros-mars-terminal .hud-panel-unified::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.04;
+  z-index: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)' opacity='1'/%3E%3C/svg%3E");
+}
+
+.pyros-mars-terminal .hud-panel-unified > * {
+  position: relative;
+  z-index: 1;
+}
+
+.pyros-mars-terminal .hud-terminal-notch {
+  position: absolute !important;
+  top: 0;
+  left: 0;
+  width: 150px;
+  height: 3px;
+  background: linear-gradient(90deg, var(--mr-lime) 0%, var(--mr-olive) 68%, transparent 100%);
+  pointer-events: none;
+  z-index: 3 !important;
+}
+
+.pyros-mars-terminal .hud-panel-unified.collapsed,
+.pyros-mars-terminal .hud-panel-unified.hud-collapsed {
+  transform: translateX(calc(-1 * (var(--mr-hud-w) + 32px)));
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Reopen Tab when HUD collapsed */
+.pyros-mars-terminal .hud-reopen-tab {
+  top: 76px;
+  left: 16px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 4px;
+  background: var(--mr-bg-main);
+  border: 1px solid rgba(196, 209, 139, 0.42);
+  color: var(--mr-cream);
+  font-family: var(--mr-font-ui);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+}
+
+.pyros-mars-terminal .hud-reopen-tab svg {
+  color: var(--mr-lime);
+}
+
+.pyros-mars-terminal .hud-reopen-tab:hover {
+  background: var(--mr-bg-secondary);
+  border-color: var(--mr-lime);
+  color: var(--mr-lime);
+}
+
+/* Panel Header */
+.pyros-mars-terminal .hud-panel-header {
+  padding: 11px 12px;
+  background: #1b1d17;
+  border-bottom: 1px solid var(--mr-border);
+  gap: 8px;
+}
+
+.pyros-mars-terminal .hud-panel-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.pyros-mars-terminal .hud-panel-title {
+  font-family: var(--mr-font-display);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--mr-cream);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.pyros-mars-terminal .hud-panel-header .hud-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 7px;
+  border-radius: 3px;
+  background: var(--mr-bg-deep);
+  border: 1px solid rgba(229, 160, 59, 0.42);
+  font-family: var(--mr-font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--mr-warning);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.pyros-mars-terminal .hud-panel-header .hud-pill::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--mr-warning);
+  flex-shrink: 0;
+}
+
+.pyros-mars-terminal .hud-collapse-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 3px;
+  background: var(--mr-bg-secondary);
+  border: 1px solid var(--mr-border);
+  color: var(--mr-cream-dim);
+  flex-shrink: 0;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.pyros-mars-terminal .hud-collapse-btn:hover {
+  background: rgba(196, 209, 139, 0.14);
+  border-color: var(--mr-lime);
+  color: var(--mr-lime);
+}
+
+/* Internal Navigation Tabs */
+.pyros-mars-terminal .cd-tabs-header {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  padding: 7px 10px;
+  background: #131510;
+  border-bottom: 1px solid var(--mr-border);
+}
+
+.pyros-mars-terminal .cd-tab-btn {
+  height: 29px;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--mr-cream-dim);
+  font-family: var(--mr-font-ui);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.pyros-mars-terminal .cd-tab-btn:hover:not(.active) {
+  background: rgba(196, 209, 139, 0.08);
+  border-color: rgba(196, 209, 139, 0.24);
+  color: var(--mr-cream);
+}
+
+.pyros-mars-terminal .cd-tab-btn.active {
+  background: var(--mr-lime);
+  border-color: var(--mr-lime);
+  color: var(--mr-bg-main);
+}
+
+/* Scrollable HUD Body & Slim Industrial Scrollbar */
+.pyros-mars-terminal .cd-tabs-body {
+  padding: 10px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(165, 183, 108, 0.35) transparent;
+}
+
+.pyros-mars-terminal .cd-tabs-body::-webkit-scrollbar {
+  width: 5px;
+}
+
+.pyros-mars-terminal .cd-tabs-body::-webkit-scrollbar-thumb {
+  background: rgba(165, 183, 108, 0.32);
+  border-radius: 2px;
+}
+
+.pyros-mars-terminal .cd-tabs-body::-webkit-scrollbar-thumb:hover {
+  background: rgba(196, 209, 139, 0.52);
+}
+
+.pyros-mars-terminal .cd-tab-pane {
+  gap: 9px;
+}
+
+/* Cards & Telemetry Metrics */
+.pyros-mars-terminal .cd-kpi-row {
+  gap: 8px;
+}
+
+.pyros-mars-terminal .cd-kpi-card,
+.pyros-mars-terminal .cd-chart-card {
+  background: var(--mr-bg-secondary);
+  border: 1px solid var(--mr-border);
+  border-radius: 4px;
+  padding: 10px 11px;
+  gap: 7px;
+}
+
+.pyros-mars-terminal .cd-kpi-card {
+  gap: 5px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.pyros-mars-terminal .cd-kpi-top {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 4px;
+  min-width: 0;
+  width: 100%;
+}
+
+.pyros-mars-terminal .cd-kpi-label {
+  font-family: var(--mr-font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mr-tech-muted);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.pyros-mars-terminal .cd-kpi-val {
+  font-family: var(--mr-font-mono);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--mr-cream);
+}
+
+.pyros-mars-terminal .cd-kpi-sub {
+  font-family: var(--mr-font-mono);
+  font-size: 10px;
+  line-height: 1.35;
+  color: var(--mr-tech-muted);
+}
+
+/* Compact Telemetry Status Pills */
+.pyros-mars-terminal .cd-trend-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-family: var(--mr-font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  background: var(--mr-bg-deep);
+  border: 1px solid var(--mr-border);
+  color: var(--mr-cream-dim);
+  white-space: nowrap;
+}
+
+.pyros-mars-terminal .cd-trend-pill.cyan {
+  background: var(--mr-cyan-soft);
+  border-color: rgba(56, 189, 248, 0.34);
+  color: var(--mr-cyan);
+}
+
+.pyros-mars-terminal .cd-trend-pill.olive {
+  background: rgba(196, 209, 139, 0.1);
+  border-color: rgba(196, 209, 139, 0.36);
+  color: var(--mr-lime);
+}
+
+.pyros-mars-terminal .cd-trend-pill.warn {
+  background: var(--mr-warning-soft);
+  border-color: rgba(229, 160, 59, 0.42);
+  color: var(--mr-warning);
+}
+
+.pyros-mars-terminal .cd-trend-pill.nominal {
+  background: var(--mr-nominal-soft);
+  border-color: rgba(77, 184, 130, 0.36);
+  color: var(--mr-nominal);
+}
+
+.pyros-mars-terminal .mars-pill-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+.pyros-mars-terminal .cd-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pyros-mars-terminal .cd-section-title {
+  font-family: var(--mr-font-display);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--mr-cream);
+}
+
+.pyros-mars-terminal .cd-section-badge {
+  font-family: var(--mr-font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 3px;
+  background: var(--mr-bg-deep);
+  border: 1px solid rgba(196, 209, 139, 0.34);
+  color: var(--mr-lime);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.pyros-mars-terminal .cd-section-badge.mars-badge-unbreathable {
+  background: var(--mr-warning-soft);
+  border-color: rgba(229, 160, 59, 0.48);
+  color: var(--mr-warning);
+}
+
+.pyros-mars-terminal .cd-section-hint {
+  font-family: var(--mr-font-sans);
+  font-size: 11.5px;
+  line-height: 1.48;
+  color: var(--mr-cream-dim);
+}
+
+/* Scientific Martian Gas Composition Plot Panel */
+.pyros-mars-terminal .cd-chart-card.mars-gas-card {
+  background-color: var(--mr-bg-deep);
+  background-image:
+    linear-gradient(to right, rgba(165, 183, 108, 0.065) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(165, 183, 108, 0.065) 1px, transparent 1px);
+  background-size: 20px 20px;
+  border: 1px solid rgba(196, 209, 139, 0.30);
+}
+
+.pyros-mars-terminal .cd-data-table {
+  font-size: 11.5px;
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.pyros-mars-terminal .cd-data-table th {
+  font-family: var(--mr-font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mr-tech-muted);
+  padding: 4px 4px 6px;
+  border-bottom: 1px solid var(--mr-border);
+}
+
+.pyros-mars-terminal .cd-data-table td {
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--mr-border-subtle);
+  color: var(--mr-cream-dim);
+}
+
+.pyros-mars-terminal .cd-data-table tr:last-child td {
+  border-bottom: none;
+}
+
+.pyros-mars-terminal .cd-data-table td.mono-cell {
+  font-family: var(--mr-font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--mr-cream);
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Species indicator inside Martian Gas Composition table */
+.pyros-mars-terminal .mars-species-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--mr-cream);
+}
+
+.pyros-mars-terminal .mars-species-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+/* Atmospheric Warning Panel */
+.pyros-mars-terminal .cd-alert-banner.info {
+  background-color: #111516;
+  border: 1px solid rgba(56, 189, 248, 0.36);
+  border-left: 3px solid var(--mr-cyan);
+  border-radius: 4px;
+  padding: 9px 11px;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  color: #a9dff9;
+  font-family: var(--mr-font-sans);
+  font-size: 11.5px;
+  line-height: 1.48;
+}
+
+.pyros-mars-terminal .mars-alert-icon {
+  color: var(--mr-cyan);
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* Live Chamber State Summary Row inside Combustion Tab */
+.pyros-mars-terminal .mars-chamber-sync-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 3px;
+  background: var(--mr-bg-deep);
+  border: 1px solid var(--mr-border);
+  font-family: var(--mr-font-mono);
+  font-size: 10px;
+}
+
+.pyros-mars-terminal .mars-chamber-sync-strip.sealed {
+  border-color: rgba(77, 184, 130, 0.38);
+  color: var(--mr-nominal);
+}
+
+.pyros-mars-terminal .mars-chamber-sync-strip.vented {
+  border-color: rgba(229, 160, 59, 0.45);
+  color: var(--mr-warning);
+}
+
+/* ============================================================================
+   3. RIGHT-SIDE COMBUSTION TEST CHAMBER PANEL
+   ============================================================================ */
+
+.pyros-mars-terminal .floating-env-widget {
+  position: fixed;
+  top: 76px;
+  right: 16px;
+  z-index: 880;
+  width: var(--mr-chamber-w);
+  background-color: var(--mr-bg-main);
+  background-image: linear-gradient(180deg, rgba(28, 31, 24, 0.96) 0%, rgba(16, 18, 14, 0.98) 100%);
+  border: 1px solid rgba(196, 209, 139, 0.34);
+  border-radius: 4px;
+  padding: 11px 12px 12px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  overflow: hidden;
+}
+
+.pyros-mars-terminal .floating-env-widget::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.04;
+  z-index: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23c)' opacity='1'/%3E%3C/svg%3E");
+}
+
+.pyros-mars-terminal .floating-env-widget > * {
+  position: relative;
+  z-index: 1;
+}
+
+.pyros-mars-terminal .chamber-panel-head {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.pyros-mars-terminal .chamber-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--mr-border);
+}
+
+.pyros-mars-terminal .floating-env-widget .cd-kpi-label {
+  font-family: var(--mr-font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  color: var(--mr-cream);
+}
+
+.pyros-mars-terminal .chamber-rig-tag {
+  font-family: var(--mr-font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  padding: 2px 5px;
+  border-radius: 2px;
+  background: var(--mr-bg-deep);
+  border: 1px solid var(--mr-border);
+  color: var(--mr-olive);
+  white-space: nowrap;
+}
+
+.pyros-mars-terminal .chamber-status-badge {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  padding: 6px 9px;
+  border-radius: 3px;
+  font-family: var(--mr-font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  background: var(--mr-nominal-soft);
+  border: 1px solid rgba(77, 184, 130, 0.38);
+  color: var(--mr-nominal);
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+
+.pyros-mars-terminal .chamber-status-badge.vented {
+  background: var(--mr-warning-soft);
+  border-color: rgba(229, 160, 59, 0.45);
+  color: var(--mr-warning);
+}
+
+.pyros-mars-terminal .chamber-status-badge .status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  transition: background-color 180ms ease, box-shadow 180ms ease;
+}
+
+.pyros-mars-terminal .chamber-status-badge .status-dot.online {
+  background: var(--mr-nominal);
+  box-shadow: 0 0 0 2px rgba(77, 184, 130, 0.22);
+}
+
+.pyros-mars-terminal .chamber-status-badge .status-dot.warn {
+  background: var(--mr-warning);
+  box-shadow: 0 0 0 2px rgba(229, 160, 59, 0.24);
+}
+
+.pyros-mars-terminal .chamber-vent-btn {
+  width: 100%;
+  height: 33px;
+  padding: 0 11px;
+  border-radius: 3px;
+  background: var(--mr-bg-secondary);
+  border: 1px solid rgba(196, 209, 139, 0.44);
+  color: var(--mr-cream);
+  font-family: var(--mr-font-ui);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.pyros-mars-terminal .chamber-vent-btn:hover {
+  background: rgba(196, 209, 139, 0.14);
+  border-color: var(--mr-lime);
+  color: var(--mr-lime);
+}
+
+.pyros-mars-terminal .chamber-vent-btn.reignite {
+  background: var(--mr-lime);
+  border-color: var(--mr-lime);
+  color: var(--mr-bg-main);
+}
+
+.pyros-mars-terminal .chamber-vent-btn.reignite:hover {
+  background: var(--mr-lime-hover);
+  border-color: var(--mr-lime-hover);
+  color: var(--mr-bg-main);
+}
+
+/* ============================================================================
+   4. BOTTOM MARS LOCATION NAVIGATION BAR (6 VIEWPOINTS)
+   ============================================================================ */
+
+.pyros-mars-terminal .viewpoint-strip {
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  left: 404px;
+  right: 16px;
+  max-width: calc(100vw - 420px);
+  padding: 4px;
+  gap: 4px;
+  background-color: var(--mr-bg-main);
+  background-image: linear-gradient(180deg, rgba(28, 31, 24, 0.96) 0%, rgba(16, 18, 14, 0.98) 100%);
+  border: 1px solid rgba(196, 209, 139, 0.34);
+  border-radius: 4px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+  transition: left 220ms cubic-bezier(0.22, 1, 0.36, 1), max-width 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pyros-mars-terminal:has(.hud-panel-unified.collapsed) .viewpoint-strip,
+.pyros-mars-terminal:has(.hud-panel-unified.hud-collapsed) .viewpoint-strip {
+  left: 16px;
+  max-width: calc(100vw - 32px);
+}
+
+.pyros-mars-terminal .viewpoint-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 3px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--mr-cream-dim);
+  font-family: var(--mr-font-ui);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.025em;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.pyros-mars-terminal .viewpoint-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(167, 165, 143, 0.58);
+  flex-shrink: 0;
+  transition: background-color 140ms ease;
+}
+
+.pyros-mars-terminal .viewpoint-btn:hover:not(.active) {
+  background: rgba(196, 209, 139, 0.1);
+  border-color: rgba(196, 209, 139, 0.28);
+  color: var(--mr-cream);
+}
+
+.pyros-mars-terminal .viewpoint-btn:hover:not(.active) .viewpoint-dot {
+  background: var(--mr-olive);
+}
+
+.pyros-mars-terminal .viewpoint-btn.active {
+  background: var(--mr-lime);
+  border-color: var(--mr-lime);
+  color: var(--mr-bg-main);
+}
+
+.pyros-mars-terminal .viewpoint-btn.active .viewpoint-dot {
+  background: var(--mr-bg-main);
+  box-shadow: 0 0 0 2px rgba(23, 25, 20, 0.16);
+}
+
+/* ============================================================================
+   5. RESPONSIVE BREAKPOINTS (TABLET 768–1279px & MOBILE <= 767px)
+   ============================================================================ */
+
+@media (min-width: 768px) and (max-width: 1279px) {
+  .pyros-mars-terminal {
+    --mr-topbar-h: 58px;
+    --mr-hud-w: 332px;
+    --mr-chamber-w: 252px;
+  }
+
+  .pyros-mars-terminal .pyros-topbar.pyros-topbar--terminal {
+    padding: 0 12px;
+    gap: 8px;
+  }
+
+  .pyros-mars-terminal .topbar-emblem-wrap {
+    width: 30px;
+    height: 30px;
+  }
+
+  .pyros-mars-terminal .topbar-brand-divider {
+    height: 18px;
+    margin: 0 8px;
+  }
+
+  .pyros-mars-terminal .pyros-topbar--terminal .topbar-wordmark {
+    display: inline-block;
+    font-size: 16px;
+  }
+
+  .pyros-mars-terminal .pyros-topbar--terminal .topbar-env-tag {
+    display: inline-flex;
+    font-size: 10px;
+    padding: 3px 6px;
+  }
+
+  .pyros-mars-terminal .pyros-topbar--terminal .topbar-nav-item {
+    height: 28px;
+    padding: 0 8px;
+    font-size: 12px;
+    gap: 5px;
+  }
+
+  .pyros-mars-terminal .pyros-topbar--terminal .topbar-tools {
+    gap: 4px;
+  }
+
+  .pyros-mars-terminal .pyros-topbar--terminal .topbar-btn {
+    height: 30px;
+    padding: 0 7px;
+    font-size: 11.5px;
+    gap: 4px;
+  }
+
+  .pyros-mars-terminal .pyros-topbar--terminal .topbar-btn-label {
+    display: inline;
+  }
+
+  .pyros-mars-terminal .pyros-topbar--terminal .topbar-btn-label-wide {
+    display: none;
+  }
+
+  .pyros-mars-terminal .pyros-topbar--terminal .topbar-btn-fullscreen {
+    width: 30px;
+    padding: 0;
+  }
+
+  /* At 768–1120px compact Reset to icon-only so all 5 env tabs + tools stay uncrowded */
+  @media (max-width: 1120px) {
+    .pyros-mars-terminal .pyros-topbar--terminal .topbar-btn-reset {
+      width: 30px;
+      padding: 0;
+    }
+    .pyros-mars-terminal .pyros-topbar--terminal .topbar-btn-reset .topbar-btn-label {
+      display: none;
+    }
+  }
+
+  .pyros-mars-terminal .pyros-controls-popover {
+    top: 66px;
+    right: 12px;
+  }
+
+  .pyros-mars-terminal .hud-panel-unified {
+    top: 68px;
+    left: 12px;
+    bottom: 12px;
+  }
+
+  .pyros-mars-terminal .hud-panel-title {
+    font-size: 13.5px;
+    letter-spacing: 0.025em;
+  }
+
+  .pyros-mars-terminal .hud-reopen-tab {
+    top: 68px;
+    left: 12px;
+  }
+
+  .pyros-mars-terminal .floating-env-widget {
+    top: 68px;
+    right: 12px;
+    padding: 9px 10px 10px;
+    gap: 8px;
+  }
+
+  .pyros-mars-terminal .chamber-status-badge {
+    font-size: 9.5px;
+    padding: 5px 7px;
+  }
+
+  .pyros-mars-terminal .chamber-vent-btn {
+    height: 30px;
+    font-size: 11.5px;
+  }
+
+  .pyros-mars-terminal .viewpoint-strip {
+    bottom: 12px;
+    left: 356px;
+    right: 12px;
+    max-width: calc(100vw - 368px);
+  }
+
+  .pyros-mars-terminal .viewpoint-btn {
+    height: 30px;
+    padding: 0 9px;
+    font-size: 12px;
+    gap: 5px;
+  }
+}
+
+@media (max-width: 767px) {
+  .pyros-mars-terminal {
+    --mr-topbar-h: 82px;
+  }
+
+  /* Compact 2-tier mobile header preserving identity, all 5 envs, and all 5 utilities */
+  .pyros-mars-terminal .pyros-topbar.pyros-topbar--terminal {
+    height: auto;
+    min-height: 74px;
+    padding: calc(6px + env(safe-area-inset-top, 0px)) 8px 6px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    row-gap: 5px;
+    column-gap: 4px;
+    align-items: center;
+  }
+
+  .pyros-mars-terminal .pyros-topbar--terminal .topbar-brand-group {
+    grid-column: 1;
+    grid-row: 1;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .pyros-mars-terminal .pyros-topbar--terminal .topbar-brand-link {
+    padding: 2px 2px 2px 1px;
+    flex-shrink: 0;
+  }
+
+  .pyros-mars-terminal .topbar-emblem-wrap {
+    width: 24px;
+    height: 24px;
+  }
+
+  .pyros-mars-terminal .topbar-brand-divider {
+    height: 14px;
+    margin: 0 4px;
+  }
+
+  .pyros-mars-terminal .pyros-topbar--terminal .topbar-wordmark {
+    display: inline-block;
+    font-size: 12px;
+    letter-spacing: 0.02em;
+  }
+
+  .pyros-mars-terminal .pyros-topbar--terminal .topbar-env-tag {
+    display: inline-flex;
+    font-size: 8.5px;
+    padding: 2px 5px;
+    letter-spacing: 0.03em;
+  }
+
+  .pyros-mars-terminal .pyros-topbar--terminal .topbar-tools {
+    grid-column: 2;
+    grid-row: 1;
+    gap: 3px;
+  }
+
+  .pyros-mars-terminal .pyros-topbar--terminal .topbar-btn {
+    width: 26px;
+    height: 26px;
+    padding: 0;
+  }
+
+  .pyros-mars-terminal .pyros-topbar--terminal .topbar-btn svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .pyros-mars-terminal .pyros-topbar--terminal .topbar-btn-label {
+    display: none;
+  }
+
+  .pyros-mars-terminal .pyros-topbar--terminal .topbar-nav-links {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: 100%;
+    min-width: 0;
+    justify-content: space-between;
+    padding: 2px;
+    gap: 2px;
+  }
+
+  .pyros-mars-terminal .pyros-topbar--terminal .topbar-nav-item {
+    flex: 1 0 auto;
+    justify-content: center;
+    height: 25px;
+    padding: 0 6px;
+    font-size: 11px;
+    gap: 4px;
+  }
+
+  .pyros-mars-terminal .pyros-topbar--terminal .topbar-nav-dot {
+    width: 4px;
+    height: 4px;
+  }
+
+  .pyros-mars-terminal .pyros-controls-popover {
+    top: calc(82px + env(safe-area-inset-top, 0px));
+    right: 10px;
+    width: min(276px, calc(100vw - 20px));
+  }
+
+  /* Compact top chamber bar leaving central 3D Habitat Dome and Combustion Rig unobstructed */
+  .pyros-mars-terminal .floating-env-widget {
+    top: calc(84px + env(safe-area-inset-top, 0px));
+    left: 10px;
+    right: 10px;
+    width: auto;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    padding: 7px 9px 8px;
+    gap: 6px;
+  }
+
+  .pyros-mars-terminal .chamber-panel-head {
+    gap: 5px;
+  }
+
+  .pyros-mars-terminal .chamber-title-row {
+    padding-bottom: 4px;
+  }
+
+  .pyros-mars-terminal .floating-env-widget .cd-kpi-label {
+    font-size: 9.5px;
+  }
+
+  .pyros-mars-terminal .chamber-status-badge {
+    font-size: 9.5px;
+    padding: 4px 7px;
+  }
+
+  .pyros-mars-terminal .chamber-vent-btn {
+    height: 28px;
+    font-size: 11px;
+  }
+
+  /* Responsive bottom sheet HUD leaving center 3D Mars surface clearly visible */
+  .pyros-mars-terminal .hud-panel-unified {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: min(35vh, 296px);
+    border-radius: 6px 6px 0 0;
+    border-left: none;
+    border-right: none;
+    border-bottom: none;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .pyros-mars-terminal .hud-panel-header {
+    padding: 8px 10px;
+  }
+
+  .pyros-mars-terminal .cd-tabs-header {
+    padding: 5px 8px;
+  }
+
+  .pyros-mars-terminal .cd-tab-btn {
+    min-width: 0;
+    height: 26px;
+    font-size: 11px;
+    padding: 0 2px;
+  }
+
+  .pyros-mars-terminal .cd-tabs-body {
+    padding: 8px;
+  }
+
+  .pyros-mars-terminal .cd-kpi-val {
+    font-size: 17px;
+  }
+
+  .pyros-mars-terminal .hud-panel-unified.collapsed,
+  .pyros-mars-terminal .hud-panel-unified.hud-collapsed {
+    transform: translateY(104%);
+    opacity: 0;
+  }
+
+  /* Position Reopen Pill cleanly above bottom viewpoint strip so it never collides with chamber panel */
+  .pyros-mars-terminal .hud-reopen-tab {
+    top: auto;
+    bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+    left: 10px;
+    height: 30px;
+    padding: 0 10px;
+    font-size: 11.5px;
+  }
+
+  /* Scrollable bottom location strip above mobile HUD when expanded, bottom-pinned when collapsed */
+  .pyros-mars-terminal .viewpoint-strip {
+    top: auto;
+    left: 10px;
+    right: 10px;
+    width: auto;
+    max-width: calc(100vw - 20px);
+    bottom: calc(min(35vh, 296px) + 8px);
+    justify-content: flex-start;
+    overflow-x: auto;
+    transition: bottom 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .pyros-mars-terminal:has(.hud-panel-unified.collapsed) .viewpoint-strip,
+  .pyros-mars-terminal:has(.hud-panel-unified.hud-collapsed) .viewpoint-strip {
+    left: 10px;
+    right: 10px;
+    max-width: calc(100vw - 20px);
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .pyros-mars-terminal .hud-panel-header .hud-panel-title {
+    font-size: 13.5px;
+    letter-spacing: 0.03em;
+  }
+
+  .pyros-mars-terminal .viewpoint-btn {
+    height: 29px;
+    padding: 0 10px;
+    font-size: 11.5px;
+    gap: 5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pyros-mars-terminal .hud-panel-unified,
+  .pyros-mars-terminal .viewpoint-strip,
+  .pyros-mars-terminal .topbar-btn,
+  .pyros-mars-terminal .topbar-nav-item,
+  .pyros-mars-terminal .cd-tab-btn,
+  .pyros-mars-terminal .viewpoint-btn,
+  .pyros-mars-terminal .chamber-status-badge,
+  .pyros-mars-terminal .chamber-status-badge .status-dot,
+  .pyros-mars-terminal .chamber-vent-btn {
+    transition: none;
+  }
+}
