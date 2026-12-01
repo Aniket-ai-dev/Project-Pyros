@@ -2,6 +2,7 @@
 
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import StarsBackground from '../ui/StarsBackground';
 import SupersonicLaunchLoader from './SupersonicLaunchLoader';
 
@@ -216,11 +217,12 @@ function PhysicsChamberDiagram() {
 }
 
 export default function ShowcaseHomePortal() {
+  const router = useRouter();
   const [selectedId, setSelectedId] = useState<string>('station');
   const [backendStatus, setBackendStatus] = useState<'checking' | 'online' | 'fallback'>('checking');
   const [showIntro, setShowIntro] = useState(true);
 
-  const explorerRef = useRef<{ open: () => void } | null>(null);
+  const explorerRef = useRef<{ open: () => void; closeAll?: () => void; destroy?: () => void } | null>(null);
   const auditRef = useRef<{ open: () => void } | null>(null);
 
   const activeEnv = ENVIRONMENTS.find((e) => e.id === selectedId) || ENVIRONMENTS[0];
@@ -257,14 +259,21 @@ export default function ShowcaseHomePortal() {
     let mounted = true;
     (async () => {
       try {
-        const [{ NASADataService }, { InvestigationExplorer }, { CriteriaAuditModal }] = await Promise.all([
+        const [{ NASADataService }, { InvestigationExplorer, queuePendingStationLaunch }, { CriteriaAuditModal }] = await Promise.all([
           import('../../services/NASADataService.js'),
           import('../../ui/InvestigationExplorer.js'),
           import('../../ui/CriteriaAuditModal.js'),
         ]);
         if (!mounted) return;
         const dataService = new NASADataService();
-        explorerRef.current = new InvestigationExplorer(dataService, null);
+        explorerRef.current = new InvestigationExplorer(dataService, null, null, null, {
+          supportsDocking: false,
+          onLaunchInStation: (simConfig: { investigationId: string; rowIndex: number }) => {
+            queuePendingStationLaunch(simConfig);
+            explorerRef.current?.closeAll?.();
+            router.push('/station');
+          },
+        });
         auditRef.current = new CriteriaAuditModal(dataService);
 
         const online = await dataService.checkHealth();
@@ -277,6 +286,11 @@ export default function ShowcaseHomePortal() {
     })();
     return () => {
       mounted = false;
+      try {
+        explorerRef.current?.destroy?.();
+      } catch {
+        // Ignore cleanup errors during route change
+      }
     };
   }, []);
 

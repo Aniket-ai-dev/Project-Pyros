@@ -155,7 +155,11 @@ export default function SpaceStationView({ fontClassName = '' }: SpaceStationVie
   }, []);
 
   return (
-    <div className={`sim-viewport-page pyros-station-terminal ${fontClassName}`.trim()}>
+    <div
+      className={`sim-viewport-page pyros-station-terminal ${fontClassName}`.trim()}
+      data-archive-mode="closed"
+      data-archive-sim-active="false"
+    >
       <SimulationTopBar
         activeRoute="station"
         envCode="ISS-0G"

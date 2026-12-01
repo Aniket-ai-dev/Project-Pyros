@@ -112,6 +112,7 @@ export default function SimulationTopBar({
               <path d="M3 12a9 3 0 0 0 18 0" />
             </svg>
             <span className="topbar-btn-label">Archive</span>
+            <span className="topbar-archive-live-dot" aria-hidden="true" />
           </button>
         )}
 

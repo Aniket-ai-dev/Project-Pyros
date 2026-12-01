@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import SupersonicLaunchLoader from '../views/SupersonicLaunchLoader';
 import MissionHeader, { type BackendHealthStatus } from './MissionHeader';
 import EnvironmentStatistics from './EnvironmentStatistics';
@@ -20,6 +21,7 @@ interface DataServiceLike {
 interface ExplorerLike {
   open: () => Promise<void> | void;
   closeAll?: () => void;
+  destroy?: () => void;
 }
 
 interface AuditLike {
@@ -28,6 +30,7 @@ interface AuditLike {
 }
 
 export default function HomeDashboard({ fontClassName = '' }: HomeDashboardProps) {
+  const router = useRouter();
   const [selectedId, setSelectedId] = useState<EnvironmentSpec['id']>(DEFAULT_ENV_ID);
   const [backendStatus, setBackendStatus] = useState<BackendHealthStatus>('checking');
   const [showIntro, setShowIntro] = useState(true);
@@ -72,7 +75,7 @@ export default function HomeDashboard({ fontClassName = '' }: HomeDashboardProps
 
     const initServices = async () => {
       try {
-        const [{ NASADataService }, { InvestigationExplorer }, { CriteriaAuditModal }] =
+        const [{ NASADataService }, { InvestigationExplorer, queuePendingStationLaunch }, { CriteriaAuditModal }] =
           await Promise.all([
             import('../../services/NASADataService.js'),
             import('../../ui/InvestigationExplorer.js'),
@@ -83,7 +86,14 @@ export default function HomeDashboard({ fontClassName = '' }: HomeDashboardProps
 
         const dataService = new NASADataService();
         dataServiceRef.current = dataService;
-        explorerRef.current = new InvestigationExplorer(dataService, null);
+        explorerRef.current = new InvestigationExplorer(dataService, null, null, null, {
+          supportsDocking: false,
+          onLaunchInStation: (simConfig: { investigationId: string; rowIndex: number }) => {
+            queuePendingStationLaunch(simConfig);
+            explorerRef.current?.closeAll?.();
+            router.push('/station');
+          },
+        });
         auditRef.current = new CriteriaAuditModal(dataService);
 
         const online = await dataService.checkHealth();
@@ -102,7 +112,7 @@ export default function HomeDashboard({ fontClassName = '' }: HomeDashboardProps
     return () => {
       mounted = false;
       try {
-        explorerRef.current?.closeAll?.();
+        explorerRef.current?.destroy?.();
       } catch {
         // Ignore cleanup errors during route change
       }

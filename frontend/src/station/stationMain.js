@@ -10,7 +10,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { SpaceStationScene } from './SpaceStationScene.js';
 import { NASADataService, getApiBaseUrl } from '../services/NASADataService.js';
 import { ScenarioSimulationMapper } from '../services/ScenarioSimulationMapper.js';
-import { InvestigationExplorer } from '../ui/InvestigationExplorer.js';
+import { InvestigationExplorer, consumePendingStationLaunch } from '../ui/InvestigationExplorer.js';
 import { CriteriaAuditModal } from '../ui/CriteriaAuditModal.js';
 import { SimulationConfig, GAS_PRESETS } from '../physics/CombustionPhysics.js';
 import { WebGL2FluidSolver } from '../physics/WebGL2FluidSolver.js';
@@ -50,8 +50,15 @@ export class SpaceStationApp {
     this.nasaParams = {
       gravity_g: 0.00,
       o2_pct: 21.0,
-      pressure_psi: 14.7
+      pressure_psi: 14.7,
+      flow_velocity_cm_s: 0.0,
+      diluent: 'N2'
     };
+    this.activeArchiveSimulation = null;
+    this._isApplyingArchiveSim = false;
+    this._currentViewpoint = 'corridor';
+    this._hasManualOrbitSinceDock = false;
+    this.setHUDCollapsed = null;
 
     // Scenario Intelligence State & Active Simulation Bridge
     this.scenarioAnalysisState = {
@@ -150,6 +157,11 @@ export class SpaceStationApp {
     this.controls.rotateSpeed = 0.80;
     this.controls.panSpeed = 0.90;
     this.controls.screenSpacePanning = true;
+    this.controls.addEventListener('start', () => {
+      if (this.explorer && this.explorer.archiveDisplayMode === 'docked') {
+        this._hasManualOrbitSinceDock = true;
+      }
+    });
   }
 
   setupKeyboardControls() {
@@ -276,6 +288,8 @@ export class SpaceStationApp {
         const vpKey = btn.dataset.view;
         const vp = viewpoints[vpKey];
         if (vp) {
+          this._currentViewpoint = vpKey;
+          this._hasManualOrbitSinceDock = false;
           this.startCinematicTransition(vp.pos, vp.target);
           document.querySelectorAll('.viewpoint-btn').forEach(b => {
             b.classList.toggle('active', b.dataset.view === vpKey);
@@ -289,6 +303,7 @@ export class SpaceStationApp {
     if (o2Slider) {
       o2Slider.addEventListener('input', (e) => {
         const val = parseFloat(e.target.value);
+        this.notifyArchiveManualOverride();
         this.updateOxygenUI(val);
       });
     }
@@ -296,6 +311,7 @@ export class SpaceStationApp {
     document.querySelectorAll('.o2-preset-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const o2Val = parseFloat(btn.dataset.o2);
+        this.notifyArchiveManualOverride();
         if (o2Slider) o2Slider.value = o2Val;
         this.updateOxygenUI(o2Val);
       });
@@ -305,6 +321,7 @@ export class SpaceStationApp {
       col.addEventListener('click', () => {
         const o2Val = parseFloat(col.dataset.o2);
         if (!isNaN(o2Val)) {
+          this.notifyArchiveManualOverride();
           if (o2Slider) o2Slider.value = o2Val;
           this.updateOxygenUI(o2Val);
         }
@@ -316,6 +333,7 @@ export class SpaceStationApp {
     if (gSlider) {
       gSlider.addEventListener('input', (e) => {
         const val = parseFloat(e.target.value);
+        this.notifyArchiveManualOverride();
         this.updateGravityUI(val);
       });
     }
@@ -323,6 +341,7 @@ export class SpaceStationApp {
     document.querySelectorAll('.gravity-preset-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const gVal = parseFloat(btn.dataset.g);
+        this.notifyArchiveManualOverride();
         if (gSlider) gSlider.value = gVal;
         this.updateGravityUI(gVal);
       });
@@ -393,6 +412,8 @@ export class SpaceStationApp {
     const resetBtn = document.getElementById('btn-reset-cam');
     if (resetBtn) {
       resetBtn.addEventListener('click', () => {
+        this._currentViewpoint = 'corridor';
+        this._hasManualOrbitSinceDock = false;
         this.startCinematicTransition(viewpoints.corridor.pos, viewpoints.corridor.target);
         document.querySelectorAll('.viewpoint-btn').forEach(b => {
           b.classList.toggle('active', b.dataset.view === 'corridor');
@@ -442,6 +463,7 @@ export class SpaceStationApp {
       if (tabReopen) tabReopen.classList.toggle('visible', collapsed);
       if (hudToggle) hudToggle.classList.toggle('active', !collapsed);
     };
+    this.setHUDCollapsed = setHUDCollapsed;
 
     if (btnCollapse) {
       btnCollapse.addEventListener('click', () => setHUDCollapsed(true));
@@ -588,19 +610,28 @@ export class SpaceStationApp {
   // NASA PARTIAL-GRAVITY INTEGRATION & INVESTIGATION EXPLORER
   // =========================================================================
   setupNASAIntegration() {
-    // 1. Initialize 22-Investigation Explorer Modal with split-screen candle camera framing
+    // 1. Initialize 22-Investigation Explorer Drawer & Live Flame Controller
     this.explorer = new InvestigationExplorer(
       this.nasaDataService,
-      (atmosphere) => this.applyAtmosphereFromInvestigation(atmosphere),
+      (atmosphere, meta) => this.applyAtmosphereFromInvestigation(atmosphere, meta),
       () => {
-        // Frame candle on the right side of the screen when viewing investigation card
-        const vp = this.viewpoints?.splitCandle || this.viewpoints?.candle;
-        if (vp) this.startCinematicTransition(vp.pos, vp.target);
+        const vp = this.viewpoints?.candle;
+        if (vp) {
+          this._currentViewpoint = 'candle';
+          this.startCinematicTransition(vp.pos, vp.target);
+        }
       },
       () => {
-        // Return to corridor view when closing explorer / dossier
         const vp = this.viewpoints?.corridor;
-        if (vp) this.startCinematicTransition(vp.pos, vp.target);
+        if (vp) {
+          this._currentViewpoint = 'corridor';
+          this.startCinematicTransition(vp.pos, vp.target);
+        }
+      },
+      {
+        supportsDocking: true,
+        onStopSimulation: () => this.stopArchiveSimulation(),
+        onDisplayModeChange: (mode, activeSim) => this.handleArchiveDisplayModeChange(mode, activeSim)
       }
     );
 
@@ -616,14 +647,14 @@ export class SpaceStationApp {
     const btnOpenExplorer = document.getElementById('btn-open-nasa-explorer');
     if (btnOpenExplorer) {
       btnOpenExplorer.addEventListener('click', () => {
-        if (this.explorer) this.explorer.open();
-        // Also ensure left panel is open and on Missions tab
-        const hudPanel = document.getElementById('hud-unified-panel');
-        if (hudPanel) hudPanel.classList.remove('collapsed');
-        const tabReopen = document.getElementById('tab-reopen-hud');
-        if (tabReopen) tabReopen.classList.remove('visible');
-        const missionsTabBtn = document.querySelector('.cd-tab-btn[data-tab="tab-missions"]');
-        if (missionsTabBtn) missionsTabBtn.click();
+        if (!this.explorer) return;
+        if (this.explorer.archiveDisplayMode === 'collapsed') {
+          this.explorer.expandFromCollapsed();
+        } else if (this.explorer.archiveDisplayMode !== 'closed') {
+          this.explorer.close();
+        } else {
+          this.explorer.open();
+        }
       });
     }
 
@@ -642,6 +673,7 @@ export class SpaceStationApp {
         const o2 = parseFloat(card.dataset.o2);
         const psi = parseFloat(card.dataset.psi);
 
+        this.notifyArchiveManualOverride();
         document.querySelectorAll('.mission-item-card').forEach(c => c.classList.remove('active'));
         card.classList.add('active');
 
@@ -649,8 +681,10 @@ export class SpaceStationApp {
           gravity_g: g,
           o2_pct: o2,
           pressure_psi: psi,
+          flow_velocity_cm_s: 0.0,
+          diluent: 'N2',
           sourceMission: missionName
-        });
+        }, { autoFrameCandle: false, isCuratedPreset: true });
       });
     });
 
@@ -661,6 +695,7 @@ export class SpaceStationApp {
 
     if (gSlider) {
       gSlider.addEventListener('input', (e) => {
+        this.notifyArchiveManualOverride();
         this.nasaParams.gravity_g = parseFloat(e.target.value);
         this.onNASAInputChanged();
       });
@@ -668,6 +703,7 @@ export class SpaceStationApp {
 
     if (o2Slider) {
       o2Slider.addEventListener('input', (e) => {
+        this.notifyArchiveManualOverride();
         this.nasaParams.o2_pct = parseFloat(e.target.value);
         this.onNASAInputChanged();
       });
@@ -675,6 +711,7 @@ export class SpaceStationApp {
 
     if (pSlider) {
       pSlider.addEventListener('input', (e) => {
+        this.notifyArchiveManualOverride();
         this.nasaParams.pressure_psi = parseFloat(e.target.value);
         this.onNASAInputChanged();
       });
@@ -695,7 +732,8 @@ export class SpaceStationApp {
         const key = btn.dataset.preset;
         const p = presets[key];
         if (p) {
-          this.nasaParams = { ...p };
+          this.notifyArchiveManualOverride();
+          this.nasaParams = { ...this.nasaParams, ...p, flow_velocity_cm_s: 0.0, diluent: 'N2' };
           if (gSlider) gSlider.value = this.nasaParams.gravity_g;
           if (o2Slider) o2Slider.value = this.nasaParams.o2_pct;
           if (pSlider) pSlider.value = this.nasaParams.pressure_psi;
@@ -714,6 +752,12 @@ export class SpaceStationApp {
 
     // 4. Initial Trigger on Module Load: Active preset is ISS Microgravity (0.00g // 21% // 14.7 psi)
     this.triggerNASABoundsCalculation();
+
+    // 5. Check for pending archive launch handoff from homepage (/)
+    const pendingLaunch = consumePendingStationLaunch();
+    if (pendingLaunch && this.explorer) {
+      this.explorer.launchInvestigationTest(pendingLaunch.investigationId, pendingLaunch.rowIndex ?? 0);
+    }
   }
 
   onNASAInputChanged() {
@@ -808,6 +852,9 @@ export class SpaceStationApp {
           gravity_g,
           o2_pct,
           pressure_psi,
+          flow_velocity_cm_s: this.nasaParams.flow_velocity_cm_s ?? 0.0,
+          diluent: this.nasaParams.diluent || 'N2',
+          activeMission: this.activeArchiveSimulation?.sourceMission || null,
           buoyancy: b.buoyancy_strength ? b.buoyancy_strength.value : gravity_g,
           convectionVel: b.natural_convection_velocity_m_s ? b.natural_convection_velocity_m_s.value : 0.0,
           o2Factor: b.oxygen_enhancement_factor ? b.oxygen_enhancement_factor.value : 1.0,
@@ -819,77 +866,161 @@ export class SpaceStationApp {
     }
   }
 
-  applyAtmosphereFromInvestigation(data) {
-    if (!data) return;
+  notifyArchiveManualOverride() {
+    if (this._isApplyingArchiveSim) return;
+    if (this.activeArchiveSimulation || this.explorer?.activeSimulation) {
+      this.activeArchiveSimulation = null;
+      this.nasaParams.flow_velocity_cm_s = 0.0;
+      this.nasaParams.diluent = 'N2';
+      if (this.stationScene) {
+        this.stationScene.setFlamePhysicsParams({
+          flow_velocity_cm_s: 0.0,
+          diluent: 'N2',
+          activeMission: null
+        });
+      }
+      if (this.explorer) {
+        this.explorer.clearActiveSimulationHighlight();
+      }
+      this.handleArchiveDisplayModeChange(this.explorer?.archiveDisplayMode || 'closed', null);
+    }
+  }
 
-    const rawO2 = data.o2_pct !== undefined ? data.o2_pct : (data.oxygen_pct !== undefined ? data.oxygen_pct : 21.0);
-    const o2 = parseFloat(rawO2) || 21.0;
-    const rawG = data.gravity_g !== undefined ? data.gravity_g : (data.gravity !== undefined ? data.gravity : 0.0);
-    const g = parseFloat(rawG) || 0.0;
-    const rawPsi = data.pressure_psi !== undefined ? data.pressure_psi : 14.7;
-    const psi = parseFloat(rawPsi) || 14.7;
-    const missionName = data.sourceMission || 'Custom Empirical Condition';
-
-    this.nasaParams.o2_pct = o2;
-    this.nasaParams.gravity_g = g;
-    this.nasaParams.pressure_psi = psi;
-
-    const o2Slider = document.getElementById('slider-nasa-o2');
-    if (o2Slider) o2Slider.value = this.nasaParams.o2_pct;
-    const gSlider = document.getElementById('slider-nasa-gravity');
-    if (gSlider) gSlider.value = this.nasaParams.gravity_g;
-    const pSlider = document.getElementById('slider-nasa-pressure');
-    if (pSlider) pSlider.value = this.nasaParams.pressure_psi;
-
-    // 1. Immediately apply to 3D world physics & UI
-    this.updateGravityUI(g);
-    this.updateOxygenUI(o2);
-
-    // 2. Dynamic Flame Physics in 3D Scene
-    if (this.stationScene) {
-      this.stationScene.setFlamePhysicsParams({
-        gravity_g: g,
-        o2_pct: o2,
-        pressure_psi: psi,
-        buoyancy: g,
-        convectionVel: g > 0.01 ? 0.28 * Math.sqrt(g) : 0.0,
-        o2Factor: o2 / 21.0,
-        flameHeightMm: g < 0.05 ? 26.0 : (26.0 + (1.0 - g) * 10.0 + (o2 / 21.0) * 12.0)
-      });
+  handleArchiveDisplayModeChange(mode, activeSim) {
+    const terminalEl = document.querySelector('.pyros-station-terminal');
+    if (terminalEl) {
+      terminalEl.dataset.archiveMode = mode || 'closed';
+      terminalEl.dataset.archiveSimActive = activeSim ? 'true' : 'false';
     }
 
-    // 3. Fluid GPGPU Combustion Solver
-    if (this.fluidConfig) {
-      this.fluidConfig.gravity = g * 9.81;
-      this.fluidConfig.ambientOxygen = o2 / 100.0;
-      if (this.fluidConfig.ambientOxygen >= 0.14) {
-        this.triggerSpark();
+    if (mode === 'docked') {
+      this._hasManualOrbitSinceDock = false;
+      if (typeof window !== 'undefined' && window.innerWidth < 1120 && typeof this.setHUDCollapsed === 'function') {
+        this.setHUDCollapsed(true);
       }
     }
 
-    // 4. Update HUD Active Mission Banner
-    const activeNameEl = document.getElementById('active-mission-name');
-    if (activeNameEl) {
-      activeNameEl.textContent = missionName;
+    const btnOpenExplorer = document.getElementById('btn-open-nasa-explorer');
+    if (btnOpenExplorer) {
+      btnOpenExplorer.classList.toggle('active', mode !== 'closed');
+      btnOpenExplorer.classList.toggle('has-live-sim', Boolean(activeSim));
+      btnOpenExplorer.title = activeSim
+        ? `Archive Simulation Running: ${activeSim.sourceMission}`
+        : 'Open NASA 22-investigation flight archive';
     }
-    const activeDescEl = document.getElementById('active-mission-desc');
-    if (activeDescEl) {
-      const gLabel = g < 0.01 ? '0.00g ISS Zero-G' : (g < 0.25 ? `${g.toFixed(2)}g Lunar Gateway` : `${g.toFixed(2)}g Terrestrial`);
-      activeDescEl.textContent = `${gLabel} // ${o2.toFixed(1)}% O₂ // ${psi.toFixed(1)} psi active flame dynamics`;
-    }
+  }
 
-    // 5. Smoothly fly camera to Candle Experiment in Glovebox
-    const gloveboxVp = {
-      pos: new THREE.Vector3(-1.05, 0.48, -0.80),
-      target: new THREE.Vector3(-1.80, 0.48, -0.80)
-    };
-    this.startCinematicTransition(gloveboxVp.pos, gloveboxVp.target);
-    document.querySelectorAll('.viewpoint-btn').forEach(b => {
-      b.classList.toggle('active', b.dataset.view === 'glovebox');
+  stopArchiveSimulation() {
+    this.activeArchiveSimulation = null;
+    this.applyAtmosphereFromInvestigation(
+      {
+        gravity_g: 0.00,
+        o2_pct: 21.0,
+        pressure_psi: 14.7,
+        flow_velocity_cm_s: 0.0,
+        diluent: 'N2',
+        sourceMission: 'ISS Baseline (Saffire-I)'
+      },
+      { autoFrameCandle: false, isBaselineReset: true }
+    );
+    document.querySelectorAll('.mission-item-card').forEach(c => {
+      c.classList.toggle('active', c.dataset.mission === 'ISS Baseline (Saffire-I)');
     });
+  }
 
-    // 6. Trigger calculation
-    this.triggerNASABoundsCalculation();
+  applyAtmosphereFromInvestigation(data, meta = {}) {
+    if (!data) return;
+
+    this._isApplyingArchiveSim = true;
+    try {
+      const rawO2 = data.o2_pct !== undefined ? data.o2_pct : (data.oxygen_pct !== undefined ? data.oxygen_pct : 21.0);
+      const o2 = parseFloat(rawO2) || 21.0;
+      const rawG = data.gravity_g !== undefined ? data.gravity_g : (data.gravity !== undefined ? data.gravity : 0.0);
+      const g = parseFloat(rawG) || 0.0;
+      const rawPsi = data.pressure_psi !== undefined ? data.pressure_psi : 14.7;
+      const psi = parseFloat(rawPsi) || 14.7;
+      const flowVel = (data.flow_velocity_cm_s != null && !isNaN(Number(data.flow_velocity_cm_s)))
+        ? Number(data.flow_velocity_cm_s)
+        : 0.0;
+      const diluent = data.diluent || 'N2';
+      const missionName = data.sourceMission || 'Custom Empirical Condition';
+      const isArchiveRun = !meta.isBaselineReset && !meta.isCuratedPreset;
+
+      this.activeArchiveSimulation = isArchiveRun ? { ...data, o2_pct: o2, gravity_g: g, pressure_psi: psi, flow_velocity_cm_s: flowVel, diluent, sourceMission: missionName } : null;
+
+      this.nasaParams.o2_pct = o2;
+      this.nasaParams.gravity_g = g;
+      this.nasaParams.pressure_psi = psi;
+      this.nasaParams.flow_velocity_cm_s = flowVel;
+      this.nasaParams.diluent = diluent;
+
+      const o2Slider = document.getElementById('slider-nasa-o2');
+      if (o2Slider) o2Slider.value = this.nasaParams.o2_pct;
+      const gSlider = document.getElementById('slider-nasa-gravity');
+      if (gSlider) gSlider.value = this.nasaParams.gravity_g;
+      const pSlider = document.getElementById('slider-nasa-pressure');
+      if (pSlider) pSlider.value = this.nasaParams.pressure_psi;
+
+      // 1. Immediately apply to 3D world physics & UI
+      this.updateGravityUI(g);
+      this.updateOxygenUI(o2);
+
+      // 2. Dynamic Flame Physics in 3D Scene
+      if (this.stationScene) {
+        this.stationScene.setFlamePhysicsParams({
+          gravity_g: g,
+          o2_pct: o2,
+          pressure_psi: psi,
+          flow_velocity_cm_s: flowVel,
+          diluent,
+          activeMission: isArchiveRun ? missionName : null,
+          buoyancy: g,
+          convectionVel: g > 0.01 ? 0.28 * Math.sqrt(g) : 0.0,
+          o2Factor: o2 / 21.0,
+          flameHeightMm: g < 0.05 ? 26.0 : (26.0 + (1.0 - g) * 10.0 + (o2 / 21.0) * 12.0)
+        });
+      }
+
+      // 3. Fluid GPGPU Combustion Solver
+      if (this.fluidConfig) {
+        this.fluidConfig.gravity = g * 9.81;
+        this.fluidConfig.ambientOxygen = o2 / 100.0;
+        if (this.fluidConfig.ambientOxygen >= 0.14) {
+          this.triggerSpark();
+        }
+      }
+
+      // 4. Update HUD Active Mission Banner
+      const activeNameEl = document.getElementById('active-mission-name');
+      if (activeNameEl) {
+        activeNameEl.textContent = missionName;
+      }
+      const activeDescEl = document.getElementById('active-mission-desc');
+      if (activeDescEl) {
+        const gLabel = g < 0.01 ? '0.00g ISS Zero-G' : (g < 0.25 ? `${g.toFixed(2)}g Lunar Gateway` : `${g.toFixed(2)}g Terrestrial`);
+        activeDescEl.textContent = `${gLabel} // ${o2.toFixed(1)}% O2 // ${psi.toFixed(1)} psi // ${flowVel.toFixed(1)} cm/s ${diluent}`;
+      }
+
+      // 5. Smart Camera Framing: Frame Flame Rig on first modal->docked transition unless user already views Flame Rig / Glovebox MSG or manually orbited
+      const isViewingFlame = this._currentViewpoint === 'candle' || this._currentViewpoint === 'glovebox';
+      const shouldAutoFrame = Boolean(meta.autoFrameCandle) && !isViewingFlame && !this._hasManualOrbitSinceDock;
+      if (shouldAutoFrame && this.viewpoints?.candle) {
+        this._currentViewpoint = 'candle';
+        this.startCinematicTransition(this.viewpoints.candle.pos, this.viewpoints.candle.target);
+        document.querySelectorAll('.viewpoint-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.view === 'candle');
+        });
+      }
+
+      // 6. Trigger calculation & sync topbar status
+      this.triggerNASABoundsCalculation();
+      this.handleArchiveDisplayModeChange(
+        this.explorer?.archiveDisplayMode || 'closed',
+        this.activeArchiveSimulation
+      );
+    } finally {
+      this._isApplyingArchiveSim = false;
+    }
   }
 
   // =========================================================================
@@ -1080,6 +1211,8 @@ export class SpaceStationApp {
       console.warn('Cannot apply invalid simulation config:', config);
       return;
     }
+
+    this.notifyArchiveManualOverride();
 
     const env = config.environment;
     const phys = config.physics;
@@ -2112,6 +2245,9 @@ export class SpaceStationApp {
     }
     if (this.stationScene && typeof this.stationScene.dispose === 'function') {
       try { this.stationScene.dispose(); } catch (e) {}
+    }
+    if (this.explorer && typeof this.explorer.destroy === 'function') {
+      try { this.explorer.destroy(); } catch (e) {}
     }
     const explorerEl = document.getElementById('nasa-explorer-modal');
     if (explorerEl) explorerEl.remove();

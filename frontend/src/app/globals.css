@@ -349,6 +349,10 @@ a {
   padding: 0;
 }
 
+.topbar-archive-live-dot {
+  display: none;
+}
+
 /* Controls keybinding popover */
 .controls-popover-wrap {
   position: relative;

@@ -76,7 +76,10 @@ export class SpaceStationScene {
       buoyancy: 0.0,
       convectionVel: 0.0,
       o2Factor: 1.0,
-      flameHeightMm: 22.0
+      flameHeightMm: 22.0,
+      flow_velocity_cm_s: 0.0,
+      diluent: 'N2',
+      activeMission: null
     };
 
     // Real Physics Interactive Daily Objects
@@ -2005,7 +2008,9 @@ export class SpaceStationScene {
         u_oxygenPct: { value: 21.0 },
         u_brightness: { value: isRoom ? 1.55 : 1.40 },
         u_windX: { value: 0.0 },
-        u_windZ: { value: 0.0 }
+        u_windZ: { value: 0.0 },
+        u_pressureRatio: { value: 1.0 },
+        u_diluentCooling: { value: 1.0 }
       },
       vertexShader: `
         uniform float u_time;
@@ -2013,6 +2018,7 @@ export class SpaceStationScene {
         uniform float u_oxygenPct;
         uniform float u_windX;
         uniform float u_windZ;
+        uniform float u_pressureRatio;
 
         varying vec3 v_worldNormal;
         varying vec3 v_viewDir;
@@ -2024,6 +2030,7 @@ export class SpaceStationScene {
 
           float gRatio = clamp(u_gravity, 0.0, 1.0);
           float o2Ratio = clamp(u_oxygenPct / 21.0, 0.25, 1.8);
+          float pScale = clamp(u_pressureRatio, 0.30, 1.50);
 
           // 1g Teardrop profile (Left NASA photo: slender buoyant teardrop with needle tip)
           float teardrop = (0.18 + 1.25 * sqrt(yNorm)) * pow(max(0.0, 1.0 - yNorm), 0.78);
@@ -2034,8 +2041,9 @@ export class SpaceStationScene {
           // Smooth aerodynamic morphing based on gravity
           float envelope = mix(zeroGDome, teardrop, sqrt(gRatio));
 
-          // Physical radial and vertical dimensioning
-          float actualRadius = mix(0.022, 0.010, gRatio) * (0.80 + 0.20 * min(1.2, o2Ratio));
+          // Physical radial and vertical dimensioning (lower cabin pressure widens diffusion envelope slightly)
+          float pressureSpread = mix(1.16, 0.96, clamp((pScale - 0.3) / 1.1, 0.0, 1.0));
+          float actualRadius = mix(0.022, 0.010, gRatio) * (0.80 + 0.20 * min(1.2, o2Ratio)) * pressureSpread;
 
           // Vertical span:
           // In 0g (microgravity): base reaches down to wax pool (-0.032m), top curves over wick (+0.022m)
@@ -2048,7 +2056,7 @@ export class SpaceStationScene {
           localP.xz = position.xz * (actualRadius * envelope);
           localP.y = baseOffset + yNorm * totalSpan;
 
-          // Convective waver & flicker (strictly buoyant draft: ZERO waver in 0.0g!)
+          // Convective waver & flicker (strictly buoyant draft: ZERO waver in 0.0g unless forced flow active!)
           float flickerFreq = 11.5 * sqrt(gRatio);
           float waverAmp = 0.0014 * sqrt(gRatio) * yNorm;
           float waverX = sin(u_time * flickerFreq + localP.y * 35.0) * waverAmp + sin(u_time * (flickerFreq * 2.1)) * (waverAmp * 0.4);
@@ -2069,6 +2077,8 @@ export class SpaceStationScene {
         uniform float u_gravity;
         uniform float u_oxygenPct;
         uniform float u_brightness;
+        uniform float u_pressureRatio;
+        uniform float u_diluentCooling;
 
         varying vec3 v_worldNormal;
         varying vec3 v_viewDir;
@@ -2163,7 +2173,8 @@ export class SpaceStationScene {
             alpha *= smoothstep(10.0, 14.0, o2);
           }
 
-          vec3 finalRgb = flameColor * (u_brightness * (0.95 + 0.20 * min(1.2, o2Ratio)));
+          float pressureBrightness = 0.82 + 0.18 * clamp(u_pressureRatio, 0.25, 1.35);
+          vec3 finalRgb = flameColor * (u_brightness * pressureBrightness * u_diluentCooling * (0.95 + 0.20 * min(1.2, o2Ratio)));
           gl_FragColor = vec4(finalRgb, alpha * 0.96);
         }
       `,
@@ -2773,6 +2784,11 @@ export class SpaceStationScene {
     const o2 = this.oxygenLevel.toFixed(1);
     const rpm = Math.round(this.currentFanSpeed * 9.55);
     const apertureDeg = Math.round((this.targetLouverAngle * 180) / Math.PI);
+    const psiVal = Number(this.flamePhysicsParams?.pressure_psi ?? 14.7);
+    const totalKpa = (psiVal * 6.89476).toFixed(1);
+    const activeExp = this.flamePhysicsParams?.activeMission;
+    const flowVel = Number(this.flamePhysicsParams?.flow_velocity_cm_s ?? 0.0).toFixed(1);
+    const diluent = this.flamePhysicsParams?.diluent || 'N2';
 
     if (this.currentLightingMode === 'emergency') {
       ctx.fillStyle = '#160404';
@@ -2784,7 +2800,7 @@ export class SpaceStationScene {
 
       ctx.fillStyle = '#f87171';
       ctx.font = '12px monospace';
-      ctx.fillText(`CABIN PRESSURE: 101.3 kPa // OXYGEN: ${o2}%`, 18, 56);
+      ctx.fillText(`CABIN PRESSURE: ${totalKpa} kPa // OXYGEN: ${o2}% (${diluent})`, 18, 56);
       ctx.fillText(`VENTILATION: EMERGENCY ISOLATION // ${rpm} RPM`, 18, 76);
 
       ctx.fillStyle = '#dc2626';
@@ -2823,8 +2839,8 @@ export class SpaceStationScene {
     ctx.fillStyle = isHypoxia ? '#ef4444' : (isWarn ? '#f59e0b' : '#4ade80');
     ctx.font = '12px monospace';
     const statusText = isHypoxia ? 'ALERT: HYPOXIA' : (isWarn ? 'CAUTION: OFF-NOMINAL' : 'STATUS: NOMINAL');
-    ctx.fillText(`${statusText} // ECLSS 101.3 kPa`, 18, 56);
-    ctx.fillText(`OXYGEN: ${o2}% | VENT TURBINE: ${rpm} RPM | 21.8°C`, 18, 76);
+    ctx.fillText(`${statusText} // ECLSS ${totalKpa} kPa (${diluent})`, 18, 56);
+    ctx.fillText(`OXYGEN: ${o2}% | VENT: ${flowVel} cm/s (${rpm} RPM)`, 18, 76);
 
     // Live oscillogram curve
     ctx.strokeStyle = isHypoxia ? '#ef4444' : '#38bdf8';
@@ -2839,7 +2855,13 @@ export class SpaceStationScene {
     ctx.stroke();
 
     ctx.fillStyle = '#f59e0b';
-    ctx.fillText(`CEILING DIFFUSERS: ${apertureDeg}° APERTURE // O2 INLET`, 18, 250);
+    ctx.fillText(
+      activeExp
+        ? `ARCHIVE TEST: ${String(activeExp).slice(0, 34)}`
+        : `CEILING DIFFUSERS: ${apertureDeg}° APERTURE // O2 INLET`,
+      18,
+      250
+    );
 
     this.laptopScreenTexture.needsUpdate = true;
   }
@@ -3220,6 +3242,9 @@ export class SpaceStationScene {
     if (params.gravity_g !== undefined) {
       this.currentGravity = Math.max(0.0, Number(params.gravity_g));
     }
+    if (params.pressure_psi !== undefined || params.flow_velocity_cm_s !== undefined || params.diluent !== undefined || params.activeMission !== undefined) {
+      this.updateLaptopScreen();
+    }
   }
 
   updatePhysicsObjects(dt, time) {
@@ -3349,8 +3374,16 @@ export class SpaceStationScene {
 
     const g = Math.max(0.0, this.flamePhysicsParams.gravity_g);
     const o2 = Math.max(0.0, this.flamePhysicsParams.o2_pct);
+    const pressurePsi = Math.max(1.0, Number(this.flamePhysicsParams.pressure_psi || 14.7));
+    const flowVel = Math.max(0.0, Number(this.flamePhysicsParams.flow_velocity_cm_s || 0.0));
+    const diluent = String(this.flamePhysicsParams.diluent || 'N2').toUpperCase();
     const gRatio = Math.min(1.0, g);
     const o2Ratio = o2 / 21.0;
+    const pressureRatio = pressurePsi / 14.7;
+    const diluentCooling = diluent.includes('CO2') ? 0.88 : (diluent.includes('HE') ? 0.94 : 1.0);
+    const windStrength = Math.min(1.4, flowVel / 18.0);
+    const windX = windStrength > 0.01 ? windStrength * (0.9 + 0.12 * Math.sin(time * (3.5 + flowVel * 0.18))) : 0.0;
+    const windZ = windStrength > 0.01 ? windStrength * 0.18 * Math.cos(time * 2.9) : 0.0;
 
     // Convective flicker frequency: f = 11.5 * sqrt(g) Hz (0Hz in zero-g)
     const flickerFreq = 11.5 * Math.sqrt(gRatio);
@@ -3377,6 +3410,10 @@ export class SpaceStationScene {
         flameMat.uniforms.u_gravity.value = gRatio;
         flameMat.uniforms.u_oxygenPct.value = o2;
         flameMat.uniforms.u_brightness.value = isRoom ? 1.55 : 1.40;
+        if (flameMat.uniforms.u_windX) flameMat.uniforms.u_windX.value = windX;
+        if (flameMat.uniforms.u_windZ) flameMat.uniforms.u_windZ.value = windZ;
+        if (flameMat.uniforms.u_pressureRatio) flameMat.uniforms.u_pressureRatio.value = pressureRatio;
+        if (flameMat.uniforms.u_diluentCooling) flameMat.uniforms.u_diluentCooling.value = diluentCooling;
       }
 
       // 2. Synchronize dynamic firelight to flame physics (matching 1g vs 0g photos!)

@@ -311,6 +311,25 @@
   color: var(--st-bg-main);
 }
 
+.pyros-station-terminal .topbar-archive-live-dot {
+  display: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #3fb984;
+  box-shadow: 0 0 0 2px rgba(63, 185, 132, 0.28);
+  flex-shrink: 0;
+}
+
+.pyros-station-terminal .topbar-btn.has-live-sim .topbar-archive-live-dot {
+  display: inline-block;
+  animation: st-pulse 2s ease-in-out infinite;
+}
+
+.pyros-station-terminal .topbar-btn.has-live-sim {
+  border-color: rgba(63, 185, 132, 0.6);
+}
+
 .pyros-station-terminal .pyros-topbar--terminal .topbar-btn-icon {
   width: 32px;
   padding: 0;
@@ -1591,6 +1610,10 @@
     right: 10px;
     max-width: calc(100vw - 20px);
     bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .pyros-station-terminal[data-archive-mode='docked'] .viewpoint-strip {
+    bottom: calc(min(46dvh, 390px) + 16px + env(safe-area-inset-bottom, 0px));
   }
 
   .pyros-station-terminal .hud-panel-header .hud-panel-title {
