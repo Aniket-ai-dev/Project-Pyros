@@ -1,0 +1,1646 @@
+/* ============================================================================
+   PROJECT PYROS — LUNAR HABITAT OPERATIONS & RESOURCE MANAGEMENT TERMINAL
+   Strictly scoped under .pyros-moon-terminal so global styles, 3D WebGL scene,
+   modals, and ISS / Mars / Rover / Combustion routes remain untouched.
+   ============================================================================ */
+
+.pyros-moon-terminal {
+  /* Core Project Pyros Industrial Charcoal & Olive Palette */
+  --mn-bg-main: #171914;
+  --mn-bg-secondary: #20221b;
+  --mn-bg-elevated: #272a21;
+  --mn-bg-deep: #10120e;
+  --mn-cream: #e9dfc3;
+  --mn-cream-dim: #cfc7ae;
+  --mn-lime: #c4d18b;
+  --mn-lime-hover: #d2df9b;
+  --mn-olive: #a5b76c;
+  --mn-tech-muted: #a7a58f;
+  --mn-border: rgba(196, 209, 139, 0.30);
+  --mn-border-subtle: rgba(196, 209, 139, 0.16);
+  --mn-border-strong: rgba(196, 209, 139, 0.56);
+
+  /* Lunar Engineering & Scientific Semantics */
+  --mn-amber: #e5a03b;
+  --mn-amber-hover: #edb054;
+  --mn-amber-soft: rgba(229, 160, 59, 0.14);
+  --mn-ice: #65c8e8;
+  --mn-ice-soft: rgba(101, 200, 232, 0.13);
+  --mn-green: #3fb984;
+  --mn-green-soft: rgba(63, 185, 132, 0.14);
+  --mn-red: #ef6464;
+  --mn-red-soft: rgba(239, 100, 100, 0.15);
+  --mn-silver: #b8c1ca;
+  --mn-silver-soft: rgba(184, 193, 202, 0.11);
+
+  --mn-font-display: var(--font-terminal-display), 'Oswald', 'Roboto Condensed', sans-serif;
+  --mn-font-mono: var(--font-terminal-mono), 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --mn-font-ui: var(--font-terminal-ui), 'Rajdhani', sans-serif;
+  --mn-font-sans: var(--font-terminal-sans), 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  --mn-topbar-h: 64px;
+  --mn-hud-w: 374px;
+  --mn-chamber-w: 296px;
+
+  font-family: var(--mn-font-sans);
+  color: var(--mn-cream);
+}
+
+.pyros-moon-terminal .mono,
+.pyros-moon-terminal .mono-cell,
+.pyros-moon-terminal .cd-kpi-val,
+.pyros-moon-terminal .cd-kpi-sub,
+.pyros-moon-terminal .chamber-status-badge,
+.pyros-moon-terminal .moon-sync-strip {
+  font-family: var(--mn-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.pyros-moon-terminal button:focus-visible,
+.pyros-moon-terminal a:focus-visible,
+.pyros-moon-terminal input:focus-visible,
+.pyros-moon-terminal textarea:focus-visible {
+  outline: 2px solid var(--mn-lime);
+  outline-offset: 2px;
+}
+
+/* ============================================================================
+   1. TOP NAVIGATION BAR (LUNAR MISSION CONTROL HEADER)
+   ============================================================================ */
+
+.pyros-moon-terminal .pyros-topbar.pyros-topbar--terminal {
+  height: var(--mn-topbar-h);
+  padding: env(safe-area-inset-top, 0px) 16px 0;
+  background-color: var(--mn-bg-main);
+  background-image: linear-gradient(180deg, rgba(32, 34, 27, 0.72) 0%, rgba(16, 18, 14, 0.96) 100%);
+  border-bottom: 1px solid rgba(196, 209, 139, 0.34);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.36);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pyros-moon-terminal .pyros-topbar--terminal::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.04;
+  z-index: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+}
+
+.pyros-moon-terminal .pyros-topbar--terminal > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Left: Brand Emblem + PROJECT PYROS + LUNA-0.17G Muted Amber Badge */
+.pyros-moon-terminal .pyros-topbar--terminal .topbar-brand-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+.pyros-moon-terminal .pyros-topbar--terminal .topbar-brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  padding: 4px 8px 4px 4px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.pyros-moon-terminal .pyros-topbar--terminal .topbar-brand-link:hover {
+  background: rgba(196, 209, 139, 0.08);
+  border-color: var(--mn-border);
+}
+
+.pyros-moon-terminal .topbar-emblem-wrap {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1.25px solid rgba(196, 209, 139, 0.52);
+  padding: 2px;
+  background: var(--mn-bg-deep);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.pyros-moon-terminal .topbar-emblem-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  filter: contrast(1.06) saturate(0.94);
+}
+
+.pyros-moon-terminal .topbar-brand-divider {
+  width: 1px;
+  height: 22px;
+  background: var(--mn-border);
+  margin: 0 10px;
+  flex-shrink: 0;
+}
+
+.pyros-moon-terminal .pyros-topbar--terminal .topbar-wordmark {
+  font-family: var(--mn-font-display);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  color: var(--mn-cream);
+  white-space: nowrap;
+}
+
+.pyros-moon-terminal .pyros-topbar--terminal .topbar-env-tag {
+  font-family: var(--mn-font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mn-amber);
+  background: var(--mn-bg-deep);
+  padding: 4px 8px;
+  border-radius: 3px;
+  border: 1px solid rgba(229, 160, 59, 0.48);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Center: Environment Navigation Tabs */
+.pyros-moon-terminal .pyros-topbar--terminal .topbar-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 4px;
+  background: var(--mn-bg-deep);
+  border: 1px solid var(--mn-border);
+  overflow-x: auto;
+  scrollbar-width: none;
+  min-width: 0;
+}
+
+.pyros-moon-terminal .pyros-topbar--terminal .topbar-nav-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 3px;
+  background: transparent;
+  border: 1px solid transparent;
+  font-family: var(--mn-font-ui);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.025em;
+  color: var(--mn-tech-muted);
+  white-space: nowrap;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.pyros-moon-terminal .pyros-topbar--terminal .topbar-nav-item:hover:not(.active) {
+  background: rgba(196, 209, 139, 0.1);
+  border-color: rgba(196, 209, 139, 0.24);
+  color: var(--mn-cream);
+}
+
+.pyros-moon-terminal .pyros-topbar--terminal .topbar-nav-item.active {
+  background: var(--mn-lime);
+  border-color: var(--mn-lime);
+  color: var(--mn-bg-main);
+}
+
+.pyros-moon-terminal .pyros-topbar--terminal .topbar-nav-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(167, 165, 143, 0.58);
+  flex-shrink: 0;
+  transition: background-color 140ms ease;
+}
+
+.pyros-moon-terminal .pyros-topbar--terminal .topbar-nav-item:hover:not(.active) .topbar-nav-dot {
+  background: var(--mn-olive);
+}
+
+.pyros-moon-terminal .pyros-topbar--terminal .topbar-nav-item.active .topbar-nav-dot {
+  background: var(--mn-bg-main);
+  box-shadow: 0 0 0 2px rgba(23, 25, 20, 0.18);
+}
+
+/* Right: Utilities (Audit, Reset, HUD, Controls, Fullscreen) */
+.pyros-moon-terminal .pyros-topbar--terminal .topbar-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.pyros-moon-terminal .pyros-topbar--terminal .topbar-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 3px;
+  background: var(--mn-bg-secondary);
+  border: 1px solid rgba(196, 209, 139, 0.28);
+  color: var(--mn-cream);
+  font-family: var(--mn-font-ui);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.025em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.pyros-moon-terminal .pyros-topbar--terminal .topbar-btn svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  color: var(--mn-olive);
+  transition: color 140ms ease;
+}
+
+.pyros-moon-terminal .pyros-topbar--terminal .topbar-btn:hover {
+  background: rgba(196, 209, 139, 0.14);
+  border-color: var(--mn-border-strong);
+  color: var(--mn-cream);
+}
+
+.pyros-moon-terminal .pyros-topbar--terminal .topbar-btn:hover svg {
+  color: var(--mn-lime);
+}
+
+.pyros-moon-terminal .pyros-topbar--terminal #btn-toggle-hud:not(.active) {
+  background: var(--mn-bg-main);
+  border-color: var(--mn-border);
+  color: var(--mn-tech-muted);
+}
+
+.pyros-moon-terminal .pyros-topbar--terminal #btn-toggle-hud:not(.active) svg {
+  color: var(--mn-tech-muted);
+}
+
+.pyros-moon-terminal .pyros-topbar--terminal #btn-toggle-hud:not(.active):hover {
+  background: var(--mn-bg-secondary);
+  color: var(--mn-cream);
+}
+
+.pyros-moon-terminal .pyros-topbar--terminal .topbar-btn.active {
+  background: var(--mn-lime);
+  border-color: var(--mn-lime);
+  color: var(--mn-bg-main);
+}
+
+.pyros-moon-terminal .pyros-topbar--terminal .topbar-btn.active svg {
+  color: var(--mn-bg-main);
+}
+
+.pyros-moon-terminal .pyros-topbar--terminal .topbar-btn.active:hover {
+  background: var(--mn-lime-hover);
+  border-color: var(--mn-lime-hover);
+  color: var(--mn-bg-main);
+}
+
+.pyros-moon-terminal .pyros-topbar--terminal .topbar-btn-icon {
+  width: 32px;
+  padding: 0;
+}
+
+@media (max-width: 1379px) {
+  .pyros-moon-terminal .pyros-topbar--terminal .topbar-btn-label-wide {
+    display: none;
+  }
+  .pyros-moon-terminal .pyros-topbar--terminal .topbar-btn-fullscreen {
+    width: 32px;
+    padding: 0;
+  }
+}
+
+/* Controls Keybinding Popover */
+.pyros-moon-terminal .pyros-controls-popover {
+  top: 72px;
+  right: 16px;
+  width: 292px;
+  background-color: var(--mn-bg-main);
+  border: 1px solid rgba(196, 209, 139, 0.42);
+  border-radius: 4px;
+  padding: 12px 14px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+  color: var(--mn-cream);
+}
+
+.pyros-moon-terminal .pyros-controls-popover .popover-header {
+  border-bottom: 1px solid var(--mn-border);
+  padding-bottom: 8px;
+  margin-bottom: 9px;
+  font-family: var(--mn-font-display);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--mn-cream);
+  white-space: nowrap;
+  gap: 10px;
+}
+
+.pyros-moon-terminal .pyros-controls-popover .popover-header .kbd-cap {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.pyros-moon-terminal .pyros-controls-popover .popover-row {
+  font-family: var(--mn-font-sans);
+  font-size: 11.5px;
+  color: var(--mn-cream-dim);
+}
+
+.pyros-moon-terminal .pyros-controls-popover .kbd-cap {
+  font-family: var(--mn-font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: var(--mn-bg-deep);
+  border: 1px solid rgba(196, 209, 139, 0.34);
+  color: var(--mn-lime);
+}
+
+/* ============================================================================
+   2. LEFT SHACKLETON LUNAR HABITAT OPERATIONS CONSOLE
+   ============================================================================ */
+
+.pyros-moon-terminal .hud-panel-unified {
+  top: 76px;
+  left: 16px;
+  bottom: 16px;
+  width: var(--mn-hud-w);
+  background-color: var(--mn-bg-main);
+  background-image: linear-gradient(180deg, rgba(28, 31, 24, 0.98) 0%, rgba(18, 20, 15, 0.98) 100%);
+  border: 1px solid var(--mn-border);
+  border-radius: 4px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.48);
+  color: var(--mn-cream);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pyros-moon-terminal .hud-panel-unified::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.04;
+  z-index: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)' opacity='1'/%3E%3C/svg%3E");
+}
+
+.pyros-moon-terminal .hud-panel-unified > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Lunar identity solar-amber to ice-cyan top accent bar */
+.pyros-moon-terminal .hud-terminal-notch {
+  position: absolute !important;
+  top: 0;
+  left: 0;
+  width: 172px;
+  height: 3px;
+  background: linear-gradient(90deg, var(--mn-amber) 0%, var(--mn-ice) 58%, transparent 100%);
+  pointer-events: none;
+  z-index: 3 !important;
+}
+
+.pyros-moon-terminal .hud-panel-unified.collapsed,
+.pyros-moon-terminal .hud-panel-unified.hud-collapsed {
+  transform: translateX(calc(-1 * (var(--mn-hud-w) + 32px)));
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Reopen Tab when HUD collapsed */
+.pyros-moon-terminal .hud-reopen-tab {
+  top: 76px;
+  left: 16px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 4px;
+  background: var(--mn-bg-main);
+  border: 1px solid rgba(196, 209, 139, 0.42);
+  color: var(--mn-cream);
+  font-family: var(--mn-font-ui);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42);
+}
+
+.pyros-moon-terminal .hud-reopen-tab svg {
+  color: var(--mn-amber);
+}
+
+.pyros-moon-terminal .hud-reopen-tab:hover {
+  background: var(--mn-bg-secondary);
+  border-color: var(--mn-amber);
+  color: var(--mn-amber);
+}
+
+/* Panel Header */
+.pyros-moon-terminal .hud-panel-header {
+  padding: 11px 12px;
+  background: #1b1d17;
+  border-bottom: 1px solid var(--mn-border);
+  gap: 8px;
+}
+
+.pyros-moon-terminal .hud-panel-title-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  min-width: 0;
+}
+
+.pyros-moon-terminal .hud-panel-title {
+  font-family: var(--mn-font-display);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--mn-cream);
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.pyros-moon-terminal .hud-panel-subrow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* Live Habitat Mode Pill (Mutated directly via className by moonMain.js) */
+.pyros-moon-terminal #moon-mode-badge.hud-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  border-radius: 3px;
+  font-family: var(--mn-font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: var(--mn-amber-soft);
+  border: 1px solid rgba(229, 160, 59, 0.45);
+  color: var(--mn-amber);
+  white-space: nowrap;
+}
+
+.pyros-moon-terminal #moon-mode-badge.hud-pill::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+.pyros-moon-terminal #moon-mode-badge.hud-pill.online {
+  background: var(--mn-green-soft);
+  border-color: rgba(63, 185, 132, 0.44);
+  color: var(--mn-green);
+}
+
+.pyros-moon-terminal #moon-mode-badge.hud-pill.eva {
+  background: var(--mn-amber-soft);
+  border-color: rgba(229, 160, 59, 0.5);
+  color: var(--mn-amber);
+}
+
+.pyros-moon-terminal #moon-mode-badge.hud-pill.critical {
+  background: var(--mn-red-soft);
+  border-color: rgba(239, 100, 100, 0.52);
+  color: var(--mn-red);
+}
+
+.pyros-moon-terminal .moon-facility-tag {
+  font-family: var(--mn-font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: var(--mn-bg-deep);
+  border: 1px solid rgba(184, 193, 202, 0.24);
+  color: var(--mn-silver);
+  white-space: nowrap;
+}
+
+.pyros-moon-terminal .hud-collapse-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 3px;
+  background: var(--mn-bg-secondary);
+  border: 1px solid var(--mn-border);
+  color: var(--mn-cream-dim);
+  flex-shrink: 0;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.pyros-moon-terminal .hud-collapse-btn:hover {
+  background: rgba(196, 209, 139, 0.14);
+  border-color: var(--mn-lime);
+  color: var(--mn-lime);
+}
+
+/* 3 Navigation Tabs */
+.pyros-moon-terminal .cd-tabs-header {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 7px 10px;
+  background: #131510;
+  border-bottom: 1px solid var(--mn-border);
+}
+
+.pyros-moon-terminal .cd-tab-btn {
+  height: 29px;
+  padding: 0 6px;
+  border-radius: 3px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--mn-cream-dim);
+  font-family: var(--mn-font-ui);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.025em;
+  transition: border-color 120ms ease, transform 90ms ease;
+}
+
+.pyros-moon-terminal .cd-tab-btn:active {
+  transform: translateY(1px);
+}
+
+.pyros-moon-terminal .cd-tab-btn:hover:not(.active) {
+  background: rgba(196, 209, 139, 0.08);
+  border-color: rgba(196, 209, 139, 0.24);
+  color: var(--mn-cream);
+}
+
+.pyros-moon-terminal .cd-tab-btn.active {
+  background: var(--mn-lime);
+  border-color: var(--mn-lime);
+  color: var(--mn-bg-main);
+}
+
+/* Scrollable HUD Body & Slim Industrial Scrollbar */
+.pyros-moon-terminal .cd-tabs-body {
+  padding: 10px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(165, 183, 108, 0.35) transparent;
+}
+
+.pyros-moon-terminal .cd-tabs-body::-webkit-scrollbar {
+  width: 5px;
+}
+
+.pyros-moon-terminal .cd-tabs-body::-webkit-scrollbar-thumb {
+  background: rgba(165, 183, 108, 0.32);
+  border-radius: 2px;
+}
+
+.pyros-moon-terminal .cd-tabs-body::-webkit-scrollbar-thumb:hover {
+  background: rgba(196, 209, 139, 0.52);
+}
+
+.pyros-moon-terminal .cd-tab-pane {
+  gap: 9px;
+}
+
+/* Cards & Section Headers */
+.pyros-moon-terminal .cd-control-card,
+.pyros-moon-terminal .cd-chart-card,
+.pyros-moon-terminal .cd-kpi-card {
+  background: var(--mn-bg-secondary);
+  border: 1px solid var(--mn-border);
+  border-radius: 4px;
+  padding: 10px 11px;
+  gap: 8px;
+}
+
+.pyros-moon-terminal .cd-kpi-row {
+  gap: 8px;
+}
+
+.pyros-moon-terminal .cd-kpi-card {
+  position: relative;
+  gap: 5px;
+  min-width: 0;
+  overflow: hidden;
+  border-top-width: 2px;
+}
+
+.pyros-moon-terminal .cd-kpi-card.moon-kpi-solar {
+  border-top-color: rgba(229, 160, 59, 0.72);
+}
+
+.pyros-moon-terminal .cd-kpi-card.moon-kpi-draw {
+  border-top-color: rgba(101, 200, 232, 0.56);
+}
+
+.pyros-moon-terminal .cd-kpi-card.moon-kpi-rfc {
+  border-top-color: rgba(63, 185, 132, 0.72);
+}
+
+.pyros-moon-terminal .cd-kpi-card.moon-kpi-ice {
+  border-top-color: rgba(101, 200, 232, 0.78);
+}
+
+.pyros-moon-terminal .cd-kpi-card.moon-kpi-ice.warn-thermal {
+  border-top-color: var(--mn-amber);
+  border-color: rgba(229, 160, 59, 0.45);
+}
+
+.pyros-moon-terminal .cd-kpi-card.moon-kpi-o2.tone-nominal {
+  border-top-color: rgba(63, 185, 132, 0.72);
+}
+
+.pyros-moon-terminal .cd-kpi-card.moon-kpi-o2.tone-amber {
+  border-top-color: var(--mn-amber);
+}
+
+.pyros-moon-terminal .cd-kpi-card.moon-kpi-o2.tone-critical {
+  border-top-color: var(--mn-red);
+  border-color: rgba(239, 100, 100, 0.48);
+}
+
+.pyros-moon-terminal .cd-kpi-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+  width: 100%;
+}
+
+.pyros-moon-terminal .cd-kpi-label {
+  font-family: var(--mn-font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  color: var(--mn-tech-muted);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.pyros-moon-terminal .moon-hw-tag {
+  font-family: var(--mn-font-mono);
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  padding: 1px 5px;
+  border-radius: 2px;
+  background: var(--mn-bg-deep);
+  border: 1px solid rgba(184, 193, 202, 0.24);
+  color: var(--mn-silver);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.pyros-moon-terminal .cd-kpi-val {
+  font-family: var(--mn-font-mono);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--mn-cream);
+}
+
+.pyros-moon-terminal .cd-kpi-val.moon-kpi-val-sm {
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.pyros-moon-terminal .cd-kpi-val.moon-val-amber,
+.pyros-moon-terminal .cd-kpi-val.tone-amber {
+  color: var(--mn-amber);
+}
+
+.pyros-moon-terminal .cd-kpi-val.moon-val-cream {
+  color: var(--mn-cream);
+}
+
+.pyros-moon-terminal .cd-kpi-val.moon-val-green,
+.pyros-moon-terminal .cd-kpi-val.tone-nominal {
+  color: var(--mn-green);
+}
+
+.pyros-moon-terminal .cd-kpi-val.moon-val-ice {
+  color: var(--mn-ice);
+}
+
+.pyros-moon-terminal .cd-kpi-val.tone-critical {
+  color: var(--mn-red);
+}
+
+.pyros-moon-terminal .cd-kpi-sub {
+  font-family: var(--mn-font-mono);
+  font-size: 10px;
+  line-height: 1.35;
+  color: var(--mn-tech-muted);
+}
+
+.pyros-moon-terminal .cd-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pyros-moon-terminal .cd-section-title {
+  font-family: var(--mn-font-display);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--mn-cream);
+  line-height: 1.2;
+}
+
+.pyros-moon-terminal .cd-section-badge {
+  font-family: var(--mn-font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: var(--mn-bg-deep);
+  border: 1px solid rgba(196, 209, 139, 0.34);
+  color: var(--mn-lime);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.pyros-moon-terminal .cd-section-badge.moon-badge-ice {
+  background: var(--mn-ice-soft);
+  border-color: rgba(101, 200, 232, 0.42);
+  color: var(--mn-ice);
+}
+
+.pyros-moon-terminal .cd-section-badge.moon-badge-silver {
+  background: var(--mn-bg-deep);
+  border-color: rgba(184, 193, 202, 0.3);
+  color: var(--mn-silver);
+}
+
+.pyros-moon-terminal .cd-section-hint {
+  font-family: var(--mn-font-sans);
+  font-size: 11.5px;
+  line-height: 1.48;
+  color: var(--mn-cream-dim);
+}
+
+/* ============================================================================
+   3. HABITAT SIMULATION MODE SELECTOR (POWER GRID TAB)
+   ============================================================================ */
+
+.pyros-moon-terminal .moon-mode-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.pyros-moon-terminal .moon-mode-btn {
+  grid-column: span 2;
+  height: 30px;
+  padding: 0 7px;
+  border-radius: 3px;
+  background: var(--mn-bg-deep);
+  border: 1px solid rgba(196, 209, 139, 0.24);
+  color: var(--mn-cream-dim);
+  font-family: var(--mn-font-ui);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 120ms ease, transform 90ms ease;
+}
+
+.pyros-moon-terminal .moon-mode-btn:active {
+  transform: translateY(1px);
+}
+
+.pyros-moon-terminal .moon-mode-btn[data-mode='thermal'],
+.pyros-moon-terminal .moon-mode-btn[data-mode='emergency'] {
+  grid-column: span 3;
+}
+
+.pyros-moon-terminal .moon-mode-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(167, 165, 143, 0.52);
+  flex-shrink: 0;
+  transition: background-color 140ms ease, box-shadow 140ms ease;
+}
+
+.pyros-moon-terminal .moon-mode-btn:hover:not(.active) {
+  background: rgba(196, 209, 139, 0.1);
+  border-color: var(--mn-border-strong);
+  color: var(--mn-cream);
+}
+
+/* Semantic Active Mode Feedback: Green = Nominal, Amber = Operational Modes, Red = Emergency */
+.pyros-moon-terminal .moon-mode-btn[data-mode='normal'].active {
+  background: var(--mn-green-soft);
+  border-color: var(--mn-green);
+  color: var(--mn-green);
+}
+
+.pyros-moon-terminal .moon-mode-btn[data-mode='normal'].active .moon-mode-dot {
+  background: var(--mn-green);
+  box-shadow: 0 0 0 2px rgba(63, 185, 132, 0.24);
+}
+
+.pyros-moon-terminal .moon-mode-btn[data-mode='power'].active,
+.pyros-moon-terminal .moon-mode-btn[data-mode='lifesupport'].active,
+.pyros-moon-terminal .moon-mode-btn[data-mode='thermal'].active {
+  background: var(--mn-amber-soft);
+  border-color: var(--mn-amber);
+  color: var(--mn-amber);
+}
+
+.pyros-moon-terminal .moon-mode-btn[data-mode='power'].active .moon-mode-dot,
+.pyros-moon-terminal .moon-mode-btn[data-mode='lifesupport'].active .moon-mode-dot,
+.pyros-moon-terminal .moon-mode-btn[data-mode='thermal'].active .moon-mode-dot {
+  background: var(--mn-amber);
+  box-shadow: 0 0 0 2px rgba(229, 160, 59, 0.24);
+}
+
+.pyros-moon-terminal .moon-mode-btn[data-mode='emergency'].active {
+  background: var(--mn-red-soft);
+  border-color: var(--mn-red);
+  color: var(--mn-red);
+}
+
+.pyros-moon-terminal .moon-mode-btn[data-mode='emergency'].active .moon-mode-dot {
+  background: var(--mn-red);
+  box-shadow: 0 0 0 2px rgba(239, 100, 100, 0.26);
+}
+
+/* ============================================================================
+   4. ENVIRONMENTAL TABLES, TECHNICAL PLOTS & SYNC STRIPS
+   ============================================================================ */
+
+.pyros-moon-terminal .cd-chart-card.moon-env-card,
+.pyros-moon-terminal .cd-chart-card.moon-ice-card,
+.pyros-moon-terminal .cd-chart-card.moon-physics-card {
+  background-color: var(--mn-bg-deep);
+  background-image:
+    linear-gradient(to right, rgba(101, 200, 232, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(101, 200, 232, 0.055) 1px, transparent 1px);
+  background-size: 20px 20px;
+  border: 1px solid rgba(196, 209, 139, 0.30);
+}
+
+.pyros-moon-terminal .cd-data-table {
+  font-size: 11.5px;
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.pyros-moon-terminal .cd-data-table td {
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--mn-border-subtle);
+  color: var(--mn-cream-dim);
+}
+
+.pyros-moon-terminal .cd-data-table tr:last-child td {
+  border-bottom: none;
+}
+
+.pyros-moon-terminal .cd-data-table td.mono-cell {
+  font-family: var(--mn-font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--mn-cream);
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.pyros-moon-terminal .cd-data-table td.mono-cell.moon-cell-ice {
+  color: var(--mn-ice);
+}
+
+.pyros-moon-terminal .cd-data-table td.mono-cell.moon-cell-amber {
+  color: var(--mn-amber);
+}
+
+.pyros-moon-terminal .cd-data-table td.mono-cell.moon-cell-green {
+  color: var(--mn-green);
+}
+
+.pyros-moon-terminal .cd-data-table td.mono-cell.moon-cell-silver {
+  color: var(--mn-silver);
+}
+
+.pyros-moon-terminal .moon-ice-card[data-mode-tone='nominal'] #moon-o2-kpa {
+  color: var(--mn-green);
+}
+
+.pyros-moon-terminal .moon-ice-card[data-mode-tone='amber'] #moon-o2-kpa {
+  color: var(--mn-amber);
+}
+
+.pyros-moon-terminal .moon-ice-card[data-mode-tone='critical'] #moon-o2-kpa {
+  color: var(--mn-red);
+}
+
+.pyros-moon-terminal .moon-sync-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 3px;
+  background: var(--mn-bg-deep);
+  border: 1px solid var(--mn-border);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.pyros-moon-terminal .moon-sync-strip.tone-nominal {
+  border-color: rgba(63, 185, 132, 0.42);
+  color: var(--mn-green);
+}
+
+.pyros-moon-terminal .moon-sync-strip.tone-amber {
+  border-color: rgba(229, 160, 59, 0.48);
+  color: var(--mn-amber);
+}
+
+.pyros-moon-terminal .moon-sync-strip.tone-critical {
+  border-color: rgba(239, 100, 100, 0.52);
+  color: var(--mn-red);
+}
+
+.pyros-moon-terminal .moon-ice-note {
+  background: rgba(16, 18, 14, 0.88);
+  border: 1px solid rgba(101, 200, 232, 0.28);
+  border-left: 3px solid var(--mn-ice);
+  border-radius: 3px;
+  padding: 8px 10px;
+}
+
+/* ============================================================================
+   5. RIGHT-SIDE LUCI REDUCED-G CHAMBER PANEL
+   ============================================================================ */
+
+.pyros-moon-terminal .floating-env-widget {
+  position: fixed;
+  top: 76px;
+  right: 16px;
+  z-index: 880;
+  width: var(--mn-chamber-w);
+  background-color: var(--mn-bg-main);
+  background-image: linear-gradient(180deg, rgba(28, 31, 24, 0.96) 0%, rgba(16, 18, 14, 0.98) 100%);
+  border: 1px solid rgba(196, 209, 139, 0.34);
+  border-radius: 4px;
+  padding: 11px 12px 12px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  overflow: hidden;
+}
+
+.pyros-moon-terminal .floating-env-widget::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.04;
+  z-index: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23c)' opacity='1'/%3E%3C/svg%3E");
+}
+
+.pyros-moon-terminal .floating-env-widget > * {
+  position: relative;
+  z-index: 1;
+}
+
+.pyros-moon-terminal .chamber-panel-head {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.pyros-moon-terminal .chamber-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--mn-border);
+}
+
+.pyros-moon-terminal .floating-env-widget .cd-kpi-label {
+  font-family: var(--mn-font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--mn-cream);
+}
+
+.pyros-moon-terminal .chamber-rig-tag {
+  font-family: var(--mn-font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  padding: 2px 5px;
+  border-radius: 2px;
+  background: var(--mn-bg-deep);
+  border: 1px solid rgba(184, 193, 202, 0.28);
+  color: var(--mn-silver);
+  white-space: nowrap;
+}
+
+.pyros-moon-terminal .chamber-status-badge {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  padding: 6px 9px;
+  border-radius: 3px;
+  font-family: var(--mn-font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  background: var(--mn-green-soft);
+  border: 1px solid rgba(63, 185, 132, 0.4);
+  color: var(--mn-green);
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+
+.pyros-moon-terminal .chamber-status-badge.vented {
+  background: var(--mn-amber-soft);
+  border-color: rgba(229, 160, 59, 0.48);
+  color: var(--mn-amber);
+}
+
+.pyros-moon-terminal .chamber-status-badge .status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  transition: background-color 180ms ease, box-shadow 180ms ease;
+}
+
+.pyros-moon-terminal .chamber-status-badge .status-dot.online {
+  background: var(--mn-green);
+  box-shadow: 0 0 0 2px rgba(63, 185, 132, 0.22);
+}
+
+.pyros-moon-terminal .chamber-status-badge .status-dot.warn {
+  background: var(--mn-amber);
+  box-shadow: 0 0 0 2px rgba(229, 160, 59, 0.24);
+}
+
+.pyros-moon-terminal .chamber-vent-btn {
+  width: 100%;
+  height: 33px;
+  padding: 0 11px;
+  border-radius: 3px;
+  background: var(--mn-bg-secondary);
+  border: 1px solid rgba(229, 160, 59, 0.52);
+  color: var(--mn-cream);
+  font-family: var(--mn-font-ui);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, transform 90ms ease;
+}
+
+.pyros-moon-terminal .chamber-vent-btn:active {
+  transform: translateY(1px);
+}
+
+.pyros-moon-terminal .chamber-vent-btn:hover {
+  background: var(--mn-amber-soft);
+  border-color: var(--mn-amber);
+  color: var(--mn-amber);
+}
+
+.pyros-moon-terminal .chamber-vent-btn.reignite {
+  background: var(--mn-lime);
+  border-color: var(--mn-lime);
+  color: var(--mn-bg-main);
+}
+
+.pyros-moon-terminal .chamber-vent-btn.reignite:hover {
+  background: var(--mn-lime-hover);
+  border-color: var(--mn-lime-hover);
+  color: var(--mn-bg-main);
+}
+
+/* ============================================================================
+   6. BOTTOM LUNAR VIEWPOINT NAVIGATION (4 VIEWPOINTS)
+   ============================================================================ */
+
+.pyros-moon-terminal .viewpoint-strip {
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  left: calc(var(--mn-hud-w) + 32px);
+  right: 16px;
+  max-width: calc(100vw - var(--mn-hud-w) - 48px);
+  padding: 4px;
+  gap: 4px;
+  background-color: var(--mn-bg-main);
+  background-image: linear-gradient(180deg, rgba(28, 31, 24, 0.96) 0%, rgba(16, 18, 14, 0.98) 100%);
+  border: 1px solid rgba(196, 209, 139, 0.34);
+  border-radius: 4px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+  transition: left 220ms cubic-bezier(0.22, 1, 0.36, 1), max-width 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pyros-moon-terminal:has(.hud-panel-unified.collapsed) .viewpoint-strip,
+.pyros-moon-terminal:has(.hud-panel-unified.hud-collapsed) .viewpoint-strip {
+  left: 16px;
+  max-width: calc(100vw - 32px);
+}
+
+.pyros-moon-terminal .viewpoint-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 13px;
+  border-radius: 3px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--mn-cream-dim);
+  font-family: var(--mn-font-ui);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.025em;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: border-color 120ms ease, transform 90ms ease;
+}
+
+.pyros-moon-terminal .viewpoint-btn:active {
+  transform: translateY(1px);
+}
+
+.pyros-moon-terminal .viewpoint-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(167, 165, 143, 0.58);
+  flex-shrink: 0;
+  transition: background-color 140ms ease;
+}
+
+.pyros-moon-terminal .viewpoint-btn:hover:not(.active) {
+  background: rgba(196, 209, 139, 0.1);
+  border-color: rgba(196, 209, 139, 0.28);
+  color: var(--mn-cream);
+}
+
+.pyros-moon-terminal .viewpoint-btn:hover:not(.active) .viewpoint-dot {
+  background: var(--mn-olive);
+}
+
+.pyros-moon-terminal .viewpoint-btn.active {
+  background: var(--mn-amber);
+  border-color: var(--mn-amber);
+  color: var(--mn-bg-deep);
+}
+
+.pyros-moon-terminal .viewpoint-btn.active:hover {
+  background: var(--mn-amber-hover);
+  border-color: var(--mn-amber-hover);
+  color: var(--mn-bg-deep);
+}
+
+.pyros-moon-terminal .viewpoint-btn.active .viewpoint-dot {
+  background: var(--mn-bg-deep);
+  box-shadow: 0 0 0 2px rgba(16, 18, 14, 0.18);
+}
+
+/* ============================================================================
+   7. RESPONSIVE BREAKPOINTS (TABLET 768–1279px & MOBILE <= 767px)
+   ============================================================================ */
+
+@media (min-width: 768px) and (max-width: 1279px) {
+  .pyros-moon-terminal {
+    --mn-topbar-h: 58px;
+    --mn-hud-w: 336px;
+    --mn-chamber-w: 256px;
+  }
+
+  .pyros-moon-terminal .pyros-topbar.pyros-topbar--terminal {
+    padding: 0 12px;
+    gap: 8px;
+  }
+
+  .pyros-moon-terminal .topbar-emblem-wrap {
+    width: 30px;
+    height: 30px;
+  }
+
+  .pyros-moon-terminal .topbar-brand-divider {
+    height: 18px;
+    margin: 0 8px;
+  }
+
+  .pyros-moon-terminal .pyros-topbar--terminal .topbar-wordmark {
+    display: inline-block;
+    font-size: 16px;
+  }
+
+  .pyros-moon-terminal .pyros-topbar--terminal .topbar-env-tag {
+    display: inline-flex;
+    font-size: 10px;
+    padding: 3px 6px;
+  }
+
+  .pyros-moon-terminal .pyros-topbar--terminal .topbar-nav-item {
+    height: 28px;
+    padding: 0 8px;
+    font-size: 12px;
+    gap: 5px;
+  }
+
+  .pyros-moon-terminal .pyros-topbar--terminal .topbar-tools {
+    gap: 4px;
+  }
+
+  .pyros-moon-terminal .pyros-topbar--terminal .topbar-btn {
+    height: 30px;
+    padding: 0 7px;
+    font-size: 11.5px;
+    gap: 4px;
+  }
+
+  .pyros-moon-terminal .pyros-topbar--terminal .topbar-btn-label {
+    display: inline;
+  }
+
+  .pyros-moon-terminal .pyros-topbar--terminal .topbar-btn-label-wide {
+    display: none;
+  }
+
+  .pyros-moon-terminal .pyros-topbar--terminal .topbar-btn-fullscreen {
+    width: 30px;
+    padding: 0;
+  }
+
+  @media (max-width: 1120px) {
+    .pyros-moon-terminal .pyros-topbar--terminal .topbar-btn-reset {
+      width: 30px;
+      padding: 0;
+    }
+    .pyros-moon-terminal .pyros-topbar--terminal .topbar-btn-reset .topbar-btn-label {
+      display: none;
+    }
+  }
+
+  .pyros-moon-terminal .pyros-controls-popover {
+    top: 66px;
+    right: 12px;
+  }
+
+  .pyros-moon-terminal .hud-panel-unified {
+    top: 68px;
+    left: 12px;
+    bottom: 12px;
+  }
+
+  .pyros-moon-terminal .hud-panel-title {
+    font-size: 13.5px;
+    letter-spacing: 0.03em;
+  }
+
+  .pyros-moon-terminal .hud-reopen-tab {
+    top: 68px;
+    left: 12px;
+  }
+
+  .pyros-moon-terminal .floating-env-widget {
+    top: 68px;
+    right: 12px;
+    padding: 9px 10px 10px;
+    gap: 8px;
+  }
+
+  .pyros-moon-terminal .chamber-status-badge {
+    font-size: 9.5px;
+    padding: 5px 7px;
+  }
+
+  .pyros-moon-terminal .chamber-vent-btn {
+    height: 30px;
+    font-size: 11.5px;
+  }
+
+  .pyros-moon-terminal .viewpoint-strip {
+    bottom: 12px;
+    left: calc(var(--mn-hud-w) + 24px);
+    right: 12px;
+    max-width: calc(100vw - var(--mn-hud-w) - 36px);
+  }
+
+  .pyros-moon-terminal .viewpoint-btn {
+    height: 30px;
+    padding: 0 9px;
+    font-size: 12px;
+    gap: 5px;
+  }
+}
+
+@media (max-width: 767px) {
+  .pyros-moon-terminal {
+    --mn-topbar-h: 82px;
+  }
+
+  /* Compact 2-tier mobile header preserving identity, LUNA-0.17G badge, all 5 envs, and all 5 utilities */
+  .pyros-moon-terminal .pyros-topbar.pyros-topbar--terminal {
+    height: auto;
+    min-height: 74px;
+    padding: calc(6px + env(safe-area-inset-top, 0px)) 8px 6px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    row-gap: 5px;
+    column-gap: 4px;
+    align-items: center;
+  }
+
+  .pyros-moon-terminal .pyros-topbar--terminal .topbar-brand-group {
+    grid-column: 1;
+    grid-row: 1;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .pyros-moon-terminal .pyros-topbar--terminal .topbar-brand-link {
+    padding: 2px 2px 2px 1px;
+    flex-shrink: 0;
+  }
+
+  .pyros-moon-terminal .topbar-emblem-wrap {
+    width: 24px;
+    height: 24px;
+  }
+
+  .pyros-moon-terminal .topbar-brand-divider {
+    height: 14px;
+    margin: 0 4px;
+  }
+
+  .pyros-moon-terminal .pyros-topbar--terminal .topbar-wordmark {
+    display: inline-block;
+    font-size: 12px;
+    letter-spacing: 0.02em;
+  }
+
+  .pyros-moon-terminal .pyros-topbar--terminal .topbar-env-tag {
+    display: inline-flex;
+    font-size: 8.5px;
+    padding: 2px 5px;
+    letter-spacing: 0.03em;
+  }
+
+  .pyros-moon-terminal .pyros-topbar--terminal .topbar-tools {
+    grid-column: 2;
+    grid-row: 1;
+    gap: 3px;
+  }
+
+  .pyros-moon-terminal .pyros-topbar--terminal .topbar-btn {
+    width: 26px;
+    height: 26px;
+    padding: 0;
+  }
+
+  .pyros-moon-terminal .pyros-topbar--terminal .topbar-btn svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .pyros-moon-terminal .pyros-topbar--terminal .topbar-btn-label {
+    display: none;
+  }
+
+  .pyros-moon-terminal .pyros-topbar--terminal .topbar-nav-links {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: 100%;
+    min-width: 0;
+    justify-content: space-between;
+    padding: 2px;
+    gap: 2px;
+  }
+
+  .pyros-moon-terminal .pyros-topbar--terminal .topbar-nav-item {
+    flex: 1 0 auto;
+    justify-content: center;
+    height: 25px;
+    padding: 0 6px;
+    font-size: 11px;
+    gap: 4px;
+  }
+
+  .pyros-moon-terminal .pyros-topbar--terminal .topbar-nav-dot {
+    width: 4px;
+    height: 4px;
+  }
+
+  .pyros-moon-terminal .pyros-controls-popover {
+    top: calc(82px + env(safe-area-inset-top, 0px));
+    right: 10px;
+    width: min(276px, calc(100vw - 20px));
+  }
+
+  /* Compact top LUCI Chamber bar leaving central 3D Ice Home & LUCI rig clear */
+  .pyros-moon-terminal .floating-env-widget {
+    top: calc(84px + env(safe-area-inset-top, 0px));
+    left: 10px;
+    right: 10px;
+    width: auto;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    padding: 7px 9px 8px;
+    gap: 6px;
+  }
+
+  .pyros-moon-terminal .chamber-panel-head {
+    gap: 5px;
+  }
+
+  .pyros-moon-terminal .chamber-title-row {
+    padding-bottom: 4px;
+  }
+
+  .pyros-moon-terminal .floating-env-widget .cd-kpi-label {
+    font-size: 9.5px;
+  }
+
+  .pyros-moon-terminal .chamber-status-badge {
+    font-size: 9.5px;
+    padding: 4px 7px;
+  }
+
+  .pyros-moon-terminal .chamber-vent-btn {
+    height: 28px;
+    font-size: 11px;
+  }
+
+  /* Responsive bottom sheet HUD leaving center 3D lunar surface clearly visible */
+  .pyros-moon-terminal .hud-panel-unified {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: min(37vh, 312px);
+    border-radius: 6px 6px 0 0;
+    border-left: none;
+    border-right: none;
+    border-bottom: none;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .pyros-moon-terminal .hud-panel-header {
+    padding: 8px 10px;
+  }
+
+  .pyros-moon-terminal .hud-panel-title-wrap {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .pyros-moon-terminal .hud-panel-title {
+    font-size: 13.5px;
+    letter-spacing: 0.03em;
+  }
+
+  .pyros-moon-terminal .cd-tabs-header {
+    padding: 5px 8px;
+  }
+
+  .pyros-moon-terminal .cd-tab-btn {
+    min-width: 0;
+    height: 26px;
+    font-size: 11px;
+    padding: 0 3px;
+  }
+
+  .pyros-moon-terminal .cd-tabs-body {
+    padding: 8px;
+  }
+
+  .pyros-moon-terminal .cd-kpi-val {
+    font-size: 17px;
+  }
+
+  .pyros-moon-terminal .hud-panel-unified.collapsed,
+  .pyros-moon-terminal .hud-panel-unified.hud-collapsed {
+    transform: translateY(104%);
+    opacity: 0;
+  }
+
+  /* Reopen pill cleanly above bottom viewpoint strip when collapsed */
+  .pyros-moon-terminal .hud-reopen-tab {
+    top: auto;
+    bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+    left: 10px;
+    height: 30px;
+    padding: 0 10px;
+    font-size: 11.5px;
+  }
+
+  /* Horizontally scrollable bottom viewpoint strip above mobile HUD when expanded */
+  .pyros-moon-terminal .viewpoint-strip {
+    top: auto;
+    left: 10px;
+    right: 10px;
+    width: auto;
+    max-width: calc(100vw - 20px);
+    bottom: calc(min(37vh, 312px) + 8px);
+    justify-content: flex-start;
+    overflow-x: auto;
+    transition: bottom 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .pyros-moon-terminal:has(.hud-panel-unified.collapsed) .viewpoint-strip,
+  .pyros-moon-terminal:has(.hud-panel-unified.hud-collapsed) .viewpoint-strip {
+    left: 10px;
+    right: 10px;
+    max-width: calc(100vw - 20px);
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .pyros-moon-terminal .viewpoint-btn {
+    height: 29px;
+    padding: 0 10px;
+    font-size: 11.5px;
+    gap: 5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pyros-moon-terminal .hud-panel-unified,
+  .pyros-moon-terminal .viewpoint-strip,
+  .pyros-moon-terminal .topbar-btn,
+  .pyros-moon-terminal .topbar-nav-item,
+  .pyros-moon-terminal .cd-tab-btn,
+  .pyros-moon-terminal .moon-mode-btn,
+  .pyros-moon-terminal .viewpoint-btn,
+  .pyros-moon-terminal .chamber-status-badge,
+  .pyros-moon-terminal .chamber-status-badge .status-dot,
+  .pyros-moon-terminal .chamber-vent-btn {
+    transition: none;
+  }
+
+  .pyros-moon-terminal .cd-tab-btn:active,
+  .pyros-moon-terminal .moon-mode-btn:active,
+  .pyros-moon-terminal .viewpoint-btn:active,
+  .pyros-moon-terminal .chamber-vent-btn:active {
+    transform: none;
+  }
+}
