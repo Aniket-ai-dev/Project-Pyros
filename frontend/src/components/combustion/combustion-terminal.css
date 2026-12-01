@@ -1,0 +1,1765 @@
+/* ============================================================================
+   PROJECT PYROS — PHYSICS LAB (/combustion)
+   MULTI-GRAVITY COMBUSTION RESEARCH & CFD SIMULATION TERMINAL
+   Strictly scoped under .pyros-combustion-terminal so globals, 3D WebGL/WebGPU
+   canvas, and Homepage / ISS / Mars / Rover / Moon routes stay completely isolated.
+   ============================================================================ */
+
+.pyros-combustion-terminal {
+  /* Core Project Pyros Industrial Charcoal & Olive Tokens */
+  --cb-bg: #171914;
+  --cb-surface: #20221b;
+  --cb-elevated: #272a21;
+  --cb-recessed: #10120e;
+  --cb-cream: #e9dfc3;
+  --cb-cream-dim: #cfc7ae;
+  --cb-muted: #a7a58f;
+  --cb-olive: #a5b76c;
+  --cb-lime: #c4d18b;
+  --cb-lime-hover: #d2df9b;
+  --cb-border: rgba(196, 209, 139, 0.3);
+  --cb-border-subtle: rgba(196, 209, 139, 0.15);
+  --cb-border-strong: rgba(196, 209, 139, 0.58);
+
+  /* Physics Lab Scientific Semantics */
+  --cb-amber: #f0a32d;
+  --cb-amber-soft: rgba(240, 163, 45, 0.14);
+  --cb-orange: #f47a24;
+  --cb-orange-soft: rgba(244, 122, 36, 0.14);
+  --cb-yellow: #f5cf67;
+  --cb-yellow-soft: rgba(245, 207, 103, 0.13);
+  --cb-cyan: #55c8e8;
+  --cb-cyan-soft: rgba(85, 200, 232, 0.13);
+  --cb-green: #3fb984;
+  --cb-green-soft: rgba(63, 185, 132, 0.14);
+  --cb-red: #ef6464;
+  --cb-red-soft: rgba(239, 100, 100, 0.15);
+
+  /* Typography */
+  --cb-font-display: var(--font-terminal-display), 'Oswald', 'Roboto Condensed', sans-serif;
+  --cb-font-mono: var(--font-terminal-mono), 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --cb-font-ui: var(--font-terminal-ui), 'Rajdhani', sans-serif;
+  --cb-font-sans: var(--font-terminal-sans), 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  --cb-topbar-h: 64px;
+  --cb-left-w: 356px;
+  --cb-right-w: 356px;
+
+  font-family: var(--cb-font-sans);
+  color: var(--cb-cream);
+}
+
+.pyros-combustion-terminal .mono,
+.pyros-combustion-terminal .metric-val,
+.pyros-combustion-terminal .metric-desc,
+.pyros-combustion-terminal .dim-num,
+.pyros-combustion-terminal .ctrl-badge,
+.pyros-combustion-terminal .engine-pill,
+.pyros-combustion-terminal .cd-section-badge,
+.pyros-combustion-terminal .mini-btn {
+  font-family: var(--cb-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.pyros-combustion-terminal button:focus-visible,
+.pyros-combustion-terminal a:focus-visible,
+.pyros-combustion-terminal input:focus-visible,
+.pyros-combustion-terminal select:focus-visible {
+  outline: 2px solid var(--cb-amber);
+  outline-offset: 2px;
+}
+
+/* ============================================================================
+   1. TOP NAVIGATION BAR (INDUSTRIAL NASA TERMINAL HEADER)
+   ============================================================================ */
+
+.pyros-combustion-terminal .pyros-topbar.pyros-topbar--terminal {
+  height: var(--cb-topbar-h);
+  padding: env(safe-area-inset-top, 0px) 16px 0;
+  background-color: var(--cb-bg);
+  background-image: linear-gradient(180deg, rgba(32, 34, 27, 0.78) 0%, rgba(16, 18, 14, 0.96) 100%);
+  border-bottom: 1px solid rgba(196, 209, 139, 0.34);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.38);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.pyros-combustion-terminal .pyros-topbar--terminal::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.04;
+  z-index: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+}
+
+.pyros-combustion-terminal .pyros-topbar--terminal > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Left Section: Emblem + PROJECT PYROS + GPU-CFD Amber Badge */
+.pyros-combustion-terminal .pyros-topbar--terminal .topbar-brand-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+.pyros-combustion-terminal .pyros-topbar--terminal .topbar-brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  padding: 4px 8px 4px 4px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.pyros-combustion-terminal .pyros-topbar--terminal .topbar-brand-link:hover {
+  background: rgba(196, 209, 139, 0.08);
+  border-color: var(--cb-border);
+}
+
+.pyros-combustion-terminal .topbar-emblem-wrap {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1.25px solid rgba(196, 209, 139, 0.52);
+  padding: 2px;
+  background: var(--cb-recessed);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.pyros-combustion-terminal .topbar-emblem-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  filter: contrast(1.06) saturate(0.94);
+}
+
+.pyros-combustion-terminal .topbar-brand-divider {
+  width: 1px;
+  height: 22px;
+  background: var(--cb-border);
+  margin: 0 10px;
+  flex-shrink: 0;
+}
+
+.pyros-combustion-terminal .pyros-topbar--terminal .topbar-wordmark {
+  font-family: var(--cb-font-display);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  color: var(--cb-cream);
+  white-space: nowrap;
+}
+
+.pyros-combustion-terminal .pyros-topbar--terminal .topbar-env-tag {
+  font-family: var(--cb-font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cb-amber);
+  background: var(--cb-recessed);
+  padding: 4px 8px;
+  border-radius: 3px;
+  border: 1px solid rgba(240, 163, 45, 0.45);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Center Section: 5 Environment Navigation Tabs */
+.pyros-combustion-terminal .pyros-topbar--terminal .topbar-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 4px;
+  background: var(--cb-recessed);
+  border: 1px solid var(--cb-border);
+  overflow-x: auto;
+  scrollbar-width: none;
+  min-width: 0;
+}
+
+.pyros-combustion-terminal .pyros-topbar--terminal .topbar-nav-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 3px;
+  background: transparent;
+  border: 1px solid transparent;
+  font-family: var(--cb-font-ui);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.025em;
+  color: rgba(233, 223, 195, 0.62);
+  white-space: nowrap;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.pyros-combustion-terminal .pyros-topbar--terminal .topbar-nav-item:hover:not(.active) {
+  background: rgba(196, 209, 139, 0.1);
+  border-color: rgba(196, 209, 139, 0.25);
+  color: var(--cb-cream);
+}
+
+/* Selected Physics Lab state: dark highlighted bg, muted amber/olive border, active indicator, cream text */
+.pyros-combustion-terminal .pyros-topbar--terminal .topbar-nav-item.active {
+  background: var(--cb-surface);
+  border-color: rgba(240, 163, 45, 0.68);
+  color: var(--cb-cream);
+}
+
+.pyros-combustion-terminal .pyros-topbar--terminal .topbar-nav-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(167, 165, 143, 0.5);
+  flex-shrink: 0;
+  transition: background-color 140ms ease, box-shadow 140ms ease;
+}
+
+.pyros-combustion-terminal .pyros-topbar--terminal .topbar-nav-item:hover:not(.active) .topbar-nav-dot {
+  background: var(--cb-olive);
+}
+
+.pyros-combustion-terminal .pyros-topbar--terminal .topbar-nav-item.active .topbar-nav-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--cb-amber);
+  box-shadow: 0 0 0 2px rgba(240, 163, 45, 0.22);
+}
+
+/* Right Section: Outlined Industrial Utility Buttons */
+.pyros-combustion-terminal .pyros-topbar--terminal .topbar-tools {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.pyros-combustion-terminal .pyros-topbar--terminal .topbar-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 9px;
+  border-radius: 3px;
+  background: var(--cb-surface);
+  border: 1px solid rgba(196, 209, 139, 0.28);
+  color: var(--cb-cream);
+  font-family: var(--cb-font-ui);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.pyros-combustion-terminal .pyros-topbar--terminal .topbar-btn svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  color: var(--cb-olive);
+  transition: color 140ms ease;
+}
+
+.pyros-combustion-terminal .pyros-topbar--terminal .topbar-btn:hover {
+  background: rgba(196, 209, 139, 0.14);
+  border-color: var(--cb-border-strong);
+  color: var(--cb-cream);
+}
+
+.pyros-combustion-terminal .pyros-topbar--terminal .topbar-btn:hover svg {
+  color: var(--cb-lime);
+}
+
+/* Inactive Telemetry / Parameters toggle stays recessed dark charcoal */
+.pyros-combustion-terminal .pyros-topbar--terminal #btn-toggle-telemetry:not(.active),
+.pyros-combustion-terminal .pyros-topbar--terminal #btn-toggle-controls:not(.active) {
+  background: var(--cb-recessed);
+  border-color: var(--cb-border-subtle);
+  color: var(--cb-muted);
+}
+
+.pyros-combustion-terminal .pyros-topbar--terminal #btn-toggle-telemetry:not(.active) svg,
+.pyros-combustion-terminal .pyros-topbar--terminal #btn-toggle-controls:not(.active) svg {
+  color: var(--cb-muted);
+}
+
+.pyros-combustion-terminal .pyros-topbar--terminal #btn-toggle-telemetry:not(.active):hover,
+.pyros-combustion-terminal .pyros-topbar--terminal #btn-toggle-controls:not(.active):hover {
+  background: var(--cb-surface);
+  border-color: var(--cb-border);
+  color: var(--cb-cream);
+}
+
+/* Active Toolbar State (Telemetry, Parameters, Controls Popover) */
+.pyros-combustion-terminal .pyros-topbar--terminal .topbar-btn.active {
+  background: var(--cb-amber-soft);
+  border-color: rgba(240, 163, 45, 0.65);
+  color: var(--cb-amber);
+}
+
+.pyros-combustion-terminal .pyros-topbar--terminal .topbar-btn.active svg {
+  color: var(--cb-amber);
+}
+
+.pyros-combustion-terminal .pyros-topbar--terminal .topbar-btn.active:hover {
+  background: rgba(240, 163, 45, 0.22);
+  border-color: var(--cb-amber);
+  color: var(--cb-cream);
+}
+
+.pyros-combustion-terminal .pyros-topbar--terminal .topbar-btn-icon {
+  width: 32px;
+  padding: 0;
+}
+
+@media (max-width: 1480px) {
+  .pyros-combustion-terminal .pyros-topbar--terminal .topbar-btn-label-wide {
+    display: none;
+  }
+  .pyros-combustion-terminal .pyros-topbar--terminal .topbar-btn-fullscreen {
+    width: 32px;
+    padding: 0;
+  }
+}
+
+/* Controls Keybinding Popover */
+.pyros-combustion-terminal .pyros-controls-popover {
+  top: 72px;
+  right: 16px;
+  width: 292px;
+  background-color: var(--cb-bg);
+  border: 1px solid rgba(196, 209, 139, 0.42);
+  border-radius: 4px;
+  padding: 12px 14px;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.6);
+  color: var(--cb-cream);
+}
+
+.pyros-combustion-terminal .pyros-controls-popover .popover-header {
+  border-bottom: 1px solid var(--cb-border);
+  padding-bottom: 8px;
+  margin-bottom: 9px;
+  font-family: var(--cb-font-display);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--cb-cream);
+  white-space: nowrap;
+  gap: 10px;
+}
+
+.pyros-combustion-terminal .pyros-controls-popover .popover-row {
+  font-family: var(--cb-font-sans);
+  font-size: 11.5px;
+  color: var(--cb-cream-dim);
+}
+
+.pyros-combustion-terminal .pyros-controls-popover .kbd-cap {
+  font-family: var(--cb-font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: var(--cb-recessed);
+  border: 1px solid rgba(196, 209, 139, 0.34);
+  color: var(--cb-amber);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* ============================================================================
+   2. SHARED TERMINAL DOCK SHELLS (LEFT TELEMETRY & RIGHT SOLVER CONSOLE)
+   ============================================================================ */
+
+.pyros-combustion-terminal .dock-container {
+  top: calc(var(--cb-topbar-h) + 12px);
+  bottom: 16px;
+  z-index: 900;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pyros-combustion-terminal .dock-left {
+  left: 16px;
+  width: var(--cb-left-w);
+}
+
+.pyros-combustion-terminal .dock-left.dock-collapsed,
+.pyros-combustion-terminal .dock-left.collapsed {
+  transform: translateX(calc(-1 * (var(--cb-left-w) + 32px)));
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pyros-combustion-terminal .dock-right {
+  right: 16px;
+  width: var(--cb-right-w);
+}
+
+.pyros-combustion-terminal .dock-right.dock-collapsed,
+.pyros-combustion-terminal .dock-right.collapsed {
+  transform: translateX(calc(var(--cb-right-w) + 32px));
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pyros-combustion-terminal .telemetry-hud,
+.pyros-combustion-terminal .controls-panel {
+  position: relative;
+  background-color: var(--cb-bg);
+  background-image: linear-gradient(180deg, rgba(28, 31, 24, 0.98) 0%, rgba(18, 20, 15, 0.98) 100%);
+  border: 1px solid var(--cb-border);
+  border-radius: 4px;
+  padding: 10px 11px 11px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+  color: var(--cb-cream);
+  gap: 8px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(165, 183, 108, 0.35) transparent;
+}
+
+/* Subtle industrial grain texture on HUD panels */
+.pyros-combustion-terminal .telemetry-hud::before,
+.pyros-combustion-terminal .controls-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.04;
+  z-index: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)' opacity='1'/%3E%3C/svg%3E");
+}
+
+.pyros-combustion-terminal .telemetry-hud > *,
+.pyros-combustion-terminal .controls-panel > * {
+  position: relative;
+  z-index: 1;
+}
+
+.pyros-combustion-terminal .telemetry-hud::-webkit-scrollbar,
+.pyros-combustion-terminal .controls-panel::-webkit-scrollbar {
+  width: 5px;
+}
+
+.pyros-combustion-terminal .telemetry-hud::-webkit-scrollbar-thumb,
+.pyros-combustion-terminal .controls-panel::-webkit-scrollbar-thumb {
+  background: rgba(165, 183, 108, 0.32);
+  border-radius: 2px;
+}
+
+.pyros-combustion-terminal .telemetry-hud::-webkit-scrollbar-thumb:hover,
+.pyros-combustion-terminal .controls-panel::-webkit-scrollbar-thumb:hover {
+  background: rgba(196, 209, 139, 0.52);
+}
+
+/* Signature Terminal Accent Notches */
+.pyros-combustion-terminal .hud-terminal-notch {
+  position: absolute !important;
+  top: 0;
+  left: 0;
+  width: 156px;
+  height: 3px;
+  background: linear-gradient(90deg, var(--cb-lime) 0%, var(--cb-olive) 68%, transparent 100%);
+  pointer-events: none;
+  z-index: 3 !important;
+}
+
+.pyros-combustion-terminal .hud-terminal-notch--amber {
+  left: auto;
+  right: 0;
+  background: linear-gradient(270deg, var(--cb-amber) 0%, var(--cb-olive) 68%, transparent 100%);
+}
+
+/* Shared Panel Headers */
+.pyros-combustion-terminal .panel-header {
+  padding: 2px 0 8px;
+  margin-bottom: 1px;
+  border-bottom: 1px solid var(--cb-border);
+  gap: 8px;
+}
+
+.pyros-combustion-terminal .panel-header-title,
+.pyros-combustion-terminal .panel-header h2 {
+  font-family: var(--cb-font-display);
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  color: var(--cb-cream);
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.pyros-combustion-terminal .panel-header-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+/* Live Status Dot in Telemetry Header */
+.pyros-combustion-terminal .panel-header-title .status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--cb-green);
+  box-shadow: 0 0 0 2px rgba(63, 185, 132, 0.24);
+  animation: cb-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes cb-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.48; }
+}
+
+/* Engine Compute Badge & CFD Resolution Badge */
+.pyros-combustion-terminal .engine-pill,
+.pyros-combustion-terminal .cd-section-badge {
+  font-family: var(--cb-font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 3px;
+  background: var(--cb-recessed);
+  border: 1px solid rgba(196, 209, 139, 0.34);
+  color: var(--cb-lime);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.pyros-combustion-terminal .engine-pill.badge-webgpu {
+  background: var(--cb-cyan-soft);
+  border-color: rgba(85, 200, 232, 0.42);
+  color: var(--cb-cyan);
+}
+
+.pyros-combustion-terminal .engine-pill.badge-webgl2 {
+  background: var(--cb-recessed);
+  border-color: rgba(63, 185, 132, 0.42);
+  color: var(--cb-green);
+}
+
+/* ============================================================================
+   3. LEFT HUD — LIVE TELEMETRY CONSOLE
+   ============================================================================ */
+
+.pyros-combustion-terminal #telemetry-hud {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pyros-combustion-terminal .telemetry-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* 2x2 Primary Thermodynamic & Solver Metric Cards */
+.pyros-combustion-terminal .metrics-2col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.pyros-combustion-terminal .metric-cell {
+  position: relative;
+  background: var(--cb-surface);
+  border: 1px solid var(--cb-border);
+  border-top-width: 2px;
+  border-radius: 4px;
+  padding: 8px 9px;
+  gap: 3px;
+  min-width: 0;
+  overflow: hidden;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.pyros-combustion-terminal .metric-cell:nth-child(1) {
+  border-top-color: var(--cb-orange);
+}
+
+.pyros-combustion-terminal .metric-cell:nth-child(2) {
+  border-top-color: var(--cb-yellow);
+}
+
+.pyros-combustion-terminal .metric-cell:nth-child(3) {
+  border-top-color: var(--cb-green);
+}
+
+.pyros-combustion-terminal .metric-cell:nth-child(4) {
+  border-top-color: var(--cb-cyan);
+}
+
+.pyros-combustion-terminal .metric-title {
+  font-family: var(--cb-font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--cb-muted);
+  line-height: 1.2;
+}
+
+.pyros-combustion-terminal .metric-val {
+  font-family: var(--cb-font-mono);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--cb-cream);
+  white-space: nowrap;
+}
+
+/* Scientific semantic colors overriding TelemetryHUD.js inline defaults */
+.pyros-combustion-terminal #metricTemp {
+  color: var(--cb-amber) !important;
+}
+
+.pyros-combustion-terminal #metricHeat {
+  color: var(--cb-yellow) !important;
+}
+
+.pyros-combustion-terminal #metricGravity {
+  color: var(--cb-green) !important;
+}
+
+.pyros-combustion-terminal #metricFPS {
+  color: var(--cb-cyan) !important;
+}
+
+.pyros-combustion-terminal .metric-desc {
+  font-family: var(--cb-font-mono);
+  font-size: 10px;
+  line-height: 1.28;
+  color: var(--cb-cream-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Combustion Regime Indicator Strip */
+.pyros-combustion-terminal .regime-status-banner {
+  background: var(--cb-recessed);
+  border: 1px solid var(--cb-border);
+  border-left-width: 3px;
+  border-radius: 3px;
+  padding: 7px 9px;
+  gap: 8px;
+  font-family: var(--cb-font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.025em;
+  line-height: 1.3;
+  transition: border-color 180ms ease, color 180ms ease, background-color 180ms ease;
+}
+
+.pyros-combustion-terminal .regime-status-banner.regime-earth {
+  background: rgba(240, 163, 45, 0.09);
+  border-color: rgba(240, 163, 45, 0.42);
+  border-left-color: var(--cb-amber);
+  color: var(--cb-amber);
+}
+
+.pyros-combustion-terminal .regime-status-banner.regime-microgravity {
+  background: var(--cb-cyan-soft);
+  border-color: rgba(85, 200, 232, 0.4);
+  border-left-color: var(--cb-cyan);
+  color: var(--cb-cyan);
+}
+
+.pyros-combustion-terminal .regime-status-banner.regime-lunar {
+  background: rgba(196, 209, 139, 0.08);
+  border-color: rgba(196, 209, 139, 0.36);
+  border-left-color: var(--cb-lime);
+  color: var(--cb-cream);
+}
+
+.pyros-combustion-terminal .regime-status-banner.regime-mars {
+  background: var(--cb-orange-soft);
+  border-color: rgba(244, 122, 36, 0.42);
+  border-left-color: var(--cb-orange);
+  color: var(--cb-orange);
+}
+
+.pyros-combustion-terminal .regime-status-banner.regime-hyper,
+.pyros-combustion-terminal .regime-status-banner.regime-critical {
+  background: var(--cb-red-soft);
+  border-color: rgba(239, 100, 100, 0.48);
+  border-left-color: var(--cb-red);
+  color: var(--cb-red);
+}
+
+/* Hydrodynamic Numbers & Roper Comparison Section Containers */
+.pyros-combustion-terminal .dimensionless-section,
+.pyros-combustion-terminal .slice-section {
+  background: var(--cb-surface);
+  border: 1px solid var(--cb-border);
+  border-radius: 4px;
+  padding: 9px 10px;
+  gap: 7px;
+}
+
+.pyros-combustion-terminal .dim-section-title,
+.pyros-combustion-terminal .cd-section-title {
+  font-family: var(--cb-font-display);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+  color: var(--cb-cream);
+  line-height: 1.2;
+}
+
+.pyros-combustion-terminal .dim-section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--cb-border-subtle);
+}
+
+.pyros-combustion-terminal .dim-section-title::after {
+  content: 'NON-DIMENSIONAL';
+  font-family: var(--cb-font-mono);
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  padding: 1px 5px;
+  border-radius: 2px;
+  background: var(--cb-recessed);
+  border: 1px solid var(--cb-border-subtle);
+  color: var(--cb-muted);
+}
+
+.pyros-combustion-terminal .dim-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.pyros-combustion-terminal .dim-item {
+  background: var(--cb-recessed);
+  border: 1px solid var(--cb-border-subtle);
+  border-radius: 3px;
+  padding: 6px 8px;
+  gap: 2px;
+  cursor: help;
+  transition: border-color 140ms ease;
+}
+
+.pyros-combustion-terminal .dim-item:hover {
+  border-color: var(--cb-border-strong);
+}
+
+.pyros-combustion-terminal .dim-name {
+  font-family: var(--cb-font-mono);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: var(--cb-muted);
+}
+
+.pyros-combustion-terminal .dim-num {
+  font-family: var(--cb-font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--cb-cream);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 2D Axial Cross-Section Diagnostic Viewer */
+.pyros-combustion-terminal .slice-canvas-frame {
+  background-color: var(--cb-recessed);
+  background-image:
+    linear-gradient(to right, rgba(165, 183, 108, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(165, 183, 108, 0.06) 1px, transparent 1px);
+  background-size: 16px 16px;
+  border: 1px solid rgba(196, 209, 139, 0.28);
+  border-radius: 3px;
+  padding: 4px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.pyros-combustion-terminal #canvas-slice {
+  width: 198px;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 290 / 220;
+  max-height: none;
+  display: block;
+  border-radius: 2px;
+  background: #080c14;
+  border: 1px solid rgba(85, 200, 232, 0.22);
+  cursor: crosshair;
+}
+
+.pyros-combustion-terminal .slice-diag-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--cb-font-mono);
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  color: var(--cb-muted);
+}
+
+/* Multi-Gravity Roper Comparison Plot Well */
+.pyros-combustion-terminal .roper-section .cd-section-badge {
+  color: var(--cb-amber);
+  border-color: rgba(240, 163, 45, 0.36);
+}
+
+.pyros-combustion-terminal .roper-chart-frame {
+  background-color: var(--cb-recessed);
+  background-image:
+    linear-gradient(to right, rgba(165, 183, 108, 0.065) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(165, 183, 108, 0.065) 1px, transparent 1px);
+  background-size: 18px 18px;
+  border: 1px solid rgba(196, 209, 139, 0.28);
+  border-radius: 3px;
+  padding: 4px 4px 2px;
+}
+
+.pyros-combustion-terminal #roper-lab-svg {
+  display: block;
+}
+
+.pyros-combustion-terminal #roper-lab-svg line {
+  stroke: rgba(196, 209, 139, 0.28);
+}
+
+.pyros-combustion-terminal #roper-lab-svg text {
+  font-family: var(--cb-font-mono) !important;
+}
+
+.pyros-combustion-terminal #roper-lab-svg text[fill='#9aa4b4'] {
+  fill: var(--cb-muted);
+}
+
+.pyros-combustion-terminal #roper-lab-svg text[fill='#697487'] {
+  fill: var(--cb-muted);
+}
+
+.pyros-combustion-terminal #roper-lab-svg text[fill='#ecf0f6'] {
+  fill: var(--cb-amber);
+  font-weight: 700;
+}
+
+.pyros-combustion-terminal #roper-lab-svg rect[fill='rgba(236,240,246,0.14)'] {
+  fill: rgba(196, 209, 139, 0.12);
+}
+
+/* ============================================================================
+   4. RIGHT HUD — SOLVER PARAMETERS CONTROL TERMINAL
+   ============================================================================ */
+
+.pyros-combustion-terminal .apparatus-selector-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.pyros-combustion-terminal .apparatus-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pyros-combustion-terminal .apparatus-kicker {
+  font-family: var(--cb-font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--cb-muted);
+}
+
+.pyros-combustion-terminal .apparatus-sub {
+  font-family: var(--cb-font-mono);
+  font-size: 9px;
+  letter-spacing: 0.05em;
+  color: var(--cb-olive);
+  text-transform: uppercase;
+}
+
+/* 3 Burner Geometry Selector Buttons */
+.pyros-combustion-terminal .apparatus-chip-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.pyros-combustion-terminal .apparatus-pill-btn {
+  height: 30px;
+  padding: 0 6px;
+  border-radius: 3px;
+  background: var(--cb-recessed);
+  border: 1px solid var(--cb-border);
+  color: var(--cb-muted);
+  font-family: var(--cb-font-ui);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.pyros-combustion-terminal .apparatus-pill-btn:hover:not(.active) {
+  background: var(--cb-elevated);
+  border-color: var(--cb-border-strong);
+  color: var(--cb-cream);
+}
+
+.pyros-combustion-terminal .apparatus-pill-btn.active {
+  background: var(--cb-amber-soft);
+  border-color: var(--cb-amber);
+  color: var(--cb-cream);
+}
+
+/* 3-Tab Inspector Navigation Strip */
+.pyros-combustion-terminal #controls-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  flex: 1;
+  min-height: 0;
+}
+
+.pyros-combustion-terminal .inspector-tab-strip {
+  display: grid;
+  grid-template-columns: 0.92fr 0.92fr 1.24fr;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 4px;
+  background: var(--cb-recessed);
+  border: 1px solid var(--cb-border);
+}
+
+.pyros-combustion-terminal .inspector-tab-btn {
+  height: 29px;
+  padding: 0 5px;
+  border-radius: 3px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--cb-cream-dim);
+  font-family: var(--cb-font-ui);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.pyros-combustion-terminal .inspector-tab-btn:hover:not(.active) {
+  background: rgba(196, 209, 139, 0.09);
+  border-color: rgba(196, 209, 139, 0.24);
+  color: var(--cb-cream);
+}
+
+.pyros-combustion-terminal .inspector-tab-btn.active {
+  background: var(--cb-lime);
+  border-color: var(--cb-lime);
+  color: var(--cb-bg);
+}
+
+.pyros-combustion-terminal .tab-content,
+.pyros-combustion-terminal .tab-pane {
+  gap: 8px;
+}
+
+/* Parameter Control Cards */
+.pyros-combustion-terminal .ctrl-group {
+  background: var(--cb-surface);
+  border: 1px solid var(--cb-border);
+  border-radius: 4px;
+  padding: 9px 10px;
+  gap: 7px;
+}
+
+.pyros-combustion-terminal .ctrl-label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pyros-combustion-terminal .ctrl-title {
+  font-family: var(--cb-font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--cb-muted);
+  line-height: 1.25;
+}
+
+.pyros-combustion-terminal .ctrl-badge {
+  font-family: var(--cb-font-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--cb-amber);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Emphasized Gravity Control Card (First control group in Environment tab) */
+.pyros-combustion-terminal #tab-pane-env > .ctrl-group:first-child {
+  border-top: 2px solid var(--cb-amber);
+  background: linear-gradient(180deg, rgba(240, 163, 45, 0.06) 0%, var(--cb-surface) 38%);
+  gap: 8px;
+}
+
+.pyros-combustion-terminal #val-gravity {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--cb-amber);
+}
+
+/* Industrial Amber Range Sliders with Dynamic --slider-pct Fill */
+.pyros-combustion-terminal .clean-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 5px;
+  touch-action: pan-x;
+  border-radius: 2px;
+  background: linear-gradient(
+    90deg,
+    var(--cb-amber) 0%,
+    var(--cb-amber) var(--slider-pct, 50%),
+    var(--cb-recessed) var(--slider-pct, 50%),
+    var(--cb-recessed) 100%
+  );
+  border: 1px solid rgba(196, 209, 139, 0.26);
+  cursor: pointer;
+}
+
+.pyros-combustion-terminal .clean-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--cb-amber);
+  border: 1.5px solid var(--cb-bg);
+  box-shadow: 0 0 0 1px rgba(240, 163, 45, 0.65);
+  cursor: pointer;
+  transition: background-color 120ms ease, transform 120ms ease;
+}
+
+.pyros-combustion-terminal .clean-slider::-webkit-slider-thumb:hover {
+  background: #f6b64c;
+  transform: scale(1.06);
+}
+
+.pyros-combustion-terminal .clean-slider::-moz-range-thumb {
+  width: 12px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--cb-amber);
+  border: 1.5px solid var(--cb-bg);
+  box-shadow: 0 0 0 1px rgba(240, 163, 45, 0.65);
+  cursor: pointer;
+}
+
+/* 6 Gravity Presets (3x2 Matrix) */
+.pyros-combustion-terminal .quick-btn-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  padding-top: 2px;
+  border-top: 1px solid var(--cb-border-subtle);
+}
+
+.pyros-combustion-terminal .mini-btn {
+  height: 27px;
+  padding: 0 6px;
+  border-radius: 3px;
+  background: var(--cb-recessed);
+  border: 1px solid var(--cb-border);
+  color: var(--cb-cream-dim);
+  font-family: var(--cb-font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 130ms ease, border-color 130ms ease, color 130ms ease;
+}
+
+.pyros-combustion-terminal .mini-btn:hover:not(.active) {
+  background: var(--cb-elevated);
+  border-color: var(--cb-border-strong);
+  color: var(--cb-cream);
+}
+
+.pyros-combustion-terminal .mini-btn.active {
+  background: var(--cb-amber-soft);
+  border-color: var(--cb-amber);
+  color: var(--cb-amber);
+  font-weight: 700;
+}
+
+/* Hypoxic Oxygen Warning Box */
+.pyros-combustion-terminal .warning-box {
+  background: var(--cb-red-soft);
+  border: 1px solid rgba(239, 100, 100, 0.45);
+  border-left: 3px solid var(--cb-red);
+  border-radius: 3px;
+  padding: 7px 9px;
+  color: #f8b4b4;
+  font-family: var(--cb-font-sans);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.pyros-combustion-terminal .warning-box strong {
+  color: var(--cb-red);
+}
+
+/* Industrial Select Inputs (Combustion & Optics Tabs) */
+.pyros-combustion-terminal .form-select {
+  width: 100%;
+  height: 32px;
+  padding: 0 28px 0 9px;
+  border-radius: 3px;
+  background-color: var(--cb-recessed);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23A5B76C' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 9px center;
+  -webkit-appearance: none;
+  appearance: none;
+  border: 1px solid var(--cb-border);
+  color: var(--cb-cream);
+  font-family: var(--cb-font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.pyros-combustion-terminal .form-select:hover {
+  border-color: var(--cb-border-strong);
+}
+
+.pyros-combustion-terminal .form-select:focus {
+  border-color: var(--cb-amber);
+  outline: none;
+}
+
+.pyros-combustion-terminal .form-select option {
+  background: var(--cb-bg);
+  color: var(--cb-cream);
+}
+
+/* Master Combustion Action Buttons ([PILOT SPARK] & [RESET GRID]) */
+.pyros-combustion-terminal .action-buttons-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  margin-top: 2px;
+  padding-top: 9px;
+  border-top: 1px solid var(--cb-border);
+}
+
+.pyros-combustion-terminal .btn-primary-action,
+.pyros-combustion-terminal .btn-secondary-action {
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 3px;
+  font-family: var(--cb-font-ui);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 90ms ease;
+}
+
+.pyros-combustion-terminal .btn-primary-action {
+  background: var(--cb-amber);
+  border: 1px solid var(--cb-amber);
+  color: var(--cb-recessed);
+}
+
+.pyros-combustion-terminal .btn-primary-action:hover {
+  background: #f5b349;
+  border-color: #f5b349;
+}
+
+.pyros-combustion-terminal .btn-secondary-action {
+  background: var(--cb-surface);
+  border: 1px solid var(--cb-border);
+  color: var(--cb-cream);
+}
+
+.pyros-combustion-terminal .btn-secondary-action:hover {
+  background: var(--cb-elevated);
+  border-color: var(--cb-border-strong);
+  color: var(--cb-lime);
+}
+
+.pyros-combustion-terminal .btn-primary-action:active,
+.pyros-combustion-terminal .btn-secondary-action:active {
+  transform: translateY(1px);
+}
+
+/* Chamber Bounding Grid Toggle Switch Row */
+.pyros-combustion-terminal .toggle-row {
+  background: var(--cb-surface);
+  border: 1px solid var(--cb-border);
+  border-radius: 4px;
+  padding: 9px 10px;
+  margin-top: 0 !important;
+}
+
+.pyros-combustion-terminal .toggle-switch {
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  width: 36px;
+  height: 19px;
+  border-radius: 3px;
+  background: var(--cb-recessed);
+  border: 1px solid var(--cb-border);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.pyros-combustion-terminal .toggle-switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 13px;
+  height: 13px;
+  border-radius: 2px;
+  background: var(--cb-muted);
+  transition: transform 150ms ease, background-color 150ms ease;
+}
+
+.pyros-combustion-terminal .toggle-switch:checked {
+  background: var(--cb-amber-soft);
+  border-color: var(--cb-amber);
+}
+
+.pyros-combustion-terminal .toggle-switch:checked::after {
+  transform: translateX(17px);
+  background: var(--cb-amber);
+}
+
+/* ============================================================================
+   5. PHYSICS REFERENCE GUIDE MODAL (#physics-guide-modal)
+   ============================================================================ */
+
+.pyros-combustion-terminal #physics-guide-modal.modal-overlay {
+  z-index: 1600;
+  background: rgba(5, 7, 10, 0.84);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.pyros-combustion-terminal #physics-guide-modal .modal-box {
+  position: relative;
+  background-color: var(--cb-bg);
+  background-image: linear-gradient(180deg, rgba(32, 34, 27, 0.98) 0%, rgba(16, 18, 14, 0.99) 100%);
+  border: 1px solid var(--cb-border-strong);
+  border-radius: 4px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+  color: var(--cb-cream);
+}
+
+.pyros-combustion-terminal #physics-guide-modal .modal-box::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 220px;
+  height: 3px;
+  background: linear-gradient(90deg, var(--cb-amber) 0%, var(--cb-lime) 68%, transparent 100%);
+  pointer-events: none;
+}
+
+.pyros-combustion-terminal #physics-guide-modal .modal-header {
+  padding: 13px 18px;
+  background: #1b1d17;
+  border-bottom: 1px solid var(--cb-border);
+}
+
+.pyros-combustion-terminal #physics-guide-modal .guide-header-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.pyros-combustion-terminal #physics-guide-modal .guide-kicker {
+  font-family: var(--cb-font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cb-amber);
+}
+
+.pyros-combustion-terminal #physics-guide-modal .modal-header h2 {
+  font-family: var(--cb-font-display);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--cb-cream);
+}
+
+.pyros-combustion-terminal #physics-guide-modal #btn-close-guide {
+  width: 32px;
+  height: 32px;
+  border-radius: 3px;
+  background: var(--cb-surface);
+  border: 1px solid var(--cb-border);
+  color: var(--cb-cream);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.pyros-combustion-terminal #physics-guide-modal #btn-close-guide:hover {
+  background: rgba(240, 163, 45, 0.16);
+  border-color: var(--cb-amber);
+  color: var(--cb-amber);
+}
+
+.pyros-combustion-terminal #physics-guide-modal .modal-body-scroll {
+  padding: 16px 18px;
+  gap: 12px;
+}
+
+.pyros-combustion-terminal #physics-guide-modal .cd-chart-card {
+  background: var(--cb-surface);
+  border: 1px solid var(--cb-border);
+  border-left: 3px solid var(--cb-olive);
+  border-radius: 4px;
+  padding: 12px 14px;
+  gap: 8px;
+}
+
+.pyros-combustion-terminal #physics-guide-modal .cd-section-title {
+  font-family: var(--cb-font-display);
+  font-size: 13.5px;
+  letter-spacing: 0.04em;
+  color: var(--cb-cream);
+}
+
+.pyros-combustion-terminal #physics-guide-modal .guide-formula-strip {
+  font-family: var(--cb-font-mono);
+  font-size: 11px;
+  padding: 6px 9px;
+  border-radius: 3px;
+  background: var(--cb-recessed);
+  border: 1px solid var(--cb-border-subtle);
+  color: var(--cb-cyan);
+}
+
+.pyros-combustion-terminal #physics-guide-modal .cd-section-hint {
+  font-family: var(--cb-font-sans);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--cb-cream-dim);
+}
+
+.pyros-combustion-terminal #physics-guide-modal .guide-kbd-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.pyros-combustion-terminal #physics-guide-modal .guide-kbd-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 8px;
+  border-radius: 3px;
+  background: var(--cb-recessed);
+  border: 1px solid var(--cb-border-subtle);
+  font-family: var(--cb-font-mono);
+  font-size: 10.5px;
+  color: var(--cb-cream-dim);
+}
+
+.pyros-combustion-terminal #physics-guide-modal .guide-kbd-item kbd {
+  font-family: var(--cb-font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 2px;
+  background: var(--cb-amber-soft);
+  border: 1px solid rgba(240, 163, 45, 0.5);
+  color: var(--cb-amber);
+}
+
+/* ============================================================================
+   6. RESPONSIVE BREAKPOINTS (TABLET 840–1279px & MOBILE/NARROW <= 839px)
+   ============================================================================ */
+
+@media (min-width: 840px) and (max-width: 1279px) {
+  .pyros-combustion-terminal {
+    --cb-topbar-h: 58px;
+    --cb-left-w: 292px;
+    --cb-right-w: 296px;
+  }
+
+  .pyros-combustion-terminal .pyros-topbar.pyros-topbar--terminal {
+    padding: 0 12px;
+    gap: 8px;
+  }
+
+  .pyros-combustion-terminal .topbar-emblem-wrap {
+    width: 30px;
+    height: 30px;
+  }
+
+  .pyros-combustion-terminal .topbar-brand-divider {
+    height: 18px;
+    margin: 0 7px;
+  }
+
+  .pyros-combustion-terminal .pyros-topbar--terminal .topbar-wordmark {
+    display: inline-block;
+    font-size: 15px;
+    letter-spacing: 0.04em;
+  }
+
+  .pyros-combustion-terminal .pyros-topbar--terminal .topbar-env-tag {
+    display: inline-flex;
+    font-size: 9.5px;
+    padding: 3px 6px;
+  }
+
+  .pyros-combustion-terminal .pyros-topbar--terminal .topbar-nav-item {
+    height: 28px;
+    padding: 0 7px;
+    font-size: 11.5px;
+    gap: 4px;
+  }
+
+  .pyros-combustion-terminal .pyros-topbar--terminal .topbar-tools {
+    gap: 4px;
+  }
+
+  .pyros-combustion-terminal .pyros-topbar--terminal .topbar-btn {
+    height: 30px;
+    padding: 0 7px;
+    font-size: 11.5px;
+    gap: 4px;
+  }
+
+  .pyros-combustion-terminal .pyros-topbar--terminal .topbar-btn-label {
+    display: inline;
+  }
+
+  .pyros-combustion-terminal .pyros-topbar--terminal .topbar-btn-label-wide {
+    display: none;
+  }
+
+  .pyros-combustion-terminal .pyros-topbar--terminal .topbar-btn-reset,
+  .pyros-combustion-terminal .pyros-topbar--terminal .topbar-btn-fullscreen,
+  .pyros-combustion-terminal .pyros-topbar--terminal .topbar-btn-icon {
+    width: 30px;
+    padding: 0;
+  }
+
+  .pyros-combustion-terminal .pyros-topbar--terminal .topbar-btn-reset .topbar-btn-label {
+    display: none;
+  }
+
+  /* Compact Physics Guide & Controls labels below 1120px to guarantee zero crowding */
+  @media (max-width: 1120px) {
+    .pyros-combustion-terminal .pyros-topbar--terminal #btn-open-guide .topbar-btn-label {
+      display: none;
+    }
+    .pyros-combustion-terminal .pyros-topbar--terminal #btn-open-guide {
+      width: 30px;
+      padding: 0;
+    }
+  }
+
+  .pyros-combustion-terminal .pyros-controls-popover {
+    top: 66px;
+    right: 12px;
+  }
+
+  .pyros-combustion-terminal .dock-left {
+    left: 12px;
+  }
+
+  .pyros-combustion-terminal .dock-right {
+    right: 12px;
+  }
+
+  .pyros-combustion-terminal .dock-container {
+    bottom: 12px;
+  }
+
+  .pyros-combustion-terminal .telemetry-hud,
+  .pyros-combustion-terminal .controls-panel {
+    padding: 9px;
+    gap: 7px;
+  }
+
+  .pyros-combustion-terminal .metric-val {
+    font-size: 16px;
+  }
+
+  .pyros-combustion-terminal .metric-desc {
+    font-size: 9px;
+    letter-spacing: -0.02em;
+  }
+
+  .pyros-combustion-terminal .cd-section-title,
+  .pyros-combustion-terminal .dim-section-title {
+    font-size: 11px;
+    letter-spacing: 0.03em;
+  }
+
+  .pyros-combustion-terminal .cd-section-badge {
+    font-size: 8.5px;
+    padding: 2px 5px;
+  }
+
+  .pyros-combustion-terminal .inspector-tab-btn {
+    font-size: 10.5px;
+    padding: 0 3px;
+  }
+
+  .pyros-combustion-terminal .apparatus-pill-btn {
+    font-size: 11.5px;
+  }
+
+  .pyros-combustion-terminal .mini-btn {
+    font-size: 10px;
+    padding: 0 4px;
+  }
+}
+
+/* Compact single-drawer bottom-sheet layout matching main.js < 840px mutual exclusion */
+@media (max-width: 839px) {
+  .pyros-combustion-terminal {
+    --cb-topbar-h: 58px;
+  }
+
+  .pyros-combustion-terminal .dock-left,
+  .pyros-combustion-terminal .dock-right {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: min(44dvh, 360px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .pyros-combustion-terminal .telemetry-hud,
+  .pyros-combustion-terminal .controls-panel {
+    border-radius: 6px 6px 0 0;
+    border-left: none;
+    border-right: none;
+    border-bottom: none;
+    padding: 9px 12px 14px;
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .pyros-combustion-terminal .dock-left.dock-collapsed,
+  .pyros-combustion-terminal .dock-left.collapsed,
+  .pyros-combustion-terminal .dock-right.dock-collapsed,
+  .pyros-combustion-terminal .dock-right.collapsed {
+    transform: translateY(104%);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .pyros-combustion-terminal .quick-btn-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .pyros-combustion-terminal #physics-guide-modal .guide-kbd-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Mobile 2-tier compact navbar (<= 767px, tested at 390x844) */
+@media (max-width: 767px) {
+  .pyros-combustion-terminal {
+    --cb-topbar-h: 78px;
+  }
+
+  .pyros-combustion-terminal .pyros-topbar.pyros-topbar--terminal {
+    height: auto;
+    min-height: 74px;
+    padding: calc(6px + env(safe-area-inset-top, 0px)) 8px 6px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    row-gap: 5px;
+    column-gap: 4px;
+    align-items: center;
+  }
+
+  .pyros-combustion-terminal .pyros-topbar--terminal .topbar-brand-group {
+    grid-column: 1;
+    grid-row: 1;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .pyros-combustion-terminal .pyros-topbar--terminal .topbar-brand-link {
+    padding: 2px 2px 2px 1px;
+    flex-shrink: 0;
+  }
+
+  .pyros-combustion-terminal .topbar-emblem-wrap {
+    width: 22px;
+    height: 22px;
+  }
+
+  .pyros-combustion-terminal .topbar-brand-divider {
+    height: 13px;
+    margin: 0 4px;
+  }
+
+  .pyros-combustion-terminal .pyros-topbar--terminal .topbar-wordmark {
+    display: inline-block;
+    font-size: 11.5px;
+    letter-spacing: 0.02em;
+  }
+
+  .pyros-combustion-terminal .pyros-topbar--terminal .topbar-env-tag {
+    display: inline-flex;
+    font-size: 8px;
+    padding: 2px 4px;
+    letter-spacing: 0.03em;
+  }
+
+  .pyros-combustion-terminal .pyros-topbar--terminal .topbar-tools {
+    grid-column: 2;
+    grid-row: 1;
+    gap: 2.5px;
+  }
+
+  .pyros-combustion-terminal .pyros-topbar--terminal .topbar-btn {
+    width: 24px;
+    height: 24px;
+    padding: 0;
+  }
+
+  .pyros-combustion-terminal .pyros-topbar--terminal .topbar-btn svg {
+    width: 11.5px;
+    height: 11.5px;
+  }
+
+  .pyros-combustion-terminal .pyros-topbar--terminal .topbar-btn-label {
+    display: none;
+  }
+
+  .pyros-combustion-terminal .pyros-topbar--terminal .topbar-nav-links {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: 100%;
+    min-width: 0;
+    justify-content: space-between;
+    padding: 2px;
+    gap: 2px;
+  }
+
+  .pyros-combustion-terminal .pyros-topbar--terminal .topbar-nav-item {
+    flex: 1 0 auto;
+    justify-content: center;
+    height: 25px;
+    padding: 0 5px;
+    font-size: 11px;
+    gap: 4px;
+  }
+
+  .pyros-combustion-terminal .pyros-topbar--terminal .topbar-nav-dot {
+    width: 4px;
+    height: 4px;
+  }
+
+  .pyros-combustion-terminal .pyros-controls-popover {
+    top: calc(82px + env(safe-area-inset-top, 0px));
+    right: 8px;
+    width: min(276px, calc(100vw - 16px));
+  }
+
+  .pyros-combustion-terminal .dock-left,
+  .pyros-combustion-terminal .dock-right {
+    height: min(42dvh, 344px);
+  }
+
+  .pyros-combustion-terminal .quick-btn-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pyros-combustion-terminal #physics-guide-modal.modal-overlay {
+    padding: 10px;
+  }
+
+  .pyros-combustion-terminal #physics-guide-modal .guide-kbd-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pyros-combustion-terminal .dock-container,
+  .pyros-combustion-terminal .topbar-btn,
+  .pyros-combustion-terminal .topbar-nav-item,
+  .pyros-combustion-terminal .apparatus-pill-btn,
+  .pyros-combustion-terminal .inspector-tab-btn,
+  .pyros-combustion-terminal .mini-btn,
+  .pyros-combustion-terminal .metric-cell,
+  .pyros-combustion-terminal .regime-status-banner,
+  .pyros-combustion-terminal .btn-primary-action,
+  .pyros-combustion-terminal .btn-secondary-action,
+  .pyros-combustion-terminal .clean-slider::-webkit-slider-thumb,
+  .pyros-combustion-terminal .toggle-switch,
+  .pyros-combustion-terminal .toggle-switch::after {
+    transition: none;
+  }
+  .pyros-combustion-terminal .panel-header-title .status-dot {
+    animation: none;
+  }
+}
