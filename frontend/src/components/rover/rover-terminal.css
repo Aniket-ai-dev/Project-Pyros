@@ -1,0 +1,1848 @@
+/* ============================================================================
+   PROJECT PYROS — ROVER ELECTRICAL ENGINEERING & FAULT DIAGNOSTICS TERMINAL
+   Strictly scoped under .pyros-rover-terminal so global styles, 3D WebGL scene,
+   modals, and ISS / Mars / Moon / Combustion routes remain untouched.
+   ============================================================================ */
+
+.pyros-rover-terminal {
+  /* Core Project Pyros Industrial Charcoal & Olive Palette */
+  --rv-bg-main: #171914;
+  --rv-bg-secondary: #20221b;
+  --rv-bg-elevated: #272a21;
+  --rv-bg-deep: #10120e;
+  --rv-cream: #e9dfc3;
+  --rv-cream-dim: #cfc7ae;
+  --rv-lime: #c4d18b;
+  --rv-lime-hover: #d2df9b;
+  --rv-olive: #a5b76c;
+  --rv-tech-muted: #a7a58f;
+  --rv-border: rgba(196, 209, 139, 0.30);
+  --rv-border-subtle: rgba(196, 209, 139, 0.16);
+  --rv-border-strong: rgba(196, 209, 139, 0.56);
+
+  /* Electrical Engineering Telemetry Semantics */
+  --rv-amber: #e5a03b;
+  --rv-amber-soft: rgba(229, 160, 59, 0.14);
+  --rv-cyan: #38bdf8;
+  --rv-cyan-soft: rgba(56, 189, 248, 0.12);
+  --rv-green: #3fb984;
+  --rv-green-soft: rgba(63, 185, 132, 0.14);
+  --rv-red: #ef6464;
+  --rv-red-soft: rgba(239, 100, 100, 0.15);
+  --rv-blue: #7398c9;
+  --rv-blue-soft: rgba(115, 152, 201, 0.14);
+
+  --rv-font-display: var(--font-terminal-display), 'Oswald', 'Roboto Condensed', sans-serif;
+  --rv-font-mono: var(--font-terminal-mono), 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --rv-font-ui: var(--font-terminal-ui), 'Rajdhani', sans-serif;
+  --rv-font-sans: var(--font-terminal-sans), 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  --rv-topbar-h: 64px;
+  --rv-hud-w: clamp(368px, 25.5vw, 384px);
+  --rv-diag-w: 276px;
+
+  font-family: var(--rv-font-sans);
+  color: var(--rv-cream);
+}
+
+.pyros-rover-terminal .mono,
+.pyros-rover-terminal .mono-cell,
+.pyros-rover-terminal .cd-kpi-val,
+.pyros-rover-terminal .cd-kpi-sub,
+.pyros-rover-terminal .cd-slider-val,
+.pyros-rover-terminal .status-tag,
+.pyros-rover-terminal .stage-pill-btn,
+.pyros-rover-terminal .speed-btn,
+.pyros-rover-terminal .rover-bus-state-val {
+  font-family: var(--rv-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.pyros-rover-terminal button:focus-visible,
+.pyros-rover-terminal a:focus-visible,
+.pyros-rover-terminal input:focus-visible {
+  outline: 2px solid var(--rv-lime);
+  outline-offset: 2px;
+}
+
+/* ============================================================================
+   1. TOP NAVIGATION BAR (NASA ELECTRICAL DIAGNOSTICS HEADER)
+   ============================================================================ */
+
+.pyros-rover-terminal .pyros-topbar.pyros-topbar--terminal {
+  height: var(--rv-topbar-h);
+  padding: env(safe-area-inset-top, 0px) 16px 0;
+  background-color: var(--rv-bg-main);
+  background-image: linear-gradient(180deg, rgba(32, 34, 27, 0.72) 0%, rgba(16, 18, 14, 0.96) 100%);
+  border-bottom: 1px solid rgba(196, 209, 139, 0.34);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.36);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.pyros-rover-terminal .pyros-topbar--terminal::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.04;
+  z-index: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+}
+
+.pyros-rover-terminal .pyros-topbar--terminal > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Left: Emblem + PROJECT PYROS + WEB-FAULT Muted Amber Badge */
+.pyros-rover-terminal .pyros-topbar--terminal .topbar-brand-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+.pyros-rover-terminal .pyros-topbar--terminal .topbar-brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  padding: 4px 8px 4px 4px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.pyros-rover-terminal .pyros-topbar--terminal .topbar-brand-link:hover {
+  background: rgba(196, 209, 139, 0.08);
+  border-color: var(--rv-border);
+}
+
+.pyros-rover-terminal .topbar-emblem-wrap {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1.25px solid rgba(196, 209, 139, 0.52);
+  padding: 2px;
+  background: var(--rv-bg-deep);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.pyros-rover-terminal .topbar-emblem-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  filter: contrast(1.06) saturate(0.94);
+}
+
+.pyros-rover-terminal .topbar-brand-divider {
+  width: 1px;
+  height: 22px;
+  background: var(--rv-border);
+  margin: 0 10px;
+  flex-shrink: 0;
+}
+
+.pyros-rover-terminal .pyros-topbar--terminal .topbar-wordmark {
+  font-family: var(--rv-font-display);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  color: var(--rv-cream);
+  white-space: nowrap;
+}
+
+.pyros-rover-terminal .pyros-topbar--terminal .topbar-env-tag {
+  font-family: var(--rv-font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--rv-amber);
+  background: var(--rv-bg-deep);
+  padding: 4px 8px;
+  border-radius: 3px;
+  border: 1px solid rgba(229, 160, 59, 0.45);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Center: Environment Navigation */
+.pyros-rover-terminal .pyros-topbar--terminal .topbar-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 4px;
+  background: var(--rv-bg-deep);
+  border: 1px solid var(--rv-border);
+  overflow-x: auto;
+  scrollbar-width: none;
+  min-width: 0;
+}
+
+.pyros-rover-terminal .pyros-topbar--terminal .topbar-nav-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 3px;
+  background: transparent;
+  border: 1px solid transparent;
+  font-family: var(--rv-font-ui);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.025em;
+  color: var(--rv-tech-muted);
+  white-space: nowrap;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.pyros-rover-terminal .pyros-topbar--terminal .topbar-nav-item:hover:not(.active) {
+  background: rgba(196, 209, 139, 0.1);
+  border-color: rgba(196, 209, 139, 0.24);
+  color: var(--rv-cream);
+}
+
+.pyros-rover-terminal .pyros-topbar--terminal .topbar-nav-item.active {
+  background: var(--rv-lime);
+  border-color: var(--rv-lime);
+  color: var(--rv-bg-main);
+}
+
+.pyros-rover-terminal .pyros-topbar--terminal .topbar-nav-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(167, 165, 143, 0.58);
+  flex-shrink: 0;
+  transition: background-color 140ms ease;
+}
+
+.pyros-rover-terminal .pyros-topbar--terminal .topbar-nav-item:hover:not(.active) .topbar-nav-dot {
+  background: var(--rv-olive);
+}
+
+.pyros-rover-terminal .pyros-topbar--terminal .topbar-nav-item.active .topbar-nav-dot {
+  background: var(--rv-bg-main);
+  box-shadow: 0 0 0 2px rgba(23, 25, 20, 0.18);
+}
+
+/* Right: 7 Controls (Audit, Audio, Screenshot, Reset, HUD, Controls, Fullscreen) */
+.pyros-rover-terminal .pyros-topbar--terminal .topbar-tools {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.pyros-rover-terminal .pyros-topbar--terminal .topbar-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 3px;
+  background: var(--rv-bg-secondary);
+  border: 1px solid rgba(196, 209, 139, 0.28);
+  color: var(--rv-cream);
+  font-family: var(--rv-font-ui);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.025em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 120ms ease;
+}
+
+.pyros-rover-terminal .pyros-topbar--terminal .topbar-btn svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  color: var(--rv-olive);
+  transition: color 140ms ease;
+}
+
+.pyros-rover-terminal .pyros-topbar--terminal .topbar-btn:hover {
+  background: rgba(196, 209, 139, 0.14);
+  border-color: var(--rv-border-strong);
+  color: var(--rv-cream);
+}
+
+.pyros-rover-terminal .pyros-topbar--terminal .topbar-btn:hover svg {
+  color: var(--rv-lime);
+}
+
+.pyros-rover-terminal .pyros-topbar--terminal #btn-toggle-hud:not(.active) {
+  background: var(--rv-bg-main);
+  border-color: var(--rv-border);
+  color: var(--rv-tech-muted);
+}
+
+.pyros-rover-terminal .pyros-topbar--terminal #btn-toggle-hud:not(.active) svg {
+  color: var(--rv-tech-muted);
+}
+
+.pyros-rover-terminal .pyros-topbar--terminal #btn-toggle-hud:not(.active):hover {
+  background: var(--rv-bg-secondary);
+  color: var(--rv-cream);
+}
+
+.pyros-rover-terminal .pyros-topbar--terminal .topbar-btn.active {
+  background: var(--rv-lime);
+  border-color: var(--rv-lime);
+  color: var(--rv-bg-main);
+}
+
+.pyros-rover-terminal .pyros-topbar--terminal .topbar-btn.active svg {
+  color: var(--rv-bg-main);
+}
+
+.pyros-rover-terminal .pyros-topbar--terminal .topbar-btn.active:hover {
+  background: var(--rv-lime-hover);
+  border-color: var(--rv-lime-hover);
+  color: var(--rv-bg-main);
+}
+
+/* Audio unmuted state receives clear electrical amber/green highlight */
+.pyros-rover-terminal .pyros-topbar--terminal #btn-toggle-audio.active {
+  background: var(--rv-amber-soft);
+  border-color: rgba(229, 160, 59, 0.65);
+  color: var(--rv-amber);
+}
+
+.pyros-rover-terminal .pyros-topbar--terminal #btn-toggle-audio.active svg {
+  color: var(--rv-amber);
+}
+
+.pyros-rover-terminal .pyros-topbar--terminal .topbar-btn-icon {
+  width: 32px;
+  padding: 0;
+}
+
+@media (max-width: 1379px) {
+  .pyros-rover-terminal .pyros-topbar--terminal .topbar-btn-label-wide {
+    display: none;
+  }
+  .pyros-rover-terminal .pyros-topbar--terminal .topbar-btn-fullscreen {
+    width: 32px;
+    padding: 0;
+  }
+}
+
+/* Controls Keybinding Popover */
+.pyros-rover-terminal .pyros-controls-popover {
+  top: 72px;
+  right: 16px;
+  width: 292px;
+  background-color: var(--rv-bg-main);
+  border: 1px solid rgba(196, 209, 139, 0.42);
+  border-radius: 4px;
+  padding: 12px 14px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+  color: var(--rv-cream);
+}
+
+.pyros-rover-terminal .pyros-controls-popover .popover-header {
+  border-bottom: 1px solid var(--rv-border);
+  padding-bottom: 8px;
+  margin-bottom: 9px;
+  font-family: var(--rv-font-display);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--rv-cream);
+  white-space: nowrap;
+  gap: 10px;
+}
+
+.pyros-rover-terminal .pyros-controls-popover .popover-header .kbd-cap {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.pyros-rover-terminal .pyros-controls-popover .popover-row {
+  font-family: var(--rv-font-sans);
+  font-size: 11.5px;
+  color: var(--rv-cream-dim);
+}
+
+.pyros-rover-terminal .pyros-controls-popover .kbd-cap {
+  font-family: var(--rv-font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: var(--rv-bg-deep);
+  border: 1px solid rgba(196, 209, 139, 0.34);
+  color: var(--rv-lime);
+}
+
+/* ============================================================================
+   2. LEFT ROVER ELECTRICAL DIAGNOSTICS CONSOLE
+   ============================================================================ */
+
+.pyros-rover-terminal .hud-panel-unified {
+  top: 76px;
+  left: 16px;
+  bottom: 16px;
+  width: var(--rv-hud-w);
+  background-color: var(--rv-bg-main);
+  background-image: linear-gradient(180deg, rgba(28, 31, 24, 0.98) 0%, rgba(18, 20, 15, 0.98) 100%);
+  border: 1px solid var(--rv-border);
+  border-radius: 4px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.48);
+  color: var(--rv-cream);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pyros-rover-terminal .hud-panel-unified::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.04;
+  z-index: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)' opacity='1'/%3E%3C/svg%3E");
+}
+
+.pyros-rover-terminal .hud-panel-unified > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Electrical identity amber-to-olive top diagnostic bar */
+.pyros-rover-terminal .hud-terminal-notch {
+  position: absolute !important;
+  top: 0;
+  left: 0;
+  width: 164px;
+  height: 3px;
+  background: linear-gradient(90deg, var(--rv-amber) 0%, var(--rv-olive) 68%, transparent 100%);
+  pointer-events: none;
+  z-index: 3 !important;
+}
+
+.pyros-rover-terminal .hud-panel-unified.collapsed,
+.pyros-rover-terminal .hud-panel-unified.hud-collapsed {
+  transform: translateX(calc(-1 * (var(--rv-hud-w) + 32px)));
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Reopen Tab when HUD collapsed */
+.pyros-rover-terminal .hud-reopen-tab {
+  top: 76px;
+  left: 16px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 4px;
+  background: var(--rv-bg-main);
+  border: 1px solid rgba(196, 209, 139, 0.42);
+  color: var(--rv-cream);
+  font-family: var(--rv-font-ui);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42);
+}
+
+.pyros-rover-terminal .hud-reopen-tab svg {
+  color: var(--rv-amber);
+}
+
+.pyros-rover-terminal .hud-reopen-tab:hover {
+  background: var(--rv-bg-secondary);
+  border-color: var(--rv-amber);
+  color: var(--rv-lime);
+}
+
+/* HUD Panel Header */
+.pyros-rover-terminal .hud-panel-header {
+  padding: 10px 12px;
+  background: #1b1d17;
+  border-bottom: 1px solid var(--rv-border);
+  gap: 8px;
+}
+
+.pyros-rover-terminal .hud-panel-title-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  min-width: 0;
+}
+
+.pyros-rover-terminal .hud-panel-title {
+  font-family: var(--rv-font-display);
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--rv-cream);
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+/* Contactor Status Badge (Mutated directly via className by roverMain.js) */
+.pyros-rover-terminal #badge-contactor-status.status-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  border-radius: 3px;
+  font-family: var(--rv-font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  border: 1px solid var(--rv-border);
+  background: var(--rv-bg-deep);
+  white-space: nowrap;
+}
+
+.pyros-rover-terminal #badge-contactor-status.status-tag::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+.pyros-rover-terminal #badge-contactor-status.status-tag.tag-green {
+  background: var(--rv-green-soft);
+  border-color: rgba(63, 185, 132, 0.42);
+  color: var(--rv-green);
+}
+
+.pyros-rover-terminal #badge-contactor-status.status-tag.tag-red {
+  background: var(--rv-red-soft);
+  border-color: rgba(239, 100, 100, 0.48);
+  color: var(--rv-red);
+}
+
+.pyros-rover-terminal .hud-collapse-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 3px;
+  background: var(--rv-bg-secondary);
+  border: 1px solid var(--rv-border);
+  color: var(--rv-cream-dim);
+  flex-shrink: 0;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.pyros-rover-terminal .hud-collapse-btn:hover {
+  background: rgba(196, 209, 139, 0.14);
+  border-color: var(--rv-lime);
+  color: var(--rv-lime);
+}
+
+/* 3 Navigation Tabs */
+.pyros-rover-terminal .cd-tabs-header {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 7px 10px;
+  background: #131510;
+  border-bottom: 1px solid var(--rv-border);
+}
+
+.pyros-rover-terminal .cd-tab-btn {
+  height: 29px;
+  padding: 0 6px;
+  border-radius: 3px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--rv-cream-dim);
+  font-family: var(--rv-font-ui);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.025em;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.pyros-rover-terminal .cd-tab-btn:hover:not(.active) {
+  background: rgba(196, 209, 139, 0.08);
+  border-color: rgba(196, 209, 139, 0.24);
+  color: var(--rv-cream);
+}
+
+.pyros-rover-terminal .cd-tab-btn.active {
+  background: var(--rv-lime);
+  border-color: var(--rv-lime);
+  color: var(--rv-bg-main);
+}
+
+/* Scrollable HUD Body & Slim Industrial Scrollbar */
+.pyros-rover-terminal .cd-tabs-body {
+  padding: 10px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(165, 183, 108, 0.35) transparent;
+}
+
+.pyros-rover-terminal .cd-tabs-body::-webkit-scrollbar {
+  width: 5px;
+}
+
+.pyros-rover-terminal .cd-tabs-body::-webkit-scrollbar-thumb {
+  background: rgba(165, 183, 108, 0.32);
+  border-radius: 2px;
+}
+
+.pyros-rover-terminal .cd-tabs-body::-webkit-scrollbar-thumb:hover {
+  background: rgba(196, 209, 139, 0.52);
+}
+
+.pyros-rover-terminal .cd-tab-pane {
+  gap: 9px;
+}
+
+/* Cards & Typography */
+.pyros-rover-terminal .cd-control-card,
+.pyros-rover-terminal .cd-chart-card,
+.pyros-rover-terminal .cd-kpi-card,
+.pyros-rover-terminal .comp-inspector-card {
+  background: var(--rv-bg-secondary);
+  border: 1px solid var(--rv-border);
+  border-radius: 4px;
+  padding: 10px 11px;
+  gap: 8px;
+}
+
+.pyros-rover-terminal .cd-kpi-row {
+  gap: 8px;
+}
+
+.pyros-rover-terminal .cd-kpi-card {
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.pyros-rover-terminal .cd-kpi-card.rover-kpi-voltage {
+  border-color: rgba(56, 189, 248, 0.34);
+}
+
+.pyros-rover-terminal .cd-kpi-label {
+  font-family: var(--rv-font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--rv-tech-muted);
+  line-height: 1.2;
+}
+
+.pyros-rover-terminal .cd-kpi-val {
+  font-family: var(--rv-font-mono);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--rv-cream);
+}
+
+.pyros-rover-terminal .cd-kpi-val.rover-val-cyan,
+.pyros-rover-terminal .rover-cell-cyan {
+  color: var(--rv-cyan) !important;
+}
+
+.pyros-rover-terminal .rover-cell-amber {
+  color: var(--rv-amber) !important;
+}
+
+.pyros-rover-terminal .cd-kpi-sub {
+  font-family: var(--rv-font-mono);
+  font-size: 10px;
+  line-height: 1.3;
+  color: var(--rv-tech-muted);
+}
+
+.pyros-rover-terminal .cd-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pyros-rover-terminal .cd-section-title {
+  font-family: var(--rv-font-display);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--rv-cream);
+  line-height: 1.2;
+}
+
+.pyros-rover-terminal .cd-section-badge {
+  font-family: var(--rv-font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: var(--rv-bg-deep);
+  border: 1px solid rgba(196, 209, 139, 0.34);
+  color: var(--rv-lime);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.pyros-rover-terminal .cd-section-badge.rover-hw-badge {
+  color: var(--rv-blue);
+  border-color: rgba(115, 152, 201, 0.42);
+}
+
+.pyros-rover-terminal .cd-section-hint {
+  font-family: var(--rv-font-sans);
+  font-size: 11.5px;
+  line-height: 1.46;
+  color: var(--rv-cream-dim);
+}
+
+/* Stage Status Pills (All 5 roverMain.js badgeClass variants: success, warning, alert, danger, critical) */
+.pyros-rover-terminal .cd-trend-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 3px;
+  font-family: var(--rv-font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  background: var(--rv-bg-deep);
+  border: 1px solid var(--rv-border);
+  color: var(--rv-cream-dim);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.pyros-rover-terminal .cd-trend-pill.nominal,
+.pyros-rover-terminal .cd-trend-pill.success {
+  background: var(--rv-green-soft);
+  border-color: rgba(63, 185, 132, 0.42);
+  color: var(--rv-green);
+}
+
+.pyros-rover-terminal .cd-trend-pill.warning,
+.pyros-rover-terminal .cd-trend-pill.warn {
+  background: var(--rv-amber-soft);
+  border-color: rgba(229, 160, 59, 0.45);
+  color: var(--rv-amber);
+}
+
+.pyros-rover-terminal .cd-trend-pill.alert {
+  background: rgba(229, 160, 59, 0.18);
+  border-color: rgba(229, 160, 59, 0.62);
+  color: #f3b859;
+}
+
+.pyros-rover-terminal .cd-trend-pill.danger,
+.pyros-rover-terminal .cd-trend-pill.critical,
+.pyros-rover-terminal .cd-trend-pill.crit {
+  background: var(--rv-red-soft);
+  border-color: rgba(239, 100, 100, 0.5);
+  color: var(--rv-red);
+}
+
+/* ============================================================================
+   3. FAULT TIMELINE: STAGES (S1-S7), SCRUBBER & PLAYBACK CONSOLE
+   ============================================================================ */
+
+.pyros-rover-terminal .stage-timeline-row {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.pyros-rover-terminal .stage-pill-btn {
+  height: 27px;
+  padding: 0;
+  border-radius: 3px;
+  background: var(--rv-bg-deep);
+  border: 1px solid var(--rv-border);
+  color: var(--rv-tech-muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  transition: background-color 130ms ease, border-color 130ms ease, color 130ms ease;
+}
+
+.pyros-rover-terminal .stage-pill-btn:hover:not(.active) {
+  background: rgba(196, 209, 139, 0.1);
+  border-color: var(--rv-border-strong);
+  color: var(--rv-cream);
+}
+
+.pyros-rover-terminal .stage-pill-btn.active {
+  background: var(--rv-amber-soft);
+  border-color: var(--rv-amber);
+  color: var(--rv-amber);
+  font-weight: 700;
+}
+
+/* Sequence Scrubber */
+.pyros-rover-terminal .cd-slider-box {
+  gap: 6px;
+}
+
+.pyros-rover-terminal .cd-slider-head {
+  font-size: 11px;
+}
+
+.pyros-rover-terminal .cd-slider-head .label-text {
+  font-family: var(--rv-font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--rv-tech-muted);
+}
+
+.pyros-rover-terminal .cd-slider-val {
+  font-family: var(--rv-font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--rv-amber);
+}
+
+.pyros-rover-terminal .rover-scrubber-wrap {
+  position: relative;
+  height: 18px;
+  display: flex;
+  align-items: center;
+}
+
+.pyros-rover-terminal .rover-scrubber-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 4px;
+  border-radius: 2px;
+  background: var(--rv-bg-deep);
+  border: 1px solid rgba(196, 209, 139, 0.24);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.pyros-rover-terminal .rover-scrubber-fill {
+  height: 100%;
+  width: var(--rv-scrub-pct, 0%);
+  background: var(--rv-amber);
+}
+
+.pyros-rover-terminal .cd-range {
+  position: relative;
+  z-index: 2;
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 18px;
+  background: transparent;
+  margin: 0;
+  cursor: pointer;
+}
+
+.pyros-rover-terminal .cd-range::-webkit-slider-runnable-track {
+  height: 4px;
+  background: transparent;
+}
+
+.pyros-rover-terminal .cd-range::-moz-range-track {
+  height: 4px;
+  background: transparent;
+}
+
+.pyros-rover-terminal .cd-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: var(--rv-amber);
+  border: 2px solid var(--rv-bg-main);
+  box-shadow: 0 0 0 1px rgba(229, 160, 59, 0.72);
+  cursor: pointer;
+  transition: transform 120ms ease, background-color 120ms ease;
+}
+
+.pyros-rover-terminal .cd-range::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+  background: #f0b151;
+}
+
+.pyros-rover-terminal .cd-range::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--rv-amber);
+  border: 2px solid var(--rv-bg-main);
+  box-shadow: 0 0 0 1px rgba(229, 160, 59, 0.72);
+  cursor: pointer;
+}
+
+/* Playback Console & Speed Selector */
+.pyros-rover-terminal .rover-transport-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-top: 2px;
+}
+
+.pyros-rover-terminal .rover-transport-btns {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.pyros-rover-terminal .cd-mini-btn,
+.pyros-rover-terminal .speed-btn {
+  height: 27px;
+  padding: 0 5px;
+  border-radius: 3px;
+  background: var(--rv-bg-deep);
+  border: 1px solid var(--rv-border);
+  color: var(--rv-cream-dim);
+  font-family: var(--rv-font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  cursor: pointer;
+  transition: background-color 130ms ease, border-color 130ms ease, color 130ms ease;
+}
+
+.pyros-rover-terminal .speed-btn {
+  font-family: var(--rv-font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  padding: 0 5px;
+}
+
+.pyros-rover-terminal .cd-mini-btn svg {
+  color: var(--rv-olive);
+  flex-shrink: 0;
+}
+
+.pyros-rover-terminal .cd-mini-btn:hover:not(:disabled),
+.pyros-rover-terminal .speed-btn:hover:not(:disabled) {
+  background: rgba(196, 209, 139, 0.12);
+  border-color: var(--rv-border-strong);
+  color: var(--rv-cream);
+}
+
+.pyros-rover-terminal .cd-mini-btn:disabled,
+.pyros-rover-terminal .speed-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* #btn-play-pause state synchronized read-only via parent data-play-state */
+.pyros-rover-terminal #btn-play-pause {
+  min-width: 56px;
+}
+
+.pyros-rover-terminal #btn-play-pause::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+  background-color: currentColor;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+}
+
+.pyros-rover-terminal .rover-transport-row[data-play-state='playing'] #btn-play-pause {
+  background: var(--rv-amber-soft);
+  border-color: var(--rv-amber);
+  color: var(--rv-amber);
+}
+
+.pyros-rover-terminal .rover-transport-row[data-play-state='playing'] #btn-play-pause::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4'%3E%3Crect x='6' y='4' width='4' height='16'/%3E%3Crect x='14' y='4' width='4' height='16'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4'%3E%3Crect x='6' y='4' width='4' height='16'/%3E%3Crect x='14' y='4' width='4' height='16'/%3E%3C/svg%3E");
+}
+
+.pyros-rover-terminal .rover-transport-row[data-play-state='paused'] #btn-play-pause {
+  background: var(--rv-bg-deep);
+  border-color: var(--rv-border-strong);
+  color: var(--rv-cream);
+}
+
+.pyros-rover-terminal .rover-transport-row[data-play-state='paused'] #btn-play-pause::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Cpolygon points='6 4 20 12 6 20 6 4'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Cpolygon points='6 4 20 12 6 20 6 4'/%3E%3C/svg%3E");
+}
+
+.pyros-rover-terminal .rover-transport-row[data-play-state='replay'] #btn-play-pause {
+  background: rgba(196, 209, 139, 0.14);
+  border-color: var(--rv-lime);
+  color: var(--rv-lime);
+}
+
+.pyros-rover-terminal .rover-transport-row[data-play-state='replay'] #btn-play-pause::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8'/%3E%3Cpath d='M3 3v5h5'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8'/%3E%3Cpath d='M3 3v5h5'/%3E%3C/svg%3E");
+}
+
+.pyros-rover-terminal .speed-btn.active {
+  background: var(--rv-amber-soft);
+  border-color: var(--rv-amber);
+  color: var(--rv-amber);
+  font-weight: 700;
+}
+
+/* ============================================================================
+   4. LIVE FAULT TELEMETRY GRAPH (#rover-chart-svg)
+   ============================================================================ */
+
+.pyros-rover-terminal .rover-telemetry-card {
+  gap: 7px;
+}
+
+.pyros-rover-terminal .rover-chart-legend {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-family: var(--rv-font-mono);
+  font-size: 9.5px;
+  color: var(--rv-cream-dim);
+}
+
+.pyros-rover-terminal .rover-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pyros-rover-terminal .rover-legend-swatch {
+  width: 14px;
+  height: 2px;
+  display: inline-block;
+}
+
+.pyros-rover-terminal .rover-legend-swatch.temp {
+  background: var(--rv-amber);
+}
+
+.pyros-rover-terminal .rover-legend-swatch.bus {
+  border-top: 2px dashed var(--rv-cyan);
+  height: 0;
+}
+
+.pyros-rover-terminal .rover-chart-frame {
+  background-color: var(--rv-bg-deep);
+  background-image:
+    linear-gradient(to right, rgba(165, 183, 108, 0.065) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(165, 183, 108, 0.065) 1px, transparent 1px);
+  background-size: 18px 18px;
+  border: 1px solid rgba(196, 209, 139, 0.28);
+  border-radius: 3px;
+  padding: 4px 4px 2px;
+}
+
+.pyros-rover-terminal #rover-chart-svg {
+  display: block;
+}
+
+.pyros-rover-terminal #rover-chart-svg g line {
+  stroke: rgba(196, 209, 139, 0.28);
+}
+
+.pyros-rover-terminal #rover-chart-svg text {
+  font-family: var(--rv-font-mono) !important;
+  fill: var(--rv-tech-muted);
+}
+
+/* ============================================================================
+   5. 28V POWER BUS & COMPONENTS TABS
+   ============================================================================ */
+
+.pyros-rover-terminal .rover-bus-status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 4px;
+  background: var(--rv-bg-deep);
+  border: 1px solid var(--rv-border);
+}
+
+.pyros-rover-terminal .rover-bus-status-bar.energized {
+  border-color: rgba(63, 185, 132, 0.36);
+}
+
+.pyros-rover-terminal .rover-bus-status-bar.isolated {
+  border-color: rgba(239, 100, 100, 0.46);
+}
+
+.pyros-rover-terminal .rover-bus-status-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.pyros-rover-terminal .rover-bus-led {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--rv-green);
+  box-shadow: 0 0 0 2px rgba(63, 185, 132, 0.22);
+}
+
+.pyros-rover-terminal .rover-bus-status-bar.isolated .rover-bus-led {
+  background: var(--rv-red);
+  box-shadow: 0 0 0 2px rgba(239, 100, 100, 0.22);
+}
+
+.pyros-rover-terminal .rover-bus-status-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.pyros-rover-terminal .rover-bus-state-val {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--rv-green);
+  white-space: nowrap;
+}
+
+.pyros-rover-terminal .rover-bus-status-bar.isolated .rover-bus-state-val {
+  color: var(--rv-red);
+}
+
+/* Components Tab */
+.pyros-rover-terminal .rover-module-grid {
+  gap: 5px;
+}
+
+.pyros-rover-terminal .component-select-pill {
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 3px;
+  background: var(--rv-bg-deep);
+  border: 1px solid var(--rv-border);
+  color: var(--rv-cream-dim);
+  font-family: var(--rv-font-ui);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pyros-rover-terminal .module-code-tag {
+  font-family: var(--rv-font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  padding: 1px 4px;
+  border-radius: 2px;
+  background: var(--rv-blue-soft);
+  border: 1px solid rgba(115, 152, 201, 0.35);
+  color: var(--rv-blue);
+}
+
+.pyros-rover-terminal .component-select-pill:hover:not(.active) {
+  background: rgba(196, 209, 139, 0.1);
+  border-color: var(--rv-border-strong);
+  color: var(--rv-cream);
+}
+
+.pyros-rover-terminal .component-select-pill.active {
+  background: rgba(115, 152, 201, 0.16);
+  border-color: var(--rv-blue);
+  color: var(--rv-cream);
+}
+
+.pyros-rover-terminal .component-select-pill.active .module-code-tag {
+  background: var(--rv-blue);
+  border-color: var(--rv-blue);
+  color: var(--rv-bg-main);
+}
+
+.pyros-rover-terminal .comp-inspector-card {
+  background: var(--rv-bg-deep);
+  border: 1px solid var(--rv-border);
+}
+
+.pyros-rover-terminal #comp-detail-status.status-tag {
+  font-family: var(--rv-font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 3px;
+  border: 1px solid var(--rv-border);
+  white-space: nowrap;
+}
+
+.pyros-rover-terminal #comp-detail-status.tag-green {
+  background: var(--rv-green-soft);
+  border-color: rgba(63, 185, 132, 0.4);
+  color: var(--rv-green);
+}
+
+.pyros-rover-terminal #comp-detail-status.tag-amber {
+  background: var(--rv-amber-soft);
+  border-color: rgba(229, 160, 59, 0.45);
+  color: var(--rv-amber);
+}
+
+.pyros-rover-terminal #comp-detail-status.tag-red {
+  background: var(--rv-red-soft);
+  border-color: rgba(239, 100, 100, 0.48);
+  color: var(--rv-red);
+}
+
+.pyros-rover-terminal #comp-detail-status.tag-blue {
+  background: var(--rv-blue-soft);
+  border-color: rgba(115, 152, 201, 0.45);
+  color: var(--rv-blue);
+}
+
+.pyros-rover-terminal #comp-detail-status.tag-gray {
+  background: var(--rv-bg-secondary);
+  border-color: var(--rv-border);
+  color: var(--rv-tech-muted);
+}
+
+.pyros-rover-terminal .cd-data-table {
+  font-size: 11.5px;
+}
+
+.pyros-rover-terminal .cd-data-table td {
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--rv-border-subtle);
+  color: var(--rv-cream-dim);
+}
+
+.pyros-rover-terminal .cd-data-table tr:last-child td {
+  border-bottom: none;
+}
+
+.pyros-rover-terminal .cd-data-table td.mono-cell {
+  color: var(--rv-cream);
+  font-weight: 600;
+}
+
+/* ============================================================================
+   6. RIGHT-SIDE RENDERING DIAGNOSTIC MODE PANEL
+   ============================================================================ */
+
+.pyros-rover-terminal .floating-env-widget {
+  position: fixed;
+  top: 76px;
+  right: 16px;
+  z-index: 880;
+  width: var(--rv-diag-w);
+  background-color: var(--rv-bg-main);
+  background-image: linear-gradient(180deg, rgba(28, 31, 24, 0.96) 0%, rgba(16, 18, 14, 0.98) 100%);
+  border: 1px solid rgba(196, 209, 139, 0.34);
+  border-radius: 4px;
+  padding: 10px 11px 11px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: hidden;
+}
+
+.pyros-rover-terminal .floating-env-widget::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.04;
+  z-index: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23c)' opacity='1'/%3E%3C/svg%3E");
+}
+
+.pyros-rover-terminal .floating-env-widget > * {
+  position: relative;
+  z-index: 1;
+}
+
+.pyros-rover-terminal .diag-mode-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--rv-border);
+}
+
+.pyros-rover-terminal .floating-env-widget .cd-kpi-label {
+  font-family: var(--rv-font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--rv-cream);
+}
+
+.pyros-rover-terminal .diag-mode-tag {
+  font-family: var(--rv-font-mono);
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  padding: 2px 5px;
+  border-radius: 2px;
+  background: var(--rv-bg-deep);
+  border: 1px solid var(--rv-border);
+  color: var(--rv-olive);
+  white-space: nowrap;
+}
+
+.pyros-rover-terminal .view-mode-switch {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.pyros-rover-terminal .view-mode-btn {
+  height: 30px;
+  padding: 0 6px;
+  border-radius: 3px;
+  background: var(--rv-bg-secondary);
+  border: 1px solid var(--rv-border);
+  color: var(--rv-tech-muted);
+  font-family: var(--rv-font-ui);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.pyros-rover-terminal .view-mode-btn .mode-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(167, 165, 143, 0.52);
+  flex-shrink: 0;
+  transition: background-color 140ms ease;
+}
+
+.pyros-rover-terminal .view-mode-btn:hover:not(.active) {
+  background: var(--rv-bg-elevated);
+  border-color: var(--rv-border-strong);
+  color: var(--rv-cream);
+}
+
+.pyros-rover-terminal .view-mode-btn.active {
+  background: var(--rv-bg-deep);
+  border-color: var(--rv-amber);
+  color: var(--rv-cream);
+}
+
+.pyros-rover-terminal .view-mode-btn.active .mode-dot {
+  background: var(--rv-amber);
+  box-shadow: 0 0 0 2px rgba(229, 160, 59, 0.22);
+}
+
+.pyros-rover-terminal .thermal-legend-box {
+  background: var(--rv-bg-deep);
+  border: 1px solid var(--rv-border);
+  border-radius: 3px;
+  padding: 8px 9px;
+}
+
+.pyros-rover-terminal .thermal-gradient-bar {
+  height: 7px;
+  border-radius: 2px;
+  border: 1px solid rgba(233, 223, 195, 0.16);
+}
+
+.pyros-rover-terminal .thermal-scale-labels {
+  font-family: var(--rv-font-mono);
+  font-size: 9.5px;
+  color: var(--rv-tech-muted);
+}
+
+/* ============================================================================
+   7. BOTTOM ROVER VIEWPOINT NAVIGATION (8 SUBSYSTEM VIEWPOINTS)
+   ============================================================================ */
+
+.pyros-rover-terminal .viewpoint-strip {
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  left: calc(var(--rv-hud-w) + 32px);
+  right: 16px;
+  max-width: calc(100vw - var(--rv-hud-w) - 48px);
+  padding: 4px;
+  gap: 4px;
+  background-color: var(--rv-bg-main);
+  background-image: linear-gradient(180deg, rgba(28, 31, 24, 0.96) 0%, rgba(16, 18, 14, 0.98) 100%);
+  border: 1px solid rgba(196, 209, 139, 0.34);
+  border-radius: 4px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+  transition: left 220ms cubic-bezier(0.22, 1, 0.36, 1), max-width 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pyros-rover-terminal:has(.hud-panel-unified.collapsed) .viewpoint-strip,
+.pyros-rover-terminal:has(.hud-panel-unified.hud-collapsed) .viewpoint-strip {
+  left: 16px;
+  max-width: calc(100vw - 32px);
+}
+
+.pyros-rover-terminal .rover-cam-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 31px;
+  padding: 0 10px;
+  border-radius: 3px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--rv-cream-dim);
+  font-family: var(--rv-font-ui);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.025em;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.pyros-rover-terminal .viewpoint-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(167, 165, 143, 0.58);
+  flex-shrink: 0;
+  transition: background-color 140ms ease;
+}
+
+.pyros-rover-terminal .rover-cam-pill:hover:not(.active) {
+  background: rgba(196, 209, 139, 0.1);
+  border-color: rgba(196, 209, 139, 0.28);
+  color: var(--rv-cream);
+}
+
+.pyros-rover-terminal .rover-cam-pill:hover:not(.active) .viewpoint-dot {
+  background: var(--rv-olive);
+}
+
+.pyros-rover-terminal .rover-cam-pill.active {
+  background: var(--rv-lime);
+  border-color: var(--rv-lime);
+  color: var(--rv-bg-main);
+}
+
+.pyros-rover-terminal .rover-cam-pill.active .viewpoint-dot {
+  background: var(--rv-bg-main);
+  box-shadow: 0 0 0 2px rgba(23, 25, 20, 0.16);
+}
+
+/* ============================================================================
+   8. RESPONSIVE BREAKPOINTS (TABLET 768–1279px & MOBILE <= 767px)
+   ============================================================================ */
+
+@media (min-width: 768px) and (max-width: 1279px) {
+  .pyros-rover-terminal {
+    --rv-topbar-h: 58px;
+    --rv-hud-w: 332px;
+    --rv-diag-w: 256px;
+  }
+
+  .pyros-rover-terminal .pyros-topbar.pyros-topbar--terminal {
+    padding: 0 12px;
+    gap: 8px;
+  }
+
+  .pyros-rover-terminal .topbar-emblem-wrap {
+    width: 30px;
+    height: 30px;
+  }
+
+  .pyros-rover-terminal .topbar-brand-divider {
+    height: 18px;
+    margin: 0 7px;
+  }
+
+  .pyros-rover-terminal .pyros-topbar--terminal .topbar-wordmark {
+    display: inline-block;
+    font-size: 15.5px;
+  }
+
+  .pyros-rover-terminal .pyros-topbar--terminal .topbar-env-tag {
+    display: inline-flex;
+    font-size: 9.5px;
+    padding: 3px 6px;
+  }
+
+  .pyros-rover-terminal .pyros-topbar--terminal .topbar-nav-item {
+    height: 28px;
+    padding: 0 7px;
+    font-size: 11.5px;
+    gap: 4px;
+  }
+
+  .pyros-rover-terminal .pyros-topbar--terminal .topbar-tools {
+    gap: 4px;
+  }
+
+  .pyros-rover-terminal .pyros-topbar--terminal .topbar-btn {
+    height: 30px;
+    padding: 0 7px;
+    font-size: 11.5px;
+    gap: 4px;
+  }
+
+  .pyros-rover-terminal .pyros-topbar--terminal .topbar-btn-label {
+    display: inline;
+  }
+
+  .pyros-rover-terminal .pyros-topbar--terminal .topbar-btn-label-wide {
+    display: none;
+  }
+
+  .pyros-rover-terminal .pyros-topbar--terminal .topbar-btn-fullscreen,
+  .pyros-rover-terminal .pyros-topbar--terminal .topbar-btn-icon {
+    width: 30px;
+    padding: 0;
+  }
+
+  @media (max-width: 1150px) {
+    .pyros-rover-terminal .pyros-topbar--terminal .topbar-btn-reset {
+      width: 30px;
+      padding: 0;
+    }
+    .pyros-rover-terminal .pyros-topbar--terminal .topbar-btn-reset .topbar-btn-label {
+      display: none;
+    }
+  }
+
+  .pyros-rover-terminal .pyros-controls-popover {
+    top: 66px;
+    right: 12px;
+  }
+
+  .pyros-rover-terminal .hud-panel-unified {
+    top: 68px;
+    left: 12px;
+    bottom: 12px;
+  }
+
+  .pyros-rover-terminal .hud-panel-title {
+    font-size: 13.5px;
+    letter-spacing: 0.03em;
+  }
+
+  .pyros-rover-terminal .cd-section-title {
+    font-size: 11.5px;
+    letter-spacing: 0.03em;
+  }
+
+  .pyros-rover-terminal .hud-reopen-tab {
+    top: 68px;
+    left: 12px;
+  }
+
+  .pyros-rover-terminal .floating-env-widget {
+    top: 68px;
+    right: 12px;
+    padding: 8px 9px 9px;
+    gap: 7px;
+  }
+
+  .pyros-rover-terminal .floating-env-widget .cd-kpi-label {
+    font-size: 9px;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+
+  .pyros-rover-terminal .view-mode-btn {
+    height: 28px;
+    font-size: 11px;
+  }
+
+  .pyros-rover-terminal .viewpoint-strip {
+    bottom: 12px;
+    left: calc(var(--rv-hud-w) + 24px);
+    right: 12px;
+    max-width: calc(100vw - var(--rv-hud-w) - 36px);
+    gap: 2px;
+    padding: 3px;
+  }
+
+  .pyros-rover-terminal .rover-cam-pill {
+    height: 29px;
+    padding: 0 7px;
+    font-size: 11px;
+    gap: 4px;
+  }
+}
+
+@media (max-width: 767px) {
+  .pyros-rover-terminal {
+    --rv-topbar-h: 82px;
+  }
+
+  /* Compact 2-tier mobile header preserving brand, WEB-FAULT badge, 5 envs, and all 7 controls */
+  .pyros-rover-terminal .pyros-topbar.pyros-topbar--terminal {
+    height: auto;
+    min-height: 74px;
+    padding: calc(6px + env(safe-area-inset-top, 0px)) 8px 6px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    row-gap: 5px;
+    column-gap: 4px;
+    align-items: center;
+  }
+
+  .pyros-rover-terminal .pyros-topbar--terminal .topbar-brand-group {
+    grid-column: 1;
+    grid-row: 1;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .pyros-rover-terminal .pyros-topbar--terminal .topbar-brand-link {
+    padding: 2px 2px 2px 1px;
+    flex-shrink: 0;
+  }
+
+  .pyros-rover-terminal .topbar-emblem-wrap {
+    width: 22px;
+    height: 22px;
+  }
+
+  .pyros-rover-terminal .topbar-brand-divider {
+    height: 13px;
+    margin: 0 4px;
+  }
+
+  .pyros-rover-terminal .pyros-topbar--terminal .topbar-wordmark {
+    display: inline-block;
+    font-size: 11.5px;
+    letter-spacing: 0.02em;
+  }
+
+  .pyros-rover-terminal .pyros-topbar--terminal .topbar-env-tag {
+    display: inline-flex;
+    font-size: 8px;
+    padding: 2px 4px;
+    letter-spacing: 0.03em;
+  }
+
+  .pyros-rover-terminal .pyros-topbar--terminal .topbar-tools {
+    grid-column: 2;
+    grid-row: 1;
+    gap: 2.5px;
+  }
+
+  .pyros-rover-terminal .pyros-topbar--terminal .topbar-btn {
+    width: 24px;
+    height: 24px;
+    padding: 0;
+  }
+
+  .pyros-rover-terminal .pyros-topbar--terminal .topbar-btn svg {
+    width: 11.5px;
+    height: 11.5px;
+  }
+
+  .pyros-rover-terminal .pyros-topbar--terminal .topbar-btn-label {
+    display: none;
+  }
+
+  .pyros-rover-terminal .pyros-topbar--terminal .topbar-nav-links {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: 100%;
+    min-width: 0;
+    justify-content: space-between;
+    padding: 2px;
+    gap: 2px;
+  }
+
+  .pyros-rover-terminal .pyros-topbar--terminal .topbar-nav-item {
+    flex: 1 0 auto;
+    justify-content: center;
+    height: 25px;
+    padding: 0 6px;
+    font-size: 11px;
+    gap: 4px;
+  }
+
+  .pyros-rover-terminal .pyros-topbar--terminal .topbar-nav-dot {
+    width: 4px;
+    height: 4px;
+  }
+
+  .pyros-rover-terminal .pyros-controls-popover {
+    top: calc(82px + env(safe-area-inset-top, 0px));
+    right: 10px;
+    width: min(276px, calc(100vw - 20px));
+  }
+
+  /* Compact top Rendering Diagnostic Mode bar leaving central 3D avionics PCB clear */
+  .pyros-rover-terminal .floating-env-widget {
+    top: calc(84px + env(safe-area-inset-top, 0px));
+    left: 10px;
+    right: 10px;
+    width: auto;
+    padding: 7px 9px 8px;
+    gap: 6px;
+  }
+
+  .pyros-rover-terminal .diag-mode-head {
+    padding-bottom: 4px;
+  }
+
+  .pyros-rover-terminal .view-mode-btn {
+    height: 27px;
+    font-size: 11px;
+  }
+
+  /* Responsive bottom sheet HUD leaving center 3D Rover electronics bay clearly visible */
+  .pyros-rover-terminal .hud-panel-unified {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: min(37vh, 312px);
+    border-radius: 6px 6px 0 0;
+    border-left: none;
+    border-right: none;
+    border-bottom: none;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .pyros-rover-terminal .hud-panel-header {
+    padding: 8px 10px;
+  }
+
+  .pyros-rover-terminal .hud-panel-title-wrap {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .pyros-rover-terminal .hud-panel-title {
+    font-size: 13px;
+    letter-spacing: 0.03em;
+  }
+
+  .pyros-rover-terminal .cd-tabs-header {
+    padding: 5px 8px;
+  }
+
+  .pyros-rover-terminal .cd-tab-btn {
+    min-width: 0;
+    height: 26px;
+    font-size: 11px;
+    padding: 0 3px;
+  }
+
+  .pyros-rover-terminal .cd-tabs-body {
+    padding: 8px;
+  }
+
+  .pyros-rover-terminal .cd-kpi-val {
+    font-size: 17px;
+  }
+
+  .pyros-rover-terminal .hud-panel-unified.collapsed,
+  .pyros-rover-terminal .hud-panel-unified.hud-collapsed {
+    transform: translateY(104%);
+    opacity: 0;
+  }
+
+  /* Reopen tab above bottom viewpoint strip when collapsed */
+  .pyros-rover-terminal .hud-reopen-tab {
+    top: auto;
+    bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+    left: 10px;
+    height: 30px;
+    padding: 0 10px;
+    font-size: 11.5px;
+  }
+
+  /* Horizontally scrollable bottom viewpoint strip */
+  .pyros-rover-terminal .viewpoint-strip {
+    top: auto;
+    left: 10px;
+    right: 10px;
+    width: auto;
+    max-width: calc(100vw - 20px);
+    bottom: calc(min(37vh, 312px) + 8px);
+    justify-content: flex-start;
+    overflow-x: auto;
+    transition: bottom 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .pyros-rover-terminal:has(.hud-panel-unified.collapsed) .viewpoint-strip,
+  .pyros-rover-terminal:has(.hud-panel-unified.hud-collapsed) .viewpoint-strip {
+    left: 10px;
+    right: 10px;
+    max-width: calc(100vw - 20px);
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .pyros-rover-terminal .rover-cam-pill {
+    height: 29px;
+    padding: 0 10px;
+    font-size: 11.5px;
+    gap: 5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pyros-rover-terminal .hud-panel-unified,
+  .pyros-rover-terminal .viewpoint-strip,
+  .pyros-rover-terminal .topbar-btn,
+  .pyros-rover-terminal .topbar-nav-item,
+  .pyros-rover-terminal .cd-tab-btn,
+  .pyros-rover-terminal .stage-pill-btn,
+  .pyros-rover-terminal .cd-mini-btn,
+  .pyros-rover-terminal .speed-btn,
+  .pyros-rover-terminal .view-mode-btn,
+  .pyros-rover-terminal .rover-cam-pill {
+    transition: none;
+  }
+}

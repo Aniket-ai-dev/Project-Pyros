@@ -3,6 +3,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import SimulationTopBar from '../layout/SimulationTopBar';
 import { RoverApp } from '../../rover/roverMain.js';
+import '../rover/rover-terminal.css';
+
+interface RoverCircuitViewProps {
+  fontClassName?: string;
+}
 
 const ROVER_SHORTCUTS = [
   { keys: ['W', 'A', 'S', 'D'], action: 'Translate inside WEB bay' },
@@ -11,103 +16,259 @@ const ROVER_SHORTCUTS = [
   { keys: ['Click'], action: 'Ray-select PCU / RCE / Battery' },
 ];
 
-type RoverTab = 'timeline' | 'bus' | 'inspector';
+const ROVER_VIEWPOINTS = [
+  { id: 'overview', label: 'Bay Overview' },
+  { id: 'pcu', label: 'PCU Q1-Q4' },
+  { id: 'regulator', label: 'Regulator' },
+  { id: 'thermal', label: 'Thermal Sweep' },
+  { id: 'rce', label: 'RAD750 CPU' },
+  { id: 'battery', label: 'Li-Ion Bus' },
+  { id: 'motor', label: 'Motor Drive' },
+  { id: 'comms', label: 'RF Link' },
+] as const;
 
-export default function RoverCircuitView() {
+const ROVER_MODULES = [
+  { id: 'pcu', code: 'EPS', label: 'PCU Power Stage' },
+  { id: 'rce', code: 'CDH', label: 'RAD750 CPU' },
+  { id: 'battery', code: 'PWR', label: 'Li-Ion Battery' },
+  { id: 'motor', code: 'ACT', label: 'Motor Controller' },
+  { id: 'comms', code: 'RF', label: 'UHF / X-Band' },
+] as const;
+
+type RoverTab = 'timeline' | 'bus' | 'inspector';
+type PlayState = 'playing' | 'paused' | 'replay';
+
+interface MirroredBusStatus {
+  contactorText: string;
+  isIsolated: boolean;
+  stageBadgeText: string;
+  stageBadgeTone: string;
+}
+
+export default function RoverCircuitView({ fontClassName = '' }: RoverCircuitViewProps) {
   const appRef = useRef<RoverApp | null>(null);
+  const scrubberWrapRef = useRef<HTMLDivElement | null>(null);
+  const transportRowRef = useRef<HTMLDivElement | null>(null);
   const [activeTab, setActiveTab] = useState<RoverTab>('timeline');
+  const [busStatus, setBusStatus] = useState<MirroredBusStatus>({
+    contactorText: 'CLOSED (ENERGIZED)',
+    isIsolated: false,
+    stageBadgeText: 'NOMINAL',
+    stageBadgeTone: 'success',
+  });
 
   useEffect(() => {
     const app = new RoverApp();
     appRef.current = app;
+
+    const sliderEl = document.getElementById('sim-timeline-slider') as HTMLInputElement | null;
+    const timeEl = document.getElementById('sim-time-display');
+    const playPauseEl = document.getElementById('btn-play-pause');
+    const contactorEl = document.getElementById('badge-contactor-status');
+    const stageBadgeEl = document.getElementById('hud-stage-badge');
+
+    // Read-only scrubber fill sync: reads slider value / time text and writes CSS variable
+    // solely onto React-owned wrapper (scrubberWrapRef), never onto simulation-owned DOM nodes.
+    const syncScrubberFill = () => {
+      const wrap = scrubberWrapRef.current;
+      if (!wrap || !sliderEl) return;
+      const min = parseFloat(sliderEl.min || '0');
+      const max = parseFloat(sliderEl.max || '35');
+      const val = parseFloat(sliderEl.value || '0');
+      const span = max - min;
+      const pct = span > 0 ? Math.min(100, Math.max(0, ((val - min) / span) * 100)) : 0;
+      wrap.style.setProperty('--rv-scrub-pct', `${pct.toFixed(2)}%`);
+    };
+
+    const syncPlayState = () => {
+      const row = transportRowRef.current;
+      if (!row || !playPauseEl) return;
+      const label = (playPauseEl.textContent || '').trim().toLowerCase();
+      let nextState: PlayState = 'playing';
+      if (label === 'play') nextState = 'paused';
+      else if (label === 'replay') nextState = 'replay';
+      if (row.getAttribute('data-play-state') !== nextState) {
+        row.setAttribute('data-play-state', nextState);
+      }
+    };
+
+    const syncBusStatus = () => {
+      if (!contactorEl && !stageBadgeEl) return;
+      const nextContactorText = (contactorEl?.textContent || 'CLOSED (ENERGIZED)').trim();
+      const nextIsIsolated = contactorEl ? contactorEl.classList.contains('tag-red') : false;
+      const nextStageText = (stageBadgeEl?.textContent || 'NOMINAL').trim();
+      const badgeClasses = stageBadgeEl ? Array.from(stageBadgeEl.classList) : [];
+      const nextTone =
+        badgeClasses.find((c) => c !== 'cd-trend-pill') || 'success';
+
+      setBusStatus((prev) => {
+        if (
+          prev.contactorText === nextContactorText &&
+          prev.isIsolated === nextIsIsolated &&
+          prev.stageBadgeText === nextStageText &&
+          prev.stageBadgeTone === nextTone
+        ) {
+          return prev;
+        }
+        return {
+          contactorText: nextContactorText,
+          isIsolated: nextIsIsolated,
+          stageBadgeText: nextStageText,
+          stageBadgeTone: nextTone,
+        };
+      });
+    };
+
+    syncScrubberFill();
+    syncPlayState();
+    syncBusStatus();
+
+    const observers: MutationObserver[] = [];
+
+    if (timeEl) {
+      const timeObserver = new MutationObserver(syncScrubberFill);
+      timeObserver.observe(timeEl, { childList: true, characterData: true, subtree: true });
+      observers.push(timeObserver);
+    }
+
+    if (playPauseEl) {
+      const playObserver = new MutationObserver(syncPlayState);
+      playObserver.observe(playPauseEl, { childList: true, characterData: true, subtree: true });
+      observers.push(playObserver);
+    }
+
+    if (contactorEl || stageBadgeEl) {
+      const statusObserver = new MutationObserver(syncBusStatus);
+      if (contactorEl) {
+        statusObserver.observe(contactorEl, {
+          childList: true,
+          characterData: true,
+          subtree: true,
+          attributes: true,
+          attributeFilter: ['class'],
+        });
+      }
+      if (stageBadgeEl) {
+        statusObserver.observe(stageBadgeEl, {
+          childList: true,
+          characterData: true,
+          subtree: true,
+          attributes: true,
+          attributeFilter: ['class'],
+        });
+      }
+      observers.push(statusObserver);
+    }
+
+    if (sliderEl) {
+      sliderEl.addEventListener('input', syncScrubberFill);
+      sliderEl.addEventListener('change', syncScrubberFill);
+    }
+
     return () => {
+      observers.forEach((obs) => obs.disconnect());
+      if (sliderEl) {
+        sliderEl.removeEventListener('input', syncScrubberFill);
+        sliderEl.removeEventListener('change', syncScrubberFill);
+      }
       app.destroy();
       appRef.current = null;
     };
   }, []);
 
   return (
-    <div className="sim-viewport-page">
+    <div className={`sim-viewport-page pyros-rover-terminal ${fontClassName}`.trim()}>
       <SimulationTopBar
         activeRoute="rover"
         envCode="WEB-FAULT"
         shortcuts={ROVER_SHORTCUTS}
+        variant="terminal"
         showAuditBtn
         showAudioBtn
         showScreenshotBtn
         showHudToggleBtn
         showResetCamBtn
+        showResetLabel
         showFullscreenBtn
+        showFullscreenLabel
       />
 
       <canvas id="canvas-rover" className="sim-canvas" />
 
       <button type="button" id="tab-reopen-hud" className="hud-reopen-tab">
+        <svg
+          width="13"
+          height="13"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <rect x="3" y="3" width="18" height="18" rx="2" />
+          <path d="M9 3v18" />
+          <polyline points="13 9 16 12 13 15" />
+        </svg>
         <span>Open Avionics HUD</span>
       </button>
 
-      {/* Right Top Floating Diagnostics Mode & FLIR Thermal Legend */}
-      <div className="floating-env-widget">
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 6, width: '100%' }}>
+      {/* Right Top Floating Rendering Diagnostic Mode & FLIR Thermal Legend */}
+      <div className="floating-env-widget" role="region" aria-label="Rendering Diagnostic Mode">
+        <div className="diag-mode-head">
           <span className="cd-kpi-label">Rendering Diagnostic Mode</span>
-          <div className="view-mode-switch">
-            <button type="button" className="view-mode-btn active" data-mode="normal">
-              Normal
-            </button>
-            <button type="button" className="view-mode-btn" data-mode="circuit">
-              Circuit
-            </button>
-            <button type="button" className="view-mode-btn" data-mode="thermal">
-              FLIR
-            </button>
-          </div>
+          <span className="diag-mode-tag">WEB-OPTICS</span>
+        </div>
 
-          <div id="thermal-legend-panel" className="thermal-legend-box" style={{ display: 'none' }}>
-            <div className="cd-section-head">
-              <span className="cd-kpi-label">Ironbow IR Scale</span>
-              <span className="cd-section-badge">C</span>
-            </div>
-            <div className="thermal-gradient-bar" />
-            <div className="thermal-scale-labels">
-              <span>20 C</span>
-              <span>85 C</span>
-              <span>150 C</span>
-              <span>210+ C</span>
-            </div>
+        <div className="view-mode-switch" role="group" aria-label="3D rendering mode">
+          <button type="button" className="view-mode-btn active" data-mode="normal">
+            <span className="mode-dot" aria-hidden="true" />
+            <span>Normal</span>
+          </button>
+          <button type="button" className="view-mode-btn" data-mode="circuit">
+            <span className="mode-dot" aria-hidden="true" />
+            <span>Circuit</span>
+          </button>
+          <button type="button" className="view-mode-btn" data-mode="thermal">
+            <span className="mode-dot" aria-hidden="true" />
+            <span>FLIR</span>
+          </button>
+        </div>
+
+        <div id="thermal-legend-panel" className="thermal-legend-box" style={{ display: 'none' }}>
+          <div className="cd-section-head">
+            <span className="cd-kpi-label">Ironbow IR Scale</span>
+            <span className="cd-section-badge">°C</span>
+          </div>
+          <div className="thermal-gradient-bar" />
+          <div className="thermal-scale-labels">
+            <span>20 C</span>
+            <span>85 C</span>
+            <span>150 C</span>
+            <span>210+ C</span>
           </div>
         </div>
       </div>
 
-      {/* Bottom Camera Viewpoint Strip */}
+      {/* Bottom Camera Viewpoint Strip (All 8 Subsystems) */}
       <div className="viewpoint-strip" role="toolbar" aria-label="Rover camera viewpoints">
-        <button type="button" className="rover-cam-pill active" data-view="overview">
-          Bay Overview
-        </button>
-        <button type="button" className="rover-cam-pill" data-view="pcu">
-          PCU Q1-Q4
-        </button>
-        <button type="button" className="rover-cam-pill" data-view="regulator">
-          Regulator
-        </button>
-        <button type="button" className="rover-cam-pill" data-view="thermal">
-          Thermal Sweep
-        </button>
-        <button type="button" className="rover-cam-pill" data-view="rce">
-          RAD750 CPU
-        </button>
-        <button type="button" className="rover-cam-pill" data-view="battery">
-          Li-Ion Bus
-        </button>
-        <button type="button" className="rover-cam-pill" data-view="motor">
-          Motor Drive
-        </button>
-        <button type="button" className="rover-cam-pill" data-view="comms">
-          RF Link
-        </button>
+        {ROVER_VIEWPOINTS.map((vp, idx) => (
+          <button
+            key={vp.id}
+            type="button"
+            className={`rover-cam-pill ${idx === 0 ? 'active' : ''}`}
+            data-view={vp.id}
+          >
+            <span className="viewpoint-dot" aria-hidden="true" />
+            <span>{vp.label}</span>
+          </button>
+        ))}
       </div>
 
-      {/* Left Collapsible Avionics Fault HUD */}
+      {/* Left Collapsible Rover Electrical Diagnostics Console */}
       <aside id="hud-unified-panel" className="hud-panel-unified">
+        <span className="hud-terminal-notch" aria-hidden="true" />
         <div className="hud-panel-header">
           <div className="hud-panel-title-wrap">
             <span className="hud-panel-title">Rover Warm Electronics Box</span>
@@ -128,9 +289,11 @@ export default function RoverCircuitView() {
           </button>
         </div>
 
-        <div className="cd-tabs-header" style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }} role="tablist">
+        <div className="cd-tabs-header" role="tablist" aria-label="Rover diagnostics sections">
           <button
             type="button"
+            role="tab"
+            aria-selected={activeTab === 'timeline'}
             className={`cd-tab-btn ${activeTab === 'timeline' ? 'active' : ''}`}
             onClick={() => setActiveTab('timeline')}
           >
@@ -138,6 +301,8 @@ export default function RoverCircuitView() {
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected={activeTab === 'bus'}
             className={`cd-tab-btn ${activeTab === 'bus' ? 'active' : ''}`}
             onClick={() => setActiveTab('bus')}
           >
@@ -145,6 +310,8 @@ export default function RoverCircuitView() {
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected={activeTab === 'inspector'}
             className={`cd-tab-btn ${activeTab === 'inspector' ? 'active' : ''}`}
             onClick={() => setActiveTab('inspector')}
           >
@@ -153,22 +320,22 @@ export default function RoverCircuitView() {
         </div>
 
         <div className="cd-tabs-body">
-          {/* Keep all panes mounted so RoverMain.js updates live values seamlessly */}
+          {/* Keep all panes mounted so roverMain.js updates live values seamlessly */}
           <div className={`cd-tab-pane ${activeTab === 'timeline' ? 'active' : ''}`}>
             <div className="cd-control-card">
               <div className="cd-section-head">
                 <span id="hud-stage-title" className="cd-section-title">
-                  Stage 1: Nominal Avionics
+                  Stage 1: Normal Operations
                 </span>
-                <span id="hud-stage-badge" className="cd-trend-pill nominal">
+                <span id="hud-stage-badge" className="cd-trend-pill success">
                   NOMINAL
                 </span>
               </div>
               <p id="hud-stage-desc" className="cd-section-hint">
-                Primary 28V DC bus nominal at 28.1V, drawing 14.2A across steady traces.
+                All avionics systems nominal. Primary 28V DC bus operating at 28.1V, drawing 14.2A. Steady current flow along bus traces. Power Conditioning Unit operating at nominal 24.5°C.
               </p>
 
-              <div className="stage-timeline-row">
+              <div className="stage-timeline-row" role="group" aria-label="Fault sequence stages S1 through S7">
                 {[1, 2, 3, 4, 5, 6, 7].map((idx) => (
                   <button
                     key={idx}
@@ -183,39 +350,57 @@ export default function RoverCircuitView() {
 
               <div className="cd-slider-box">
                 <div className="cd-slider-head">
-                  <span className="label-text">Sequence scrubber</span>
+                  <span className="label-text">Sequence Scrubber</span>
                   <span id="sim-time-display" className="cd-slider-val">
                     T+0.0s // 35s
                   </span>
                 </div>
-                <input
-                  type="range"
-                  id="sim-timeline-slider"
-                  className="cd-range"
-                  min="0"
-                  max="35"
-                  step="0.1"
-                  defaultValue="0"
-                />
+                <div ref={scrubberWrapRef} className="rover-scrubber-wrap">
+                  <div className="rover-scrubber-track" aria-hidden="true">
+                    <div className="rover-scrubber-fill" />
+                  </div>
+                  <input
+                    type="range"
+                    id="sim-timeline-slider"
+                    className="cd-range"
+                    min="0"
+                    max="35"
+                    step="0.1"
+                    defaultValue="0"
+                    aria-label="Sequence scrubber timeline"
+                  />
+                </div>
               </div>
 
-              <div className="rover-transport-row">
-                <div className="rover-transport-btns">
-                  <button type="button" id="btn-step-prev" className="cd-mini-btn">
-                    Prev
+              <div ref={transportRowRef} className="rover-transport-row" data-play-state="playing">
+                <div className="rover-transport-btns" role="group" aria-label="Sequence playback controls">
+                  <button type="button" id="btn-step-prev" className="cd-mini-btn rover-step-btn" title="Previous stage">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <polygon points="19 20 9 12 19 4 19 20" />
+                      <line x1="5" y1="19" x2="5" y2="5" />
+                    </svg>
+                    <span>Prev</span>
                   </button>
-                  <button type="button" id="btn-play-pause" className="cd-mini-btn active">
+                  <button type="button" id="btn-play-pause" className="cd-mini-btn active" title="Play or pause fault progression">
                     <span>Pause</span>
                   </button>
-                  <button type="button" id="btn-step-next" className="cd-mini-btn">
-                    Next
+                  <button type="button" id="btn-step-next" className="cd-mini-btn rover-step-btn" title="Next stage">
+                    <span>Next</span>
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <polygon points="5 4 15 12 5 20 5 4" />
+                      <line x1="19" y1="5" x2="19" y2="19" />
+                    </svg>
                   </button>
-                  <button type="button" id="btn-reset-sim" className="cd-mini-btn">
-                    Reset
+                  <button type="button" id="btn-reset-sim" className="cd-mini-btn rover-reset-btn" title="Reset fault sequence to T+0.0s">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                      <path d="M3 3v5h5" />
+                    </svg>
+                    <span>Reset</span>
                   </button>
                 </div>
 
-                <div className="rover-transport-btns">
+                <div className="rover-transport-btns rover-speed-group" role="group" aria-label="Playback speed">
                   <button type="button" className="speed-btn" data-speed="0.5">
                     0.5x
                   </button>
@@ -229,19 +414,51 @@ export default function RoverCircuitView() {
               </div>
             </div>
 
-            <div className="cd-chart-card">
+            <div className="cd-chart-card rover-telemetry-card">
               <div className="cd-section-head">
                 <span className="cd-section-title">Fault Telemetry Curve (0–35 s)</span>
+                <span className="cd-section-badge">LIVE TELEMETRY</span>
               </div>
-              <svg id="rover-chart-svg" viewBox="0 0 316 112" width="100%" height="112" />
+              <div className="rover-chart-legend" aria-label="Telemetry graph series">
+                <span className="rover-legend-item">
+                  <span className="rover-legend-swatch temp" aria-hidden="true" />
+                  <span>PCU Temp (°C)</span>
+                </span>
+                <span className="rover-legend-item">
+                  <span className="rover-legend-swatch bus" aria-hidden="true" />
+                  <span>28V Bus (V)</span>
+                </span>
+              </div>
+              <div className="rover-chart-frame">
+                <svg
+                  id="rover-chart-svg"
+                  viewBox="0 0 316 112"
+                  width="100%"
+                  height="112"
+                  aria-label="PCU temperature and 28V bus voltage telemetry graph"
+                />
+              </div>
             </div>
           </div>
 
           <div className={`cd-tab-pane ${activeTab === 'bus' ? 'active' : ''}`}>
+            <div className={`rover-bus-status-bar ${busStatus.isIsolated ? 'isolated' : 'energized'}`}>
+              <div className="rover-bus-status-left">
+                <span className="rover-bus-led" aria-hidden="true" />
+                <div className="rover-bus-status-copy">
+                  <span className="cd-kpi-label">Solid-State Contactor</span>
+                  <span className="rover-bus-state-val">{busStatus.contactorText}</span>
+                </div>
+              </div>
+              <span className={`cd-trend-pill ${busStatus.stageBadgeTone}`}>
+                {busStatus.stageBadgeText}
+              </span>
+            </div>
+
             <div className="cd-kpi-row">
-              <div className="cd-kpi-card">
+              <div className="cd-kpi-card rover-kpi-voltage">
                 <span className="cd-kpi-label">Bus Voltage</span>
-                <span className="cd-kpi-val">
+                <span className="cd-kpi-val rover-val-cyan">
                   <span id="val-bus-voltage">28.1</span> V
                 </span>
                 <span className="cd-kpi-sub">28V MIL-STD DC rail</span>
@@ -271,7 +488,10 @@ export default function RoverCircuitView() {
             </div>
 
             <div className="cd-chart-card">
-              <span className="cd-section-title">Overcurrent Fault Isolation Physics</span>
+              <div className="cd-section-head">
+                <span className="cd-section-title">Overcurrent Fault Isolation Physics</span>
+                <span className="cd-section-badge">0.38G WEB</span>
+              </div>
               <p className="cd-section-hint">
                 At 0.38 g inside the Warm Electronics Box, dust insulation stalls passive radiator rejection (Stage 2–3). Dielectric breakdown on Q1 creates short-circuit arcs (Stage 4–5) until autonomous fault protection opens solid-state contactors at T+30 s.
               </p>
@@ -280,23 +500,22 @@ export default function RoverCircuitView() {
 
           <div className={`cd-tab-pane ${activeTab === 'inspector' ? 'active' : ''}`}>
             <div className="cd-control-card">
-              <span className="cd-section-title">Select Avionics Module</span>
-              <div className="cd-chip-row">
-                <button type="button" className="component-select-pill active" data-component="pcu">
-                  PCU Power Stage
-                </button>
-                <button type="button" className="component-select-pill" data-component="rce">
-                  RAD750 CPU
-                </button>
-                <button type="button" className="component-select-pill" data-component="battery">
-                  Li-Ion Battery
-                </button>
-                <button type="button" className="component-select-pill" data-component="motor">
-                  Motor Controller
-                </button>
-                <button type="button" className="component-select-pill" data-component="comms">
-                  UHF / X-Band
-                </button>
+              <div className="cd-section-head">
+                <span className="cd-section-title">Select Avionics Module</span>
+                <span className="cd-section-badge rover-hw-badge">3D RAYCAST</span>
+              </div>
+              <div className="cd-chip-row rover-module-grid">
+                {ROVER_MODULES.map((mod, idx) => (
+                  <button
+                    key={mod.id}
+                    type="button"
+                    className={`component-select-pill ${idx === 0 ? 'active' : ''}`}
+                    data-component={mod.id}
+                  >
+                    <span className="module-code-tag">{mod.code}</span>
+                    <span>{mod.label}</span>
+                  </button>
+                ))}
               </div>
             </div>
 
@@ -313,13 +532,13 @@ export default function RoverCircuitView() {
                 <tbody>
                   <tr>
                     <td>Surface Temp</td>
-                    <td id="comp-detail-temp" className="mono-cell">
-                      24.5 C
+                    <td id="comp-detail-temp" className="mono-cell rover-cell-amber">
+                      24.5 °C
                     </td>
                   </tr>
                   <tr>
                     <td>Rail Voltage</td>
-                    <td id="comp-detail-volt" className="mono-cell">
+                    <td id="comp-detail-volt" className="mono-cell rover-cell-cyan">
                       28.1 V
                     </td>
                   </tr>
