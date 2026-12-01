@@ -40,7 +40,7 @@ export default function HomeDashboard({ fontClassName = '' }: HomeDashboardProps
   const auditRef = useRef<AuditLike | null>(null);
   const initPromiseRef = useRef<Promise<void> | null>(null);
 
-  const activeEnv = ENVIRONMENTS.find((env) => env.id === selectedId) || ENVIRONMENTS[4];
+  const activeEnv = ENVIRONMENTS.find((env) => env.id === selectedId) || ENVIRONMENTS[0];
 
   useLayoutEffect(() => {
     try {

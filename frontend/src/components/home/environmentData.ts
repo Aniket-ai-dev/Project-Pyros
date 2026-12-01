@@ -214,4 +214,4 @@ export const ENVIRONMENTS: EnvironmentSpec[] = [
   },
 ];
 
-export const DEFAULT_ENV_ID: EnvironmentSpec['id'] = 'combustion';
+export const DEFAULT_ENV_ID: EnvironmentSpec['id'] = 'station';

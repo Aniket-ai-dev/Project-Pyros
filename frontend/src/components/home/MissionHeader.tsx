@@ -67,7 +67,7 @@ export default function MissionHeader({
         <span className="term-brand-divider" aria-hidden="true" />
         <div className="term-brand-copy">
           <span className="term-brand-title">PROJECT PYROS</span>
-          <span className="term-brand-sub">FLAME IN FREEFALL</span>
+          <span className="term-brand-sub">FLAMES IN FREEFALL</span>
         </div>
       </div>
 
