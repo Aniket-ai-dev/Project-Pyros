@@ -1,647 +1,879 @@
 'use client';
 
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import {
+  ATM_TO_KPA,
   ATM_TO_PSI,
+  EvidenceRecord,
   HABITAT_PRESETS,
-  type EvidenceCategory,
-  type EvidencePoint,
-  type HistoricalIncidentPoint,
+  HistoricalIncidentPoint,
+  PressureUnit,
+  atmToKpa,
+  atmToPsi,
+  formatPressureValue,
+  pressureFromAtm,
 } from '@/lib/oxygenEvidenceMap';
 
 interface OxygenScatterPlotProps {
-  points: EvidencePoint[];
-  historicalIncidents: HistoricalIncidentPoint[];
+  points: EvidenceRecord[];
+  matchedPointIds: Set<string>;
+  exactPointIds: Set<string>;
+  incidents: HistoricalIncidentPoint[];
   targetO2: number;
   targetAtm: number;
   toleranceO2: number;
   toleranceAtm: number;
+  exactO2: number;
+  exactAtm: number;
+  pressureUnit: PressureUnit;
   selectedPointId: string | null;
-  categoryFilter: 'ALL' | EvidenceCategory;
-  solidOnly: boolean;
-  spreadOverlaps: boolean;
-  showPlanned: boolean;
-  showHistorical: boolean;
-  onSelectPoint: (pt: EvidencePoint) => void;
-  onMoveCrosshair: (o2Pct: number, pressureAtm: number) => void;
+  hoveredPointId: string | null;
+  showMatrixConditions: boolean;
+  showPlannedMarkers: boolean;
+  onSelectTarget: (o2Pct: number, pressureAtm: number) => void;
+  onSelectPoint: (point: EvidenceRecord) => void;
+  onHoverPoint: (point: EvidenceRecord | null) => void;
 }
 
-interface PlottedNode {
-  point: EvidencePoint;
-  cx: number;
-  cy: number;
-  clusterSize: number;
-  inBox: boolean;
+const SVG_W = 860;
+const SVG_H = 560;
+const MARGIN = { top: 34, right: 64, bottom: 88, left: 96 };
+const PLOT_W = SVG_W - MARGIN.left - MARGIN.right;
+const PLOT_H = SVG_H - MARGIN.top - MARGIN.bottom;
+
+const FULL_DOMAIN = { o2Min: 0, o2Max: 100, atmMin: 0, atmMax: 5.3 };
+const HABITAT_DOMAIN = { o2Min: 10, o2Max: 100, atmMin: 0, atmMax: 1.8 };
+
+const O2_GRID_FULL = [0, 20, 40, 60, 80, 100];
+const ATM_GRID_FULL = [0, 1, 2, 3, 4, 5];
+
+function clamp(v: number, lo: number, hi: number): number {
+  return Math.max(lo, Math.min(hi, v));
 }
 
-const SVG_W = 820;
-const SVG_H = 510;
-const PAD_L = 62;
-const PAD_R = 26;
-const PAD_T = 22;
-const PLOT_H = 406;
-const NA_BAND_Y = PAD_T + PLOT_H + 14; // y = 442
-const NA_BAND_H = 30;
-const O2_MIN = 10;
-const O2_MAX = 100;
-const ATM_MIN = 0;
-const ATM_MAX = 3.5;
-
-const PILLAR_COLOR: Record<EvidenceCategory, string> = {
-  PREVENTION: '#ea7a31',
-  DETECTION: '#e5a03b',
-  SUPPRESSION: '#38bdf8',
-};
-
-function o2ToX(o2: number): number {
-  const clamped = Math.max(O2_MIN, Math.min(O2_MAX, o2));
-  return PAD_L + ((clamped - O2_MIN) / (O2_MAX - O2_MIN)) * (SVG_W - PAD_L - PAD_R);
+function getNiceTicks(min: number, max: number, count: number): number[] {
+  const span = max - min;
+  if (span <= 0) return [min];
+  const rawStep = span / Math.max(2, count);
+  const mag = Math.pow(10, Math.floor(Math.log10(rawStep)));
+  const norm = rawStep / mag;
+  const niceStep = norm <= 1 ? mag : norm <= 2 ? 2 * mag : norm <= 5 ? 5 * mag : 10 * mag;
+  const ticks: number[] = [];
+  const start = Math.ceil(min / niceStep) * niceStep;
+  for (let t = start; t <= max + 1e-9; t += niceStep) {
+    ticks.push(Number(t.toFixed(4)));
+  }
+  return ticks;
 }
 
-function atmToY(atm: number): number {
-  const clamped = Math.max(ATM_MIN, Math.min(ATM_MAX, atm));
-  return PAD_T + PLOT_H - ((clamped - ATM_MIN) / (ATM_MAX - ATM_MIN)) * PLOT_H;
+interface StaticPointCloudProps {
+  plottablePoints: EvidenceRecord[];
+  matchedPointIds: Set<string>;
+  exactPointIds: Set<string>;
+  selectedPointId: string | null;
+  hoveredPointId: string | null;
+  showMatrixConditions: boolean;
+  showPlannedMarkers: boolean;
+  o2ToX: (o2: number) => number;
+  atmToY: (atm: number) => number;
+  onSelectPoint: (pt: EvidenceRecord) => void;
+  onHoverPoint: (pt: EvidenceRecord | null) => void;
 }
 
-function diamondPath(cx: number, cy: number, r: number): string {
-  return `M ${cx} ${cy - r} L ${cx + r} ${cy} L ${cx} ${cy + r} L ${cx - r} ${cy} Z`;
-}
+const StaticPointCloud = React.memo(function StaticPointCloud({
+  plottablePoints,
+  matchedPointIds,
+  exactPointIds,
+  selectedPointId,
+  hoveredPointId,
+  showMatrixConditions,
+  showPlannedMarkers,
+  o2ToX,
+  atmToY,
+  onSelectPoint,
+  onHoverPoint,
+}: StaticPointCloudProps) {
+  return (
+    <g className="ox-point-cloud">
+      {plottablePoints.map((pt) => {
+        if (pt.record_kind === 'test_matrix_condition' && !showMatrixConditions) return null;
+        if (pt.is_planned_no_data && !showPlannedMarkers) return null;
+        if (pt.oxygen_pct === null || pt.pressure_atm === null) return null;
 
-export default function OxygenScatterPlot({
+        const cx = o2ToX(pt.oxygen_pct);
+        const cy = atmToY(pt.pressure_atm);
+        const isSelected = selectedPointId === pt.point_id;
+        const isHovered = hoveredPointId === pt.point_id;
+        const isMatched = matchedPointIds.has(pt.point_id);
+        const isExact = exactPointIds.has(pt.point_id);
+
+        if (pt.is_planned_no_data) {
+          const r = isSelected || isHovered ? 7.5 : 6;
+          return (
+            <g
+              key={pt.point_id}
+              transform={`translate(${cx.toFixed(1)},${cy.toFixed(1)})`}
+              className="oxmap-marker oxmap-marker-planned"
+              onClick={(e) => {
+                e.stopPropagation();
+                onSelectPoint(pt);
+              }}
+              onMouseEnter={() => onHoverPoint(pt)}
+              onMouseLeave={() => onHoverPoint(null)}
+            >
+              <polygon
+                points={`0,${-r} ${r},0 0,${r} ${-r},0`}
+                fill="rgba(216,155,78,0.12)"
+                stroke={isSelected ? '#e9dfc3' : '#d89b4e'}
+                strokeWidth={isSelected ? 2.2 : 1.5}
+                strokeDasharray="2.5 1.5"
+              />
+              <text
+                x={pt.acronym === 'LUCI' && (pt.oxygen_pct ?? 0) < 25 ? -r - 4 : r + 4}
+                y={pt.acronym === 'FM2' ? 12 : -5}
+                textAnchor={pt.acronym === 'LUCI' && (pt.oxygen_pct ?? 0) < 25 ? 'end' : 'start'}
+                className="oxmap-planned-tag"
+              >
+                {pt.acronym} (planned)
+              </text>
+            </g>
+          );
+        }
+
+        if (pt.record_kind === 'test_matrix_condition') {
+          const half = isSelected || isHovered ? 5 : 4;
+          const stroke = isSelected
+            ? '#e9dfc3'
+            : isMatched
+              ? '#c4d18b'
+              : 'rgba(182,193,146,0.65)';
+          return (
+            <rect
+              key={pt.point_id}
+              x={cx - half}
+              y={cy - half}
+              width={half * 2}
+              height={half * 2}
+              fill={isMatched ? 'rgba(196,209,139,0.22)' : 'rgba(23,25,20,0.45)'}
+              stroke={stroke}
+              strokeWidth={isSelected ? 2 : 1.25}
+              className="oxmap-marker"
+              onClick={(e) => {
+                e.stopPropagation();
+                onSelectPoint(pt);
+              }}
+              onMouseEnter={() => onHoverPoint(pt)}
+              onMouseLeave={() => onHoverPoint(null)}
+            />
+          );
+        }
+
+        // Individual Experimental Run (solid filled circle)
+        const isNtrs = pt.source === 'ntrs';
+        const r = isSelected ? 6.2 : isHovered ? 5.6 : isExact ? 4.4 : isMatched ? 3.8 : 2.8;
+        const fill = isExact
+          ? '#c4d18b'
+          : isMatched
+            ? isNtrs
+              ? '#e3c987'
+              : '#98b473'
+            : isNtrs
+              ? 'rgba(216,178,110,0.72)'
+              : 'rgba(143,157,120,0.45)';
+        const stroke = isSelected
+          ? '#e9dfc3'
+          : isHovered
+            ? '#c4d18b'
+            : isNtrs
+              ? '#e3c987'
+              : isMatched
+                ? '#171914'
+                : 'rgba(23,25,20,0.5)';
+
+        return (
+          <circle
+            key={pt.point_id}
+            cx={cx}
+            cy={cy}
+            r={r}
+            fill={fill}
+            stroke={stroke}
+            strokeWidth={isSelected || isHovered ? 1.8 : isNtrs ? 1.1 : 0.7}
+            className="oxmap-marker"
+            onClick={(e) => {
+              e.stopPropagation();
+              onSelectPoint(pt);
+            }}
+            onMouseEnter={() => onHoverPoint(pt)}
+            onMouseLeave={() => onHoverPoint(null)}
+          />
+        );
+      })}
+    </g>
+  );
+});
+
+export function OxygenScatterPlot({
   points,
-  historicalIncidents,
+  matchedPointIds,
+  exactPointIds,
+  incidents,
   targetO2,
   targetAtm,
   toleranceO2,
   toleranceAtm,
+  exactO2,
+  exactAtm,
+  pressureUnit,
   selectedPointId,
-  categoryFilter,
-  solidOnly,
-  spreadOverlaps,
-  showPlanned,
-  showHistorical,
+  hoveredPointId,
+  showMatrixConditions,
+  showPlannedMarkers,
+  onSelectTarget,
   onSelectPoint,
-  onMoveCrosshair,
+  onHoverPoint,
 }: OxygenScatterPlotProps) {
   const svgRef = useRef<SVGSVGElement | null>(null);
-  const [hoveredNode, setHoveredNode] = useState<PlottedNode | null>(null);
-  const [hoveredIncident, setHoveredIncident] = useState<HistoricalIncidentPoint | null>(null);
+  const [viewport, setViewport] = useState(FULL_DOMAIN);
+  const [showMissingLanes, setShowMissingLanes] = useState(true);
+  const [isPanning, setIsPanning] = useState(false);
+  const panStateRef = useRef<{
+    active: boolean;
+    moved: boolean;
+    startClientX: number;
+    startClientY: number;
+    startViewport: typeof FULL_DOMAIN;
+  } | null>(null);
 
-  const visiblePoints = useMemo(() => {
-    return points.filter((pt) => {
-      if (!showPlanned && pt.is_planned_no_data) return false;
-      if (categoryFilter !== 'ALL' && pt.category !== categoryFilter) return false;
-      if (solidOnly && !pt.has_solid_material) return false;
-      return true;
-    });
-  }, [points, showPlanned, categoryFilter, solidOnly]);
+  const o2Span = viewport.o2Max - viewport.o2Min;
+  const atmSpan = viewport.atmMax - viewport.atmMin;
 
-  const { plottedNodes, clusterAnchors } = useMemo(() => {
-    const groups = new Map<string, EvidencePoint[]>();
-    for (const pt of visiblePoints) {
-      const key = `${pt.oxygen_pct.toFixed(1)}:${pt.pressure_atm.toFixed(3)}`;
-      const list = groups.get(key) || [];
-      list.push(pt);
-      groups.set(key, list);
-    }
+  const o2ToX = useCallback(
+    (o2: number) => MARGIN.left + ((o2 - viewport.o2Min) / o2Span) * PLOT_W,
+    [viewport.o2Min, o2Span],
+  );
+  const atmToY = useCallback(
+    (atm: number) => MARGIN.top + PLOT_H - ((atm - viewport.atmMin) / atmSpan) * PLOT_H,
+    [viewport.atmMin, atmSpan],
+  );
 
-    const nodes: PlottedNode[] = [];
-    const anchors: { key: string; x: number; y: number; count: number; o2: number; atm: number }[] = [];
+  const xToO2 = useCallback(
+    (x: number) => clamp(viewport.o2Min + ((x - MARGIN.left) / PLOT_W) * o2Span, 0, 100),
+    [viewport.o2Min, o2Span],
+  );
+  const yToAtm = useCallback(
+    (y: number) => clamp(viewport.atmMin + (1 - (y - MARGIN.top) / PLOT_H) * atmSpan, 0.05, 5.2),
+    [viewport.atmMin, atmSpan],
+  );
 
-    groups.forEach((group, key) => {
-      const baseX = o2ToX(group[0].oxygen_pct);
-      const baseY = atmToY(group[0].pressure_atm);
-      const count = group.length;
-
-      if (count > 1 && spreadOverlaps) {
-        anchors.push({
-          key,
-          x: baseX,
-          y: baseY,
-          count,
-          o2: group[0].oxygen_pct,
-          atm: group[0].pressure_atm,
-        });
-      }
-
-      group.forEach((pt, idx) => {
-        let cx = baseX;
-        let cy = baseY;
-
-        if (count > 1 && spreadOverlaps) {
-          // Concentric golden-angle spiral so every co-located point is cleanly hoverable
-          const ringIdx = idx;
-          const angle = ringIdx * 2.3999632; // golden angle in radians
-          const radius = Math.min(18, 5.2 + Math.sqrt(ringIdx + 1) * 2.45);
-          cx = Math.max(PAD_L + 6, Math.min(SVG_W - PAD_R - 6, baseX + Math.cos(angle) * radius));
-          cy = Math.max(PAD_T + 6, Math.min(PAD_T + PLOT_H - 6, baseY + Math.sin(angle) * radius));
+  const zoomAround = useCallback(
+    (factor: number, centerO2 = (viewport.o2Min + viewport.o2Max) / 2, centerAtm = (viewport.atmMin + viewport.atmMax) / 2) => {
+      setViewport((prev) => {
+        const curO2Span = prev.o2Max - prev.o2Min;
+        const curAtmSpan = prev.atmMax - prev.atmMin;
+        const nextO2Span = clamp(curO2Span * factor, 8, FULL_DOMAIN.o2Max - FULL_DOMAIN.o2Min);
+        const nextAtmSpan = clamp(curAtmSpan * factor, 0.35, FULL_DOMAIN.atmMax - FULL_DOMAIN.atmMin);
+        const relO2 = (centerO2 - prev.o2Min) / curO2Span;
+        const relAtm = (centerAtm - prev.atmMin) / curAtmSpan;
+        let nextO2Min = centerO2 - relO2 * nextO2Span;
+        let nextO2Max = nextO2Min + nextO2Span;
+        if (nextO2Min < FULL_DOMAIN.o2Min) {
+          nextO2Max += FULL_DOMAIN.o2Min - nextO2Min;
+          nextO2Min = FULL_DOMAIN.o2Min;
         }
-
-        const dO2 = Math.abs(pt.oxygen_pct - targetO2);
-        const dAtm = Math.abs(pt.pressure_atm - targetAtm);
-        const inBox = dO2 <= toleranceO2 + 1e-9 && dAtm <= toleranceAtm + 1e-9;
-
-        nodes.push({
-          point: pt,
-          cx,
-          cy,
-          clusterSize: count,
-          inBox,
-        });
+        if (nextO2Max > FULL_DOMAIN.o2Max) {
+          nextO2Min -= nextO2Max - FULL_DOMAIN.o2Max;
+          nextO2Max = FULL_DOMAIN.o2Max;
+        }
+        let nextAtmMin = centerAtm - relAtm * nextAtmSpan;
+        let nextAtmMax = nextAtmMin + nextAtmSpan;
+        if (nextAtmMin < FULL_DOMAIN.atmMin) {
+          nextAtmMax += FULL_DOMAIN.atmMin - nextAtmMin;
+          nextAtmMin = FULL_DOMAIN.atmMin;
+        }
+        if (nextAtmMax > FULL_DOMAIN.atmMax) {
+          nextAtmMin -= nextAtmMax - FULL_DOMAIN.atmMax;
+          nextAtmMax = FULL_DOMAIN.atmMax;
+        }
+        return {
+          o2Min: clamp(nextO2Min, FULL_DOMAIN.o2Min, FULL_DOMAIN.o2Max - 8),
+          o2Max: clamp(nextO2Max, FULL_DOMAIN.o2Min + 8, FULL_DOMAIN.o2Max),
+          atmMin: clamp(nextAtmMin, FULL_DOMAIN.atmMin, FULL_DOMAIN.atmMax - 0.35),
+          atmMax: clamp(nextAtmMax, FULL_DOMAIN.atmMin + 0.35, FULL_DOMAIN.atmMax),
+        };
       });
-    });
+    },
+    [viewport],
+  );
 
-    // Draw planned & highlighted points on top
-    nodes.sort((a, b) => {
-      if (a.point.point_id === selectedPointId) return 1;
-      if (b.point.point_id === selectedPointId) return -1;
-      if (a.point.is_planned_no_data !== b.point.is_planned_no_data) {
-        return a.point.is_planned_no_data ? 1 : -1;
-      }
-      return 0;
-    });
-
-    return { plottedNodes: nodes, clusterAnchors: anchors };
-  }, [visiblePoints, spreadOverlaps, targetO2, targetAtm, toleranceO2, toleranceAtm, selectedPointId]);
-
-  const crossX = o2ToX(targetO2);
-  const crossY = atmToY(targetAtm);
-  const boxX1 = o2ToX(Math.max(O2_MIN, targetO2 - toleranceO2));
-  const boxX2 = o2ToX(Math.min(O2_MAX, targetO2 + toleranceO2));
-  const boxY1 = atmToY(Math.min(ATM_MAX, targetAtm + toleranceAtm));
-  const boxY2 = atmToY(Math.max(ATM_MIN, targetAtm - toleranceAtm));
-
-  const handleSvgClick = (e: React.MouseEvent<SVGSVGElement>) => {
-    const targetEl = e.target as HTMLElement | null;
-    if (targetEl?.closest('[data-point-node="true"]')) {
-      return; // clicking a point inspects the point instead of snapping crosshair away
-    }
+  const clientToSvgPoint = useCallback((clientX: number, clientY: number) => {
     const svg = svgRef.current;
-    if (!svg) return;
+    if (!svg) return null;
     const rect = svg.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) return;
+    if (!rect.width || !rect.height) return null;
+    return {
+      x: ((clientX - rect.left) / rect.width) * SVG_W,
+      y: ((clientY - rect.top) / rect.height) * SVG_H,
+    };
+  }, []);
 
-    const svgX = ((e.clientX - rect.left) / rect.width) * SVG_W;
-    const svgY = ((e.clientY - rect.top) / rect.height) * SVG_H;
+  const handleMouseDown = useCallback(
+    (e: React.MouseEvent<SVGSVGElement>) => {
+      if (e.button !== 0) return;
+      const svgPt = clientToSvgPoint(e.clientX, e.clientY);
+      if (!svgPt) return;
+      if (
+        svgPt.x < MARGIN.left ||
+        svgPt.x > MARGIN.left + PLOT_W ||
+        svgPt.y < MARGIN.top ||
+        svgPt.y > MARGIN.top + PLOT_H
+      ) {
+        return;
+      }
+      panStateRef.current = {
+        active: true,
+        moved: false,
+        startClientX: e.clientX,
+        startClientY: e.clientY,
+        startViewport: viewport,
+      };
+    },
+    [clientToSvgPoint, viewport],
+  );
 
-    if (svgX < PAD_L || svgX > SVG_W - PAD_R || svgY < PAD_T || svgY > PAD_T + PLOT_H) {
-      return;
-    }
+  const handleMouseMove = useCallback(
+    (e: React.MouseEvent<SVGSVGElement>) => {
+      const state = panStateRef.current;
+      if (!state?.active) return;
+      const dxPx = e.clientX - state.startClientX;
+      const dyPx = e.clientY - state.startClientY;
+      if (!state.moved && Math.hypot(dxPx, dyPx) < 5) return;
+      state.moved = true;
+      setIsPanning(true);
 
-    const o2Ratio = (svgX - PAD_L) / (SVG_W - PAD_L - PAD_R);
-    const atmRatio = 1 - (svgY - PAD_T) / PLOT_H;
-    const nextO2 = Math.round((O2_MIN + o2Ratio * (O2_MAX - O2_MIN)) * 2) / 2;
-    const nextAtm = Math.round((ATM_MIN + atmRatio * (ATM_MAX - ATM_MIN)) * 100) / 100;
-    onMoveCrosshair(
-      Math.max(10, Math.min(100, nextO2)),
-      Math.max(0.1, Math.min(3.5, nextAtm))
-    );
-  };
+      const svg = svgRef.current;
+      if (!svg) return;
+      const rect = svg.getBoundingClientRect();
+      const dxSvg = (dxPx / rect.width) * SVG_W;
+      const dySvg = (dyPx / rect.height) * SVG_H;
+      const spanO2 = state.startViewport.o2Max - state.startViewport.o2Min;
+      const spanAtm = state.startViewport.atmMax - state.startViewport.atmMin;
+      const shiftO2 = -(dxSvg / PLOT_W) * spanO2;
+      const shiftAtm = (dySvg / PLOT_H) * spanAtm;
 
-  const o2Ticks = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
-  const atmTicks = [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5];
+      let nextO2Min = state.startViewport.o2Min + shiftO2;
+      let nextO2Max = nextO2Min + spanO2;
+      if (nextO2Min < FULL_DOMAIN.o2Min) {
+        nextO2Min = FULL_DOMAIN.o2Min;
+        nextO2Max = FULL_DOMAIN.o2Min + spanO2;
+      }
+      if (nextO2Max > FULL_DOMAIN.o2Max) {
+        nextO2Max = FULL_DOMAIN.o2Max;
+        nextO2Min = FULL_DOMAIN.o2Max - spanO2;
+      }
+
+      let nextAtmMin = state.startViewport.atmMin + shiftAtm;
+      let nextAtmMax = nextAtmMin + spanAtm;
+      if (nextAtmMin < FULL_DOMAIN.atmMin) {
+        nextAtmMin = FULL_DOMAIN.atmMin;
+        nextAtmMax = FULL_DOMAIN.atmMin + spanAtm;
+      }
+      if (nextAtmMax > FULL_DOMAIN.atmMax) {
+        nextAtmMax = FULL_DOMAIN.atmMax;
+        nextAtmMin = FULL_DOMAIN.atmMax - spanAtm;
+      }
+
+      setViewport({ o2Min: nextO2Min, o2Max: nextO2Max, atmMin: nextAtmMin, atmMax: nextAtmMax });
+    },
+    [],
+  );
+
+  const handleMouseUp = useCallback(
+    (e: React.MouseEvent<SVGSVGElement>) => {
+      const state = panStateRef.current;
+      panStateRef.current = null;
+      setIsPanning(false);
+      if (state && !state.moved) {
+        const pt = clientToSvgPoint(e.clientX, e.clientY);
+        if (!pt) return;
+        if (
+          pt.x >= MARGIN.left &&
+          pt.x <= MARGIN.left + PLOT_W &&
+          pt.y >= MARGIN.top &&
+          pt.y <= MARGIN.top + PLOT_H
+        ) {
+          onSelectTarget(Number(xToO2(pt.x).toFixed(1)), Number(yToAtm(pt.y).toFixed(3)));
+        }
+      }
+    },
+    [clientToSvgPoint, onSelectTarget, xToO2, yToAtm],
+  );
+
+  const handleWheel = useCallback(
+    (e: React.WheelEvent<SVGSVGElement>) => {
+      const pt = clientToSvgPoint(e.clientX, e.clientY);
+      if (!pt) return;
+      if (
+        pt.x < MARGIN.left ||
+        pt.x > MARGIN.left + PLOT_W ||
+        pt.y < MARGIN.top ||
+        pt.y > MARGIN.top + PLOT_H
+      ) {
+        return;
+      }
+      e.preventDefault();
+      zoomAround(e.deltaY > 0 ? 1.18 : 0.84, xToO2(pt.x), yToAtm(pt.y));
+    },
+    [clientToSvgPoint, xToO2, yToAtm, zoomAround],
+  );
+
+  const plottablePoints = useMemo(
+    () => points.filter((p) => p.oxygen_pct !== null && p.pressure_atm !== null),
+    [points],
+  );
+  const missingPPoints = useMemo(
+    () => points.filter((p) => p.oxygen_pct !== null && p.pressure_atm === null),
+    [points],
+  );
+  const missingO2Points = useMemo(
+    () => points.filter((p) => p.oxygen_pct === null && p.pressure_atm !== null),
+    [points],
+  );
+  const missingBothPoints = useMemo(
+    () => points.filter((p) => p.oxygen_pct === null && p.pressure_atm === null),
+    [points],
+  );
+
+  const o2Ticks = useMemo(
+    () =>
+      o2Span > 70
+        ? O2_GRID_FULL
+        : getNiceTicks(viewport.o2Min, viewport.o2Max, 5),
+    [o2Span, viewport.o2Min, viewport.o2Max],
+  );
+
+  const atmTicks = useMemo(
+    () =>
+      atmSpan > 3.8
+        ? ATM_GRID_FULL
+        : getNiceTicks(viewport.atmMin, viewport.atmMax, 5),
+    [atmSpan, viewport.atmMin, viewport.atmMax],
+  );
+
+  const tx1 = o2ToX(Math.max(viewport.o2Min, targetO2 - toleranceO2));
+  const tx2 = o2ToX(Math.min(viewport.o2Max, targetO2 + toleranceO2));
+  const ty2 = atmToY(Math.max(viewport.atmMin, targetAtm - toleranceAtm));
+  const ty1 = atmToY(Math.min(viewport.atmMax, targetAtm + toleranceAtm));
+
+  const ex1 = o2ToX(Math.max(viewport.o2Min, targetO2 - exactO2));
+  const ex2 = o2ToX(Math.min(viewport.o2Max, targetO2 + exactO2));
+  const ey2 = atmToY(Math.max(viewport.atmMin, targetAtm - exactAtm));
+  const ey1 = atmToY(Math.min(viewport.atmMax, targetAtm + exactAtm));
+
+  const cxTarget = o2ToX(targetO2);
+  const cyTarget = atmToY(targetAtm);
+  const targetVisible =
+    targetO2 >= viewport.o2Min &&
+    targetO2 <= viewport.o2Max &&
+    targetAtm >= viewport.atmMin &&
+    targetAtm <= viewport.atmMax;
+
+  const isZoomed =
+    viewport.o2Min !== FULL_DOMAIN.o2Min ||
+    viewport.o2Max !== FULL_DOMAIN.o2Max ||
+    viewport.atmMin !== FULL_DOMAIN.atmMin ||
+    viewport.atmMax !== FULL_DOMAIN.atmMax;
 
   return (
-    <div className="oxmap-plot-card">
+    <div className="oxmap-scatter-shell oxmap-card">
       <div className="hud-terminal-notch" aria-hidden="true" />
-      <div className="oxmap-plot-header">
-        <span className="oxmap-plot-title">PSI ATMOSPHERIC EVIDENCE MATRIX // O₂ MOLE FRACTION VS. PRESSURE</span>
-        <span className="oxmap-plot-coords">
-          CROSSHAIR: {targetO2.toFixed(1)}% O₂ · {targetAtm.toFixed(2)} ATM (±{toleranceO2}%, ±{toleranceAtm.toFixed(2)} atm)
-        </span>
+      <div className="oxmap-scatter-header">
+        <div>
+          <span className="oxmap-panel-eyebrow">INTERACTIVE EVIDENCE SPACE · AXIS UNITS ({pressureUnit.toUpperCase()})</span>
+          <h2 className="oxmap-panel-title">Oxygen Concentration vs. Atmospheric Pressure (0–5.2 atm)</h2>
+        </div>
+
+        <div className="oxmap-zoom-toolbar">
+          <button
+            type="button"
+            className="oxmap-zoom-btn"
+            onClick={() => zoomAround(0.75, targetO2, targetAtm)}
+            title="Zoom in around current crosshair"
+          >
+            + Zoom In
+          </button>
+          <button
+            type="button"
+            className="oxmap-zoom-btn"
+            onClick={() => zoomAround(1.33, targetO2, targetAtm)}
+            disabled={!isZoomed}
+            title="Zoom out"
+          >
+            − Zoom Out
+          </button>
+          <button
+            type="button"
+            className={`oxmap-zoom-btn ${viewport.atmMax === HABITAT_DOMAIN.atmMax ? 'is-active' : ''}`}
+            onClick={() => setViewport(HABITAT_DOMAIN)}
+            title="Focus 0–1.8 atm habitat pressure band"
+          >
+            Habitat Zone
+          </button>
+          <button
+            type="button"
+            className={`oxmap-zoom-btn ${!isZoomed ? 'is-active' : ''}`}
+            onClick={() => setViewport(FULL_DOMAIN)}
+            title="Reset full experimental range including 5.0 atm runs"
+          >
+            Full (5.2 atm)
+          </button>
+          <button
+            type="button"
+            className={`oxmap-zoom-btn ${showMissingLanes ? 'is-active' : ''}`}
+            onClick={() => setShowMissingLanes((v) => !v)}
+            title="Toggle dedicated lanes for runs missing O2 or Pressure"
+          >
+            Missing-Axis ({missingPPoints.length + missingO2Points.length + missingBothPoints.length})
+          </button>
+        </div>
       </div>
-      <div className="oxmap-plot-wrap">
+
+      <div className="oxmap-scatter-wrap">
         <svg
           ref={svgRef}
           viewBox={`0 0 ${SVG_W} ${SVG_H}`}
-          className="oxmap-svg"
+          className={`oxmap-svg ${isPanning ? 'is-panning' : ''}`}
           role="img"
-          aria-label="Scatter plot of NASA PSI microgravity combustion experiments by oxygen mole fraction and pressure in atmospheres"
-          onClick={handleSvgClick}
+          aria-label="Interactive scatter plot of oxygen concentration versus atmospheric pressure for NASA combustion experiments"
+          onMouseDown={handleMouseDown}
+          onMouseMove={handleMouseMove}
+          onMouseUp={handleMouseUp}
+          onMouseLeave={() => {
+            panStateRef.current = null;
+            setIsPanning(false);
+          }}
+          onWheel={handleWheel}
         >
           <defs>
-            <linearGradient id="oxmap-hazard-bg" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="rgba(77, 184, 130, 0.14)" />
-              <stop offset="35%" stopColor="rgba(165, 183, 108, 0.08)" />
-              <stop offset="70%" stopColor="rgba(229, 160, 59, 0.14)" />
-              <stop offset="100%" stopColor="rgba(229, 72, 77, 0.24)" />
-            </linearGradient>
-            <clipPath id="oxmap-plot-clip">
-              <rect x={PAD_L} y={PAD_T} width={SVG_W - PAD_L - PAD_R} height={PLOT_H} />
+            <clipPath id="oxPlotClip">
+              <rect x={MARGIN.left} y={MARGIN.top} width={PLOT_W} height={PLOT_H} />
             </clipPath>
+            <pattern id="oxEmptyStripe" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <line x1="0" y1="0" x2="0" y2="8" stroke="rgba(196,209,139,0.10)" strokeWidth="1.5" />
+            </pattern>
           </defs>
 
-          {/* Plot Area Backdrop */}
-          <rect
-            x={PAD_L}
-            y={PAD_T}
-            width={SVG_W - PAD_L - PAD_R}
-            height={PLOT_H}
-            fill="#0c0e0a"
-          />
-          <rect
-            x={PAD_L}
-            y={PAD_T}
-            width={SVG_W - PAD_L - PAD_R}
-            height={PLOT_H}
-            fill="url(#oxmap-hazard-bg)"
-          />
+          <rect x={MARGIN.left} y={MARGIN.top} width={PLOT_W} height={PLOT_H} fill="rgba(16,18,14,0.68)" />
 
-          {/* Grid Lines */}
-          <g stroke="rgba(165, 183, 108, 0.13)" strokeWidth="1">
-            {o2Ticks.map((tick) => {
-              const x = o2ToX(tick);
-              return <line key={`gx-${tick}`} x1={x} y1={PAD_T} x2={x} y2={PAD_T + PLOT_H} />;
-            })}
-            {atmTicks.map((tick) => {
-              const y = atmToY(tick);
-              return <line key={`gy-${tick}`} x1={PAD_L} y1={y} x2={SVG_W - PAD_R} y2={y} />;
-            })}
-          </g>
-
-          {/* Plot Border */}
-          <rect
-            x={PAD_L}
-            y={PAD_T}
-            width={SVG_W - PAD_L - PAD_R}
-            height={PLOT_H}
-            fill="none"
-            stroke="rgba(196, 209, 139, 0.32)"
-            strokeWidth="1"
-          />
-
-          {/* Tolerance Box & Crosshair */}
-          <g clipPath="url(#oxmap-plot-clip)">
+          {/* Highlight EVA 75–100% sparse region */}
+          {viewport.o2Max > 85 && (
             <rect
-              x={boxX1}
-              y={boxY1}
-              width={Math.max(2, boxX2 - boxX1)}
-              height={Math.max(2, boxY2 - boxY1)}
-              fill="rgba(196, 209, 139, 0.08)"
-              stroke="rgba(196, 209, 139, 0.62)"
-              strokeWidth="1"
-              strokeDasharray="3 3"
+              x={o2ToX(Math.max(85, viewport.o2Min))}
+              y={MARGIN.top}
+              width={Math.max(0, o2ToX(viewport.o2Max) - o2ToX(Math.max(85, viewport.o2Min)))}
+              height={PLOT_H}
+              fill="url(#oxEmptyStripe)"
             />
-            <line
-              x1={crossX}
-              y1={PAD_T}
-              x2={crossX}
-              y2={PAD_T + PLOT_H}
-              stroke="rgba(233, 223, 195, 0.78)"
-              strokeWidth="1.15"
-            />
-            <line
-              x1={PAD_L}
-              y1={crossY}
-              x2={SVG_W - PAD_R}
-              y2={crossY}
-              stroke="rgba(233, 223, 195, 0.78)"
-              strokeWidth="1.15"
-            />
-            <circle cx={crossX} cy={crossY} r="4.5" fill="none" stroke="#c4d18b" strokeWidth="1.5" />
-          </g>
+          )}
 
-          {/* Habitat Preset Reference Markers */}
-          <g clipPath="url(#oxmap-plot-clip)" pointerEvents="none">
+          {/* Gridlines */}
+          {o2Ticks.map((o2) => {
+            const x = o2ToX(o2);
+            return (
+              <g key={`o2-${o2}`}>
+                <line x1={x} y1={MARGIN.top} x2={x} y2={MARGIN.top + PLOT_H} className="oxmap-gridline" />
+                <text x={x} y={MARGIN.top + PLOT_H + 17} textAnchor="middle" className="oxmap-axis-tick">
+                  {o2}%
+                </text>
+              </g>
+            );
+          })}
+
+          {atmTicks.map((atm) => {
+            const y = atmToY(atm);
+            const displayVal = pressureFromAtm(atm, pressureUnit);
+            const secVal = pressureUnit === 'atm' ? `${atmToPsi(atm).toFixed(0)} psi` : `${atm.toFixed(1)} atm`;
+            return (
+              <g key={`atm-${atm}`}>
+                <line x1={MARGIN.left} y1={y} x2={MARGIN.left + PLOT_W} y2={y} className="oxmap-gridline" />
+                <text x={MARGIN.left - 8} y={y + 4} textAnchor="end" className="oxmap-axis-tick">
+                  {pressureUnit === 'kpa' ? displayVal.toFixed(0) : displayVal.toFixed(1)}
+                </text>
+                <text x={MARGIN.left + PLOT_W + 7} y={y + 4} textAnchor="start" className="oxmap-axis-tick-muted">
+                  {secVal}
+                </text>
+              </g>
+            );
+          })}
+
+          {/* 1.0 atm Sea-Level Reference */}
+          {1.0 >= viewport.atmMin && 1.0 <= viewport.atmMax && (
+            <line
+              x1={MARGIN.left}
+              y1={atmToY(1.0)}
+              x2={MARGIN.left + PLOT_W}
+              y2={atmToY(1.0)}
+              stroke="rgba(233,223,195,0.22)"
+              strokeDasharray="4 4"
+            />
+          )}
+
+          <g clipPath="url(#oxPlotClip)">
+            {/* Tolerance Box & Exact Window */}
+            {tx2 > tx1 && ty2 > ty1 && (
+              <rect
+                x={tx1}
+                y={ty1}
+                width={tx2 - tx1}
+                height={ty2 - ty1}
+                fill="rgba(196,209,139,0.08)"
+                stroke="rgba(196,209,139,0.72)"
+                strokeWidth="1.4"
+                strokeDasharray="5 4"
+              />
+            )}
+            {ex2 > ex1 && ey2 > ey1 && (
+              <rect
+                x={ex1}
+                y={ey1}
+                width={ex2 - ex1}
+                height={ey2 - ey1}
+                fill="rgba(196,209,139,0.12)"
+                stroke="#c4d18b"
+                strokeWidth="1"
+              />
+            )}
+
+            {/* Reference Habitat Benchmarks (simulation-only reference targets) */}
             {HABITAT_PRESETS.map((preset) => {
-              const hx = o2ToX(preset.o2_pct);
-              const hy = atmToY(preset.pressure_atm);
-              const isSpacesuit = preset.id === 'spacesuit';
-              const isIss = preset.id === 'iss';
-              const labelX = isSpacesuit ? hx - 10 : isIss ? hx - 8 : hx + 8;
-              const labelY = isSpacesuit ? hy - 10 : isIss ? hy - 12 : preset.id === 'moon_base' ? hy + 16 : hy - 10;
-              const anchor = isSpacesuit || isIss ? 'end' : 'start';
+              const px = o2ToX(preset.o2_pct);
+              const py = atmToY(preset.pressure_atm);
               return (
-                <g key={preset.id}>
-                  <circle
-                    cx={hx}
-                    cy={hy}
-                    r="5.5"
-                    fill="none"
-                    stroke="rgba(233, 223, 195, 0.78)"
-                    strokeWidth="1.2"
-                    strokeDasharray="2 2"
-                  />
+                <g
+                  key={preset.id}
+                  transform={`translate(${px.toFixed(1)},${py.toFixed(1)})`}
+                  className="oxmap-habitat-ref"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectTarget(preset.o2_pct, preset.pressure_atm);
+                  }}
+                >
+                  <circle r={4.5} fill="none" stroke="#98b4c8" strokeWidth={1.3} />
+                  <line x1={-7} y1={0} x2={7} y2={0} stroke="#98b4c8" strokeWidth={1} />
+                  <line x1={0} y1={-7} x2={0} y2={7} stroke="#98b4c8" strokeWidth={1} />
                   <text
-                    x={labelX}
-                    y={labelY}
-                    textAnchor={anchor}
-                    fill="rgba(233, 223, 195, 0.9)"
-                    fontSize="9.5"
-                    fontFamily="var(--font-terminal-mono), 'IBM Plex Mono', monospace"
-                    fontWeight="600"
-                    letterSpacing="0.06em"
+                    x={preset.o2_pct > 85 ? -10 : 9}
+                    y={preset.id === 'iss' ? 13 : -7}
+                    textAnchor={preset.o2_pct > 85 ? 'end' : 'start'}
+                    className="oxmap-ref-label"
                   >
-                    {preset.label.toUpperCase()}
+                    REF: {preset.short_label}
                   </text>
                 </g>
               );
             })}
-          </g>
 
-          {/* Co-located Cluster Halos */}
-          <g clipPath="url(#oxmap-plot-clip)" pointerEvents="none">
-            {clusterAnchors.map((cl) => (
-              <circle
-                key={`cl-${cl.key}`}
-                cx={cl.x}
-                cy={cl.y}
-                r="20"
-                fill="rgba(196, 209, 139, 0.04)"
-                stroke="rgba(196, 209, 139, 0.28)"
-                strokeWidth="1"
-                strokeDasharray="2 3"
-              />
-            ))}
-          </g>
-
-          {/* Optional Historical Spaceflight Incidents Overlay (1g / 0g anomalies, strictly separate) */}
-          {showHistorical && (
-            <g clipPath="url(#oxmap-plot-clip)">
-              {historicalIncidents.map((inc) => {
-                const ix = o2ToX(inc.oxygen_pct);
-                const iy = atmToY(inc.pressure_atm);
-                return (
-                  <g
-                    key={`inc-${inc.id}`}
-                    transform={`translate(${ix}, ${iy})`}
-                    style={{ cursor: 'pointer' }}
-                    onMouseEnter={() => {
-                      setHoveredNode(null);
-                      setHoveredIncident(inc);
-                    }}
-                    onMouseLeave={() => setHoveredIncident(null)}
+            {/* Historical Incidents */}
+            {incidents.map((inc, idx) => {
+              const ix = o2ToX(inc.oxygen_pct);
+              const iy = atmToY(inc.pressure_atm);
+              const alignLeft = inc.oxygen_pct > 85 || inc.id === 'mir1997';
+              const dy = inc.id === 'apollo1' ? -4 : inc.id === 'apollo13' ? 11 : idx % 2 === 0 ? 12 : -5;
+              return (
+                <g
+                  key={inc.id}
+                  transform={`translate(${ix.toFixed(1)},${iy.toFixed(1)})`}
+                  className="oxmap-incident-marker"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelectTarget(inc.oxygen_pct, inc.pressure_atm);
+                  }}
+                >
+                  <polygon points="0,-6 5.5,4.5 -5.5,4.5" fill="rgba(200,100,66,0.28)" stroke="#c86442" strokeWidth="1.4" />
+                  <text
+                    x={alignLeft ? -9 : 8}
+                    y={dy}
+                    textAnchor={alignLeft ? 'end' : 'start'}
+                    className="oxmap-incident-label"
                   >
-                    <circle r="9" fill="rgba(229, 72, 77, 0.16)" stroke="#e5484d" strokeWidth="1" strokeDasharray="2 2" />
-                    <line x1="-4.5" y1="-4.5" x2="4.5" y2="4.5" stroke="#e5484d" strokeWidth="1.8" />
-                    <line x1="4.5" y1="-4.5" x2="-4.5" y2="4.5" stroke="#e5484d" strokeWidth="1.8" />
-                  </g>
+                    ⚠ {inc.name}
+                  </text>
+                </g>
+              );
+            })}
+
+            {/* Memoized Cloud of Unified Scientific Data Engine Records */}
+            <StaticPointCloud
+              plottablePoints={plottablePoints}
+              matchedPointIds={matchedPointIds}
+              exactPointIds={exactPointIds}
+              selectedPointId={selectedPointId}
+              hoveredPointId={hoveredPointId}
+              showMatrixConditions={showMatrixConditions}
+              showPlannedMarkers={showPlannedMarkers}
+              o2ToX={o2ToX}
+              atmToY={atmToY}
+              onSelectPoint={onSelectPoint}
+              onHoverPoint={onHoverPoint}
+            />
+
+            {/* Crosshair Reticle */}
+            {targetVisible && (
+              <g pointerEvents="none">
+                <line x1={MARGIN.left} y1={cyTarget} x2={MARGIN.left + PLOT_W} y2={cyTarget} stroke="rgba(196,209,139,0.35)" strokeDasharray="3 3" />
+                <line x1={cxTarget} y1={MARGIN.top} x2={cxTarget} y2={MARGIN.top + PLOT_H} stroke="rgba(196,209,139,0.35)" strokeDasharray="3 3" />
+                <circle cx={cxTarget} cy={cyTarget} r={7.5} fill="none" stroke="#c4d18b" strokeWidth={1.8} />
+                <circle cx={cxTarget} cy={cyTarget} r={2.2} fill="#c4d18b" />
+              </g>
+            )}
+          </g>
+
+          {/* Plot Frame Border */}
+          <rect x={MARGIN.left} y={MARGIN.top} width={PLOT_W} height={PLOT_H} fill="none" stroke="rgba(196,209,139,0.28)" />
+
+          {/* Dedicated Explicit Missing-Pressure Lane (never placed at P=0) */}
+          {showMissingLanes && missingPPoints.length > 0 && (
+            <g className="oxmap-missing-lane">
+              <rect
+                x={MARGIN.left}
+                y={MARGIN.top + PLOT_H + 24}
+                width={PLOT_W}
+                height={34}
+                fill="rgba(216,178,110,0.06)"
+                stroke="rgba(216,178,110,0.32)"
+                strokeDasharray="3 3"
+              />
+              <text x={MARGIN.left + 8} y={MARGIN.top + PLOT_H + 36} className="oxmap-missing-lane-label">
+                P = NOT REPORTED ({missingPPoints.length} O₂-only runs — never plotted as 0 atm; click any amber marker)
+              </text>
+              {missingPPoints.slice(0, 200).map((pt) => {
+                if (pt.oxygen_pct === null) return null;
+                const mx = o2ToX(pt.oxygen_pct);
+                const my = MARGIN.top + PLOT_H + 49;
+                const isSel = selectedPointId === pt.point_id;
+                return (
+                  <circle
+                    key={`mp-${pt.point_id}`}
+                    cx={mx}
+                    cy={my}
+                    r={isSel ? 4.5 : 2.8}
+                    fill={isSel ? '#e9dfc3' : 'rgba(216,178,110,0.75)'}
+                    stroke="#171914"
+                    strokeWidth={0.7}
+                    className="oxmap-marker"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onSelectPoint(pt);
+                    }}
+                    onMouseEnter={() => onHoverPoint(pt)}
+                    onMouseLeave={() => onHoverPoint(null)}
+                  />
                 );
               })}
             </g>
           )}
 
-          {/* Experimental & Planned Test Points */}
-          <g clipPath="url(#oxmap-plot-clip)">
-            {plottedNodes.map((node) => {
-              const { point, cx, cy, inBox } = node;
-              const color = PILLAR_COLOR[point.category] || '#ea7a31';
-              const isSelected = point.point_id === selectedPointId;
-              const isHovered = hoveredNode?.point.point_id === point.point_id;
-              const opacity = point.is_planned_no_data ? 0.95 : inBox || isSelected || isHovered ? 0.96 : 0.72;
-
-              if (point.is_planned_no_data) {
+          {/* Dedicated Missing-O2 Lane */}
+          {showMissingLanes && missingO2Points.length > 0 && (
+            <g className="oxmap-missing-lane">
+              <rect
+                x={MARGIN.left - 62}
+                y={MARGIN.top}
+                width={18}
+                height={PLOT_H}
+                fill="rgba(216,178,110,0.06)"
+                stroke="rgba(216,178,110,0.3)"
+                strokeDasharray="3 3"
+              />
+              {missingO2Points.map((pt) => {
+                if (pt.pressure_atm === null) return null;
+                const mx = MARGIN.left - 53;
+                const my = atmToY(pt.pressure_atm);
+                if (my < MARGIN.top || my > MARGIN.top + PLOT_H) return null;
+                const isSel = selectedPointId === pt.point_id;
                 return (
-                  <g
-                    key={point.point_id}
-                    data-point-node="true"
-                    style={{ cursor: 'pointer' }}
-                    onMouseEnter={() => {
-                      setHoveredIncident(null);
-                      setHoveredNode(node);
-                    }}
-                    onMouseLeave={() => setHoveredNode(null)}
+                  <circle
+                    key={`mo2-${pt.point_id}`}
+                    cx={mx}
+                    cy={my}
+                    r={isSel ? 4.5 : 3.1}
+                    fill={isSel ? '#e9dfc3' : '#d8b26e'}
+                    stroke="#171914"
+                    strokeWidth={0.7}
+                    className="oxmap-marker"
                     onClick={(e) => {
                       e.stopPropagation();
-                      onSelectPoint(point);
+                      onSelectPoint(pt);
                     }}
-                  >
-                    <path
-                      d={diamondPath(cx, cy, isSelected || isHovered ? 8.5 : 6.8)}
-                      fill="#0c0e0a"
-                      stroke={isSelected ? '#e9dfc3' : '#e5a03b'}
-                      strokeWidth={isSelected ? 2.2 : 1.75}
-                      strokeDasharray={point.has_solid_material ? undefined : '2 1'}
-                      opacity={opacity}
-                    />
-                    {point.has_solid_material && (
-                      <circle cx={cx} cy={cy} r="1.8" fill="#e5a03b" />
-                    )}
-                  </g>
-                );
-              }
-
-              const radius = isSelected || isHovered ? 6.5 : 4.7;
-              return (
-                <g
-                  key={point.point_id}
-                  data-point-node="true"
-                  style={{ cursor: 'pointer' }}
-                  onMouseEnter={() => {
-                    setHoveredIncident(null);
-                    setHoveredNode(node);
-                  }}
-                  onMouseLeave={() => setHoveredNode(null)}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onSelectPoint(point);
-                  }}
-                >
-                  {isSelected && (
-                    <circle
-                      cx={cx}
-                      cy={cy}
-                      r={radius + 4}
-                      fill="none"
-                      stroke="#c4d18b"
-                      strokeWidth="1.5"
-                    />
-                  )}
-                  <circle
-                    cx={cx}
-                    cy={cy}
-                    r={radius}
-                    fill={color}
-                    fillOpacity={opacity}
-                    stroke={point.has_solid_material ? '#e9dfc3' : 'rgba(12, 14, 10, 0.9)'}
-                    strokeWidth={point.has_solid_material ? 1.65 : 1}
+                    onMouseEnter={() => onHoverPoint(pt)}
+                    onMouseLeave={() => onHoverPoint(null)}
                   />
-                </g>
-              );
-            })}
-          </g>
+                );
+              })}
+            </g>
+          )}
 
-          {/* Y-Axis Labels (Pressure atm) */}
-          {atmTicks.map((tick) => {
-            const y = atmToY(tick);
-            return (
-              <text
-                key={`yl-${tick}`}
-                x={PAD_L - 10}
-                y={y + 3.5}
-                textAnchor="end"
-                fill="#a7a58f"
-                fontSize="10.5"
-                fontFamily="var(--font-terminal-mono), 'IBM Plex Mono', monospace"
-              >
-                {tick % 1 === 0 ? tick.toFixed(0) : tick.toFixed(1)}
-              </text>
-            );
-          })}
+          {/* Axis Labels */}
           <text
-            x={18}
-            y={PAD_T + PLOT_H / 2}
+            x={MARGIN.left + PLOT_W / 2}
+            y={SVG_H - 8}
             textAnchor="middle"
-            transform={`rotate(-90 18 ${PAD_T + PLOT_H / 2})`}
-            fill="#a7a58f"
-            fontSize="10.5"
-            fontFamily="var(--font-terminal-mono), 'IBM Plex Mono', monospace"
-            letterSpacing="0.14em"
+            className="oxmap-axis-title"
           >
-            PRESSURE (ATM)
-          </text>
-
-          {/* p n/a Strip (Transparently documents 0 missing-pressure rows in verified KB) */}
-          <rect
-            x={PAD_L}
-            y={NA_BAND_Y}
-            width={SVG_W - PAD_L - PAD_R}
-            height={NA_BAND_H}
-            rx="4"
-            fill="rgba(16, 18, 14, 0.72)"
-            stroke="rgba(196, 209, 139, 0.2)"
-            strokeDasharray="3 3"
-          />
-          <text
-            x={PAD_L - 10}
-            y={NA_BAND_Y + 19}
-            textAnchor="end"
-            fill="#a5b76c"
-            fontSize="10"
-            fontFamily="var(--font-terminal-mono), 'IBM Plex Mono', monospace"
-          >
-            p n/a
+            AMBIENT OXYGEN CONCENTRATION (% O₂) · SCROLL WHEEL TO ZOOM · DRAG TO PAN · CLICK TO MOVE TARGET
           </text>
           <text
-            x={(PAD_L + SVG_W - PAD_R) / 2}
-            y={NA_BAND_Y + 19}
+            transform={`translate(16, ${MARGIN.top + PLOT_H / 2}) rotate(-90)`}
             textAnchor="middle"
-            fill="#a5b76c"
-            fontSize="10"
-            fontFamily="var(--font-terminal-mono), 'IBM Plex Mono', monospace"
+            className="oxmap-axis-title"
           >
-            0 tests with unspecified pressure in verified 22-investigation PSI dataset (all 52 conditions specify psi)
-          </text>
-
-          {/* X-Axis Labels (Oxygen %) */}
-          {o2Ticks.map((tick) => {
-            const x = o2ToX(tick);
-            return (
-              <text
-                key={`xl-${tick}`}
-                x={x}
-                y={NA_BAND_Y + NA_BAND_H + 17}
-                textAnchor="middle"
-                fill="#a7a58f"
-                fontSize="10.5"
-                fontFamily="var(--font-terminal-mono), 'IBM Plex Mono', monospace"
-              >
-                {tick}%
-              </text>
-            );
-          })}
-          <text
-            x={(PAD_L + SVG_W - PAD_R) / 2}
-            y={SVG_H - 4}
-            textAnchor="middle"
-            fill="#a7a58f"
-            fontSize="10.5"
-            fontFamily="var(--font-terminal-mono), 'IBM Plex Mono', monospace"
-            letterSpacing="0.14em"
-          >
-            OXYGEN (MOLE FRACTION)
+            TOTAL PRESSURE ({pressureUnit.toUpperCase()})
           </text>
         </svg>
+      </div>
 
-        {/* Interactive Hover Tooltip */}
-        {hoveredNode && (
-          <div
-            className="oxmap-tooltip"
-            style={{
-              left: `${Math.min(72, Math.max(4, (hoveredNode.cx / SVG_W) * 100 + (hoveredNode.cx > SVG_W * 0.65 ? -28 : 2)))}%`,
-              top: `${Math.min(76, Math.max(4, (hoveredNode.cy / SVG_H) * 100 - 8))}%`,
-            }}
+      {/* Category & Marker Shape Legend */}
+      <div className="oxmap-legend-bar">
+        <span className="oxmap-legend-item">
+          <i className="ox-dot ox-dot-exact" /> Exact Run
+        </span>
+        <span className="oxmap-legend-item">
+          <i className="ox-dot ox-dot-close" /> Close Run
+        </span>
+        <span className="oxmap-legend-item">
+          <i className="ox-dot ox-dot-ntrs" /> NTRS Report-Derived
+        </span>
+        <span className="oxmap-legend-item">
+          <i className="ox-dot ox-dot-outside" /> Outside Box ({plottablePoints.length})
+        </span>
+        <span className="oxmap-legend-item">
+          <i className="ox-square" /> Matrix Summary Condition
+        </span>
+        <span className="oxmap-legend-item">
+          <i className="ox-diamond" /> Planned (0 Flight Data)
+        </span>
+        <span className="oxmap-legend-item">
+          <i className="ox-ref-pin" /> Habitat Reference
+        </span>
+        {missingBothPoints.length > 0 && (
+          <button
+            type="button"
+            className="oxmap-missing-both-pill"
+            onClick={() => onSelectPoint(missingBothPoints[0])}
+            title="Inspect record(s) missing both O2 and Pressure"
           >
-            <div className="oxmap-tt-title">
-              {hoveredNode.point.dataset_source}
-              {hoveredNode.point.fuel_materials.length > 0
-                ? ` · ${hoveredNode.point.fuel_materials[0]}`
-                : ''}
-            </div>
-            <div className="oxmap-tt-coords">
-              O₂ {hoveredNode.point.oxygen_pct.toFixed(1)}% · {hoveredNode.point.pressure_atm.toFixed(3)} atm (
-              {hoveredNode.point.pressure_psi.toFixed(1)} psi) · pO₂ {hoveredNode.point.po2_psi.toFixed(2)} psi
-            </div>
-            <div className="oxmap-tt-meta">
-              <span>{hoveredNode.point.category}</span>
-              <span>•</span>
-              <span>{hoveredNode.point.has_solid_material ? 'Solid Material' : hoveredNode.point.fuel_phases.join('/') || 'Aerosol/Dust'}</span>
-              <span>•</span>
-              <span>{hoveredNode.point.is_planned_no_data ? 'PLANNED (NO DATA YET)' : 'Executed Flight'}</span>
-            </div>
-            <div className="oxmap-tt-note">
-              {hoveredNode.point.outcome_note}
-            </div>
-            {hoveredNode.clusterSize > 1 && spreadOverlaps && (
-              <div className="oxmap-tt-cluster">
-                Co-located cluster ({hoveredNode.clusterSize} tests at {hoveredNode.point.oxygen_pct}% O₂,{' '}
-                {hoveredNode.point.pressure_atm.toFixed(2)} atm) — visually offset for selection.
-              </div>
-            )}
-          </div>
-        )}
-
-        {hoveredIncident && (
-          <div
-            className="oxmap-tooltip oxmap-tooltip--incident"
-            style={{
-              left: `${Math.min(68, Math.max(4, (o2ToX(hoveredIncident.oxygen_pct) / SVG_W) * 100 - 25))}%`,
-              top: `${Math.min(75, Math.max(4, (atmToY(hoveredIncident.pressure_atm) / SVG_H) * 100 - 8))}%`,
-            }}
-          >
-            <div className="oxmap-tt-title">Historical Incident · {hoveredIncident.name}</div>
-            <div className="oxmap-tt-coords">
-              O₂ {hoveredIncident.oxygen_pct.toFixed(1)}% · {hoveredIncident.pressure_atm.toFixed(3)} atm (
-              {hoveredIncident.pressure_psi.toFixed(1)} psi) · {hoveredIncident.gravity_g.toFixed(2)}g
-            </div>
-            <div className="oxmap-tt-note">
-              {hoveredIncident.date} — {hoveredIncident.hazard_rating}. Excluded from PSI experimental count.
-            </div>
-          </div>
+            {missingBothPoints.length} Missing Both Axes ({missingBothPoints[0].record_id})
+          </button>
         )}
       </div>
 
-      {/* Scientific Legend (Strictly Reflecting Verified Dataset Categories & Markers) */}
-      <div className="oxmap-legend-bar">
-        <div className="oxmap-legend-items">
-          <span className="oxmap-leg-item">
-            <span className="oxmap-dot" style={{ background: PILLAR_COLOR.PREVENTION }} />
-            Prevention
-          </span>
-          <span className="oxmap-leg-item">
-            <span className="oxmap-dot" style={{ background: PILLAR_COLOR.DETECTION }} />
-            Detection
-          </span>
-          <span className="oxmap-leg-item">
-            <span className="oxmap-dot" style={{ background: PILLAR_COLOR.SUPPRESSION }} />
-            Suppression
-          </span>
-          <span className="oxmap-leg-item">
-            <span className="oxmap-dot oxmap-dot--solid" />
-            Solid material
-          </span>
-          <span className="oxmap-leg-item">
-            <span className="oxmap-diamond" />
-            Planned (No flight data: LUCI, FM2)
-          </span>
-          {showHistorical && (
-            <span className="oxmap-leg-item">
-              <span className="oxmap-x-mark">×</span>
-              Historical incident (non-PSI)
-            </span>
-          )}
-        </div>
-        <span className="oxmap-plot-hint">Click plot to move crosshair · Click marker to inspect</span>
+      <div className="oxmap-scatter-foot">
+        <span>
+          Crosshair Target: <strong>{targetO2.toFixed(1)}% O₂</strong> ·{' '}
+          <strong>{formatPressureValue(targetAtm, pressureUnit)}</strong> ({atmToPsi(targetAtm).toFixed(1)} psi /{' '}
+          {atmToKpa(targetAtm).toFixed(1)} kPa) · Ref{' '}
+          <span className="oxmap-mono-muted">1 atm = {ATM_TO_PSI} psi = {ATM_TO_KPA} kPa</span>
+        </span>
       </div>
     </div>
   );

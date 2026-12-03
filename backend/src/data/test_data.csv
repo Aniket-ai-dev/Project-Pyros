@@ -1,0 +1,2056 @@
+investigation,acronym,source,fuel,fuel_state,o2_mole_fraction,pressure_atm,airflow_cm_s,outcome,diluent,burn_time_s,heat_release_w,note
+PSI-25,BASS-II,psi,100 micron PMMA film 2 cm wide,solid,0.222,1,,,,,,5
+PSI-25,BASS-II,psi,200 micron PMMA film 2 cm wide,solid,0.222,1,,,,,,5
+PSI-25,BASS-II,psi,100 micron film 2 cm wide,solid,0.222,1,,,,,,2
+PSI-25,BASS-II,psi,300 micron PMMA film 2 cm wide,solid,0.222,1,,,,,,5
+PSI-25,BASS-II,psi,200 micron 2 cm wide,solid,0.222,1,,,,,,5
+PSI-25,BASS-II,psi,2 cm 0.1 mm PMMA film,solid,0.21,1,,,,,,3   5   approaching 10
+PSI-25,BASS-II,psi,400 micron film 2 cm wide,solid,0.222,1,,,,,,2
+PSI-25,BASS-II,psi,2 cm 0.2 mm PMMA film,solid,0.21,1,,,,,,10   max
+PSI-25,BASS-II,psi,2 cm 0.1 mm PMMA film,solid,0.21,1,,,,,,2   <1
+PSI-25,BASS-II,psi,1 cm 0.2 mm PMMA film,solid,0.21,1,,,,,,5  4  3  2  1
+PSI-25,BASS-II,psi,2 cm 0.2 mm PMMA film,solid,0.21,1,,,,,,5   3   1   <1
+PSI-25,BASS-II,psi,300 micron film 2 cm wide,solid,0.222,1,,,,,,2
+PSI-25,BASS-II,psi,2 cm 0.4 mm thick film,solid,0.21,1,,,,,,10   5  4  3  2  1
+PSI-25,BASS-II,psi,1 cm wide 200 micron thick PMMA,solid,0.15,1,,extinguished,,,,5  3  2   ext
+PSI-25,BASS-II,psi,2 cm 0.1 mm PMMA film,solid,0.21,1,,,,,,10   max
+PSI-25,BASS-II,psi,2 cm 100 micron thick PMMA,solid,0.173,1,,,,,,3  0.5 pot   0.4 pot
+PSI-25,BASS-II,psi,1 cm wide 200 micron thick PMMA,solid,0.175,1,,,,,,5   3    pot 0.4
+PSI-25,BASS-II,psi,1 cm wide 200 micron thick PMMA,solid,0.174,1,,extinguished,,,,10   blowoff
+PSI-25,BASS-II,psi,2 cm 100 micron thick PMMA,solid,0.173,1,,extinguished,,,,10   blowoff
+PSI-25,BASS-II,psi,2 cm 100 micron thick PMMA,solid,0.174,1,,,,,,5   3      pot 0.5
+PSI-25,BASS-II,psi,1 cm wide 200 micron thick PMMA,solid,0.208,1,,extinguished,,,,5 down to ext
+PSI-25,BASS-II,psi,1 cm wide 200 micron thick PMMA,solid,0.207,1,,,,,,5   2   0
+PSI-25,BASS-II,psi,Nomex natural (nomex III),solid,0.222,1,,,,,,9.5
+PSI-25,BASS-II,psi,Nomex natural (nomex III),solid,0.21,1,,,,,,15
+PSI-25,BASS-II,psi,Nomex natural (nomex III),solid,0.217,1,,,,,,8
+PSI-25,BASS-II,psi,Japan Wax candle,solid,0.174,1,,,,,,3 ign
+PSI-25,BASS-II,psi,1 mm thick PMMA 1 sided 2 cm,solid,0.222,1,,,,,,10  8
+PSI-25,BASS-II,psi,3 mm thick PMMA 1 sided 2 cm wide,solid,0.222,1,,,,,,20  15  13   14
+PSI-25,BASS-II,psi,2 cm wide 5 mm thick 1 sided PMMA,solid,0.208,1,,,,,,10   20  18
+PSI-25,BASS-II,psi,5 mm thick PMMA 2 cm wide,solid,0.218,1,,,,,,5   4   3
+PSI-25,BASS-II,psi,3 mm thick PMMA 2 sided 2 cm thick,solid,0.222,1,,,,,,20  13  10  8  5
+PSI-25,BASS-II,psi,1 mm thick PMMA 2 cm wide,solid,0.218,1,,,,,,10   5   3   0
+PSI-25,BASS-II,psi,1 cm wide PMMA 1 mm thick,solid,0.189,1,,,,,,10   6  5  4.5  4  3
+PSI-25,BASS-II,psi,1 cm wide PMMA 2 mm thick,solid,0.191,1,,,,,,10   5>7  5 decr
+PSI-25,BASS-II,psi,1 cm wide PMMA 3 mm thick,solid,0.18,1,,,,,,10   14
+PSI-25,BASS-II,psi,4 mm thick 1 cm wide PMMA slab,solid,0.201,1,,,,,,10  17  14  10  8
+PSI-25,BASS-II,psi,1 cm wide PMMA 5 mm thick,solid,0.2,1,,,,,,10   20   15  12
+PSI-25,BASS-II,psi,2 mm thick PMMA 2 cm wide,solid,0.217,1,,,,,,<1
+PSI-25,BASS-II,psi,4 mm thick PMMA 2 cm wide,solid,0.208,1,,,,,,6   5   4
+PSI-25,BASS-II,psi,2mm thick PMMA 1 sided 2 cm wide,solid,0.222,1,,,,,,10   ~8
+PSI-25,BASS-II,psi,2 cm 4 mm 1 sided PMMA slab,solid,0.21,1,,,,,,10   8  7  8  10  20  18  16  15
+PSI-25,BASS-II,psi,1 mm thick PMMA 2 cm wide,solid,0.192,1,,,,,,10  6  3  2  1  10
+PSI-25,BASS-II,psi,2 cm wide PMMA 2 mm thick,solid,0.188,1,,extinguished,,,,10   5   3   0ext
+PSI-25,BASS-II,psi,2 cm wide PMMA 3 mm thick,solid,0.179,1,,,,,,10   15 (brief)   10   8
+PSI-25,BASS-II,psi,4 mm thick 2 cm 2ide PMMA slab,solid,0.19,1,,,,,,10  17  14  10  7  5
+PSI-25,BASS-II,psi,5 mm thick PMMA 2 cm wide,solid,0.18,1,,,,,,10  8
+PSI-25,BASS-II,psi,"1/4"" clear rod",solid,0.222,1,,,,,,20  10  5  2  1
+PSI-25,BASS-II,psi,"1/4"" clear rod",solid,0.222,1,,,,,,0
+PSI-25,BASS-II,psi,"1/4"" clear rod",solid,0.18,1,,,,,,5  3
+PSI-25,BASS-II,psi,"1/4"" clear rod",solid,0.18,1,,,,,,5  3  2  1  low
+PSI-25,BASS-II,psi,"3/8""clear rod",solid,0.148,1,,extinguished,,,,5   down to ext
+PSI-25,BASS-II,psi,"1/2"" clear PMMA rod",solid,0.151,1,,,,,,5  10  5   2   0 (49   62   49   44   42)
+PSI-25,BASS-II,psi,"1/2"" clear PMMA rod",solid,0.142,1,,,,,,49   5 cm/s
+PSI-25,BASS-II,psi,"1/4"" clear rod",solid,0.167,1,,,,,,see fan
+PSI-25,BASS-II,psi,"1/4"" clear rod",solid,0.16,1,,,,,,
+PSI-25,BASS-II,psi,"1/4"" clear rod",solid,0.157,1,,,,,,
+PSI-25,BASS-II,psi,"1/4"" clear rod",solid,0.155,1,,,,,,
+PSI-25,BASS-II,psi,"1/4"" clear rod",solid,0.15,1,,,,,,
+PSI-25,BASS-II,psi,"1/4"" clear rod",solid,0.167,1,,,,,,5  2   0   max
+PSI-25,BASS-II,psi,"1/4"" black rod",solid,0.154,1,,extinguished,,,,5   down then blowoff
+PSI-25,BASS-II,psi,"3/8"" clear rod",solid,0.136,1,,,,,,no ign at any flow
+PSI-25,BASS-II,psi,"1/2"" clear PMMA rod",solid,0.159,1,,,,,,49  44  42  41  41  40.5 (5   2   0)
+PSI-25,BASS-II,psi,"1/2"" clear PMMA rod",solid,0.146,1,,,,,,7   4? (49   ?)
+PSI-25,BASS-II,psi,"1/4"" black rod",solid,0.163,1,,extinguished,,,,5 down to ext
+PSI-25,BASS-II,psi,"3/8"" clear rod",solid,0.171,1,,,,,,5  0
+PSI-25,BASS-II,psi,"3/8"" clear rod",solid,0.167,1,,,,,,5   0
+PSI-25,BASS-II,psi,"3/8""clear rod",solid,0.145,1,,,,,,5
+PSI-25,BASS-II,psi,"1/4"" clear rod",solid,0.151,1,,,,,,3   0   11
+PSI-25,BASS-II,psi,"1/4"" clear rod",solid,0.152,1,,,,,,5  2  0  11  2  11  2  0
+PSI-25,BASS-II,psi,"1/4"" clear rod",solid,0.153,1,,extinguished,,,,5 down to ext
+PSI-25,BASS-II,psi,"1/4"" clear rod",solid,0.165,1,,,,,,5   8    incr to max 38.5
+PSI-25,BASS-II,psi,"3/8"" clear rod",solid,0.159,1,,,,,,incr to 28
+PSI-25,BASS-II,psi,"1/2"" clear rod",solid,0.154,1,,,,,,4 incr to 26.5
+PSI-25,BASS-II,psi,"1/4"" black rod",solid,0.177,1,,extinguished,,,,5  2   slow decr to ext
+PSI-25,BASS-II,psi,"1/4"" black rod",solid,0.174,1,,,,,,5   2.5   2 (pot .9   .5   .35.  .33)
+PSI-25,BASS-II,psi,"1/4"" clear rod",solid,0.177,1,,,,,,5   2.5 (1.15   .5   .35   .33. .32   .315   .31   .3)
+PSI-25,BASS-II,psi,1/4 clear rod,solid,0.174,1,,,,,,5   very low (0.85   0.32   0.31   0.305   0.30   0.295)
+PSI-25,BASS-II,psi,"3/8"" black rod",solid,0.185,1,,,,,,5   pots 0.4   0.36   0.32   0.308   .3   off
+PSI-25,BASS-II,psi,"0.5"" black rod",solid,0.193,1,,extinguished,,,,5 down to ext
+PSI-25,BASS-II,psi,"1/4"" black rod",solid,0.189,1,,,,,,5   pots 0.4   0.36   0.32   0.31   off
+PSI-25,BASS-II,psi,"3/8"" black rod",solid,0.164,1,,,,,,5   would not stay lit   10   15 ibid
+PSI-25,BASS-II,psi,"0.5"" black rod",solid,0.176,1,,extinguished,,,,5 down to ext
+PSI-25,BASS-II,psi,"1/4"" black rod",solid,0.17,1,,extinguished,,,,5   pots 0.4   0.36   0.32   0.31   0.30 extinguished
+PSI-25,BASS-II,psi,"3/8"" black rod",solid,0.175,1,,,,,,5   3  2  1   0.5   lower
+PSI-25,BASS-II,psi,"0.5"" black rod",solid,0.207,1,,extinguished,,,,5 down to ext
+PSI-25,BASS-II,psi,"0.5"" black rod",solid,0.206,1,,extinguished,,,,5 down to ext
+PSI-25,BASS-II,psi,1/4 blac rod,solid,0.184,1,,,,,,5   low (.85   .4   .32)
+PSI-25,BASS-II,psi,1/4 black rod,solid,0.18,1,,,,,,5   (0.36)
+PSI-25,BASS-II,psi,"1/4"" black rod",solid,0.182,1,,,,,,5  8  2  low
+PSI-25,BASS-II,psi,"1/4"" black rod",solid,0.168,1,,,,,,5   3   2   22   2   low
+PSI-25,BASS-II,psi,"1/4"" black rod",solid,0.2,1,,,,,,2  0  2  0  etc
+PSI-25,BASS-II,psi,"1/4"" black rod",solid,0.175,1,,,,,,5  8  2  max   0
+PSI-25,BASS-II,psi,"1/4"" black rod",solid,0.19,1,,,,,,2  0  2  0  etc
+PSI-25,BASS-II,psi,1/4 black rod,solid,0.163,1,,,,,,5
+PSI-25,BASS-II,psi,"1/4"" black rod",solid,0.163,1,,,,,,5
+PSI-25,BASS-II,psi,"3/8"" black rod",solid,0.208,1,,extinguished,,,,5   down to ext
+PSI-25,BASS-II,psi,"3/8"" black rod",solid,0.2,1,,extinguished,,,,5 down to ext
+PSI-25,BASS-II,psi,"3/8"" black rod",solid,0.182,1,,,,,,2  0  2  0  etc
+PSI-25,BASS-II,psi,"3/8"" black rod",solid,0.19,1,,,,,,2  0  2  0  etc
+PSI-25,BASS-II,psi,"3/8"" clear rod",solid,0.209,1,,extinguished,,,,5 down to ext
+PSI-25,BASS-II,psi,2 cm SIBAL,solid,0.185,1,,,,,,10
+PSI-25,BASS-II,psi,2 cm SIBAL,solid,0.185,1,,,,,,9   5   4
+PSI-25,BASS-II,psi,4 cm spherical section,solid,0.172,1,,,,,,10
+PSI-25,BASS-II,psi,2 cm SIBAL,solid,0.187,1,,,,,,9  1
+PSI-25,BASS-II,psi,2 cm SIBAL,solid,0.188,1,,,,,,10   2   1
+PSI-25,BASS-II,psi,2 cm SIBAL,solid,0.188,1,,,,,,5  2  1   <1
+PSI-25,BASS-II,psi,4 cm spherical section,solid,0.173,1,,,,,,10   5  3  1   decr
+PSI-25,BASS-II,psi,2 cm SIBAL,solid,0.164,1,,,,,,10
+PSI-25,BASS-II,psi,2 cm SIBAL,solid,0.164,1,,,,,,5
+PSI-25,BASS-II,psi,2 cm SIBAL,solid,0.171,1,,,,,,5
+PSI-25,BASS-II,psi,2 cm SIBAL,solid,0.168,1,,,,,,5
+PSI-25,BASS-II,psi,2 cm SIBAL,solid,0.175,1,,,,,,5  1
+PSI-25,BASS-II,psi,2 cm SIBAL,solid,0.169,1,,,,,,5  3
+PSI-25,BASS-II,psi,2 cm SIBAL,solid,0.187,1,,,,,,9   29
+PSI-25,BASS-II,psi,2 cm SIBAL,solid,0.176,1,,,,,,5  3
+PSI-25,BASS-II,psi,2 cm SIBAL,solid,0.169,1,,,,,,6   53
+PSI-25,BASS-II,psi,2 cm SIBAL,solid,0.174,1,,,,,,5  2
+PSI-25,BASS-II,psi,1 cm SIBAL,solid,0.172,1,,,,,,11
+PSI-25,BASS-II,psi,1 cm SIBAL,solid,0.172,1,,,,,,11   3
+PSI-25,BASS-II,psi,1 cm SIBAL,solid,0.172,1,,,,,,11   max(47)
+PSI-25,BASS-II,psi,1 cm SIBAL,solid,0.171,1,,,,,,10   5
+PSI-25,BASS-II,psi,2 cm Sibal moved igniter,solid,0.172,1,,,,,,10
+PSI-25,BASS-II,psi,1 cm SIBAL top side ign,solid,0.182,1,,,,,,10
+PSI-25,BASS-II,psi,2 cm SIBAL,solid,0.208,1,,,,,,5   2.5
+PSI-25,BASS-II,psi,2 cm SIBAL,solid,0.208,1,,,,,,5   2.5
+PSI-25,BASS-II,psi,1 cm SIBAL,solid,0.207,1,,,,,,5   2
+PSI-25,BASS-II,psi,1 cm SIBAL,solid,0.207,1,,,,,,5
+PSI-25,BASS-II,psi,1 cm SIBAL,solid,0.207,1,,,,,,5
+PSI-25,BASS-II,psi,1 cm SIBAL,solid,0.207,1,,,,,,5   2(?)
+PSI-26,BASS,psi,SIBAL 2 cm,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,PMMA sphere 2 cm,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,PMMA sphere 1 cm,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,SIBAL 2 cm,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,SIBAL 2 cm,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,PMMA sphere 2 cm,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,PMMA sphere 2 cm,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,PMMA sphere 2 cm,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,PMMA sphere 1 cm,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,PMMA sphere 1 cm,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,PMMA sphere 1 cm,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,SIBAL 2 cm,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,SIBAL 1 cm,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,Nomex blend 2 cm,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,PMMA 2 cm,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,PMMA 2 cm,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,PMMA 2 cm,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,PMMA 2 cm,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,PMMA 2 cm,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,PMMA 1 cm,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,PMMA 1 cm,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,PMMA 1 cm,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,PMMA 1 cm,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,Nomex blend 2 cm,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,Nomex blend 2 cm,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,2 cm sphere,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,2 cm sphere,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,2 cm sphere,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,2 cm sphere,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,1 cm sphere,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,1 cm sphere,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,1 cm sphere,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,1 cm sphere,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,2 cm sphere,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,2 cm sphere,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,2 cm sphere,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,2 cm sphere,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,SIBAL 2 cm,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,Nomex III Natural,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,PMMA slab,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,PMMA slab,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,1 cm sphere,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,1 cm sphere,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,ultem sheet,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,SIBAL 2 cm opposed flow,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,SIBAL 2 cm,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,candle,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,candle,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,candle,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,pmma slab,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,pmma slab,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,2 cm sphere wake ign,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,2 cm sphere wake ign,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,2 cm sphere wake ign,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,SIBAL 2 cm,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,SIBAL 2 cm,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,nomex natural III,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,Nomex blend 2 cm,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,ultem sheet,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,pmma sphere,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,PMMA sphere 2 cm,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,PMMA sphere 2 cm,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,PMMA sphere 2 cm,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,PMMA sphere 2 cm,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,PMMA sphere 2 cm,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,SOOT Cleaning,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,SIBAL 1 cm,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,SIBAL 2 cm,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,PMMA sphere 2 cm,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,Japan Wax Candle wake,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,Japan Wax Candle wake,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,Japan Wax Candle wake,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,Japan Wax Candle wake,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,Japan Wax Candle wake,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,Japan Wax Candle wake,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,Japan Wax Candle wake,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,Japan Wax Candle wake,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,PMMA slab,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,PMMA slab,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,paraffin wax slab,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,parrafin wax slab,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,PMMA 2 cm,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,PMMA 2 cm,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,PMMA 2 cm,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,pmma 2 cm,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,pmma 2 cm,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,pmma 2 cm,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,pmma 2 cm,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,pmma 2 cm,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,candle paraffin wake,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,candle paraffin wake,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,pmma 1 cm,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,pmma 1 cm,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,pmma 1 cm,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,candle Japan wax,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,2 cm sphere,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,2 cm sphere,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,2 cm sphere,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,1 cm sphere wake,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,1 cm wake sphere,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,1 cm wake sphere,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,pmma slab opposed,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,pmma slab oppsed,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,2 cm pmma sphere,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,2 cm pmma sphere,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,parrafin wax candle,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,paraffin wax candle,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,candle Japan wax,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,paraffin wax slab,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,2 cm pmma sphere,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,2 cm sphere,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,2 cm sphere,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,2 cm sphere,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,2 cm sphere,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,2 cm sphere,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,2 cm sphere,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,2 cm sphere,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,flat wax slab,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,flat wax slab,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,flat wax slab,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,pmma sphere,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-26,BASS,psi,pmma sphere,solid,0.21,1,,,,,,outcome not recorded in PSI table
+PSI-69,FLEX,psi,Methanol,liquid,0.21,0.997,,disrupted,nitrogen,4.3,,
+PSI-69,FLEX,psi,Methanol,liquid,0.21,1.003,,extinguished,nitrogen,5,,
+PSI-69,FLEX,psi,Methanol,liquid,0.21,1.006,,extinguished,nitrogen,3.2,,
+PSI-69,FLEX,psi,Methanol,liquid,0.21,1,,extinguished,nitrogen,7.64,,
+PSI-69,FLEX,psi,Methanol,liquid,0.21,1,,extinguished,nitrogen,6.34,,
+PSI-69,FLEX,psi,Methanol,liquid,0.21,1,,extinguished,nitrogen,9.6,,
+PSI-69,FLEX,psi,Heptane,liquid,0.21,1.002,,disrupted,nitrogen,5.3,,
+PSI-69,FLEX,psi,Heptane,liquid,0.21,1.003,,disrupted,nitrogen,14.8,,
+PSI-69,FLEX,psi,Heptane,liquid,0.21,1,,disrupted,nitrogen,,,
+PSI-69,FLEX,psi,Methanol,liquid,0.21,3.052,,extinguished,CO2,13.6,,
+PSI-69,FLEX,psi,Methanol,liquid,0.21,3.051,,extinguished,CO2,16.5,,
+PSI-69,FLEX,psi,Heptane,liquid,0.21,3.053,,disrupted,CO2,,,
+PSI-69,FLEX,psi,Methanol,liquid,0.21,2.729,,extinguished,CO2,10.8,,
+PSI-69,FLEX,psi,Methanol,liquid,0.21,2.705,,extinguished,CO2,11.3,,
+PSI-69,FLEX,psi,Methanol,liquid,0.21,2.719,,extinguished,CO2,23.1,,
+PSI-69,FLEX,psi,Methanol,liquid,0.21,2.726,,extinguished,CO2,3.4,,
+PSI-69,FLEX,psi,Methanol,liquid,0.21,2.034,,disrupted,CO2,2.4,,
+PSI-69,FLEX,psi,Heptane,liquid,0.21,2.044,,extinguished,CO2,8.1,,
+PSI-69,FLEX,psi,Heptane,liquid,0.34,0.709,,disrupted,nitrogen,4.2,,
+PSI-69,FLEX,psi,Methanol,liquid,0.34,0.71,,burned out,nitrogen,17.4,,
+PSI-69,FLEX,psi,Methanol,liquid,0.34,0.711,,disrupted,nitrogen,17.8,,
+PSI-69,FLEX,psi,Methanol,liquid,0.34,0.711,,disrupted,nitrogen,18.2,,
+PSI-69,FLEX,psi,Heptane,liquid,0.34,0.713,,disrupted,nitrogen,13.1,,
+PSI-69,FLEX,psi,Heptane,liquid,0.34,0.714,,disrupted,nitrogen,,,
+PSI-69,FLEX,psi,Methanol,liquid,0.3,0.707,,burned out,nitrogen,10.3,,
+PSI-69,FLEX,psi,Methanol,liquid,0.3,0.708,,disrupted,nitrogen,22.2,,
+PSI-69,FLEX,psi,Heptane,liquid,0.3,0.711,,disrupted,nitrogen,23.8,,
+PSI-69,FLEX,psi,Heptane,liquid,0.3,0.71,,disrupted,nitrogen,17.3,,
+PSI-69,FLEX,psi,Methanol,liquid,0.3,1.009,,burned out,nitrogen,10.4,,
+PSI-69,FLEX,psi,Methanol,liquid,0.3,1.012,,extinguished,nitrogen,15.6,,
+PSI-69,FLEX,psi,Heptane,liquid,0.3,1.014,,disrupted,nitrogen,18.4,,
+PSI-69,FLEX,psi,Heptane,liquid,0.3,1.014,,burned out,nitrogen,14,,
+PSI-69,FLEX,psi,Methanol,liquid,0.21,1.006,,extinguished,nitrogen,11.4,,
+PSI-69,FLEX,psi,Methanol,liquid,0.21,1.01,,extinguished,nitrogen,27.3,,
+PSI-69,FLEX,psi,Heptane,liquid,0.21,1.011,,extinguished,nitrogen,8.9,,
+PSI-69,FLEX,psi,Methanol,liquid,0.2,0.709,,extinguished,nitrogen,7.1,,
+PSI-69,FLEX,psi,Methanol,liquid,0.34,0.703,,disrupted,nitrogen,10.7,,
+PSI-69,FLEX,psi,Methanol,liquid,0.34,0.703,,disrupted,nitrogen,15.3,,
+PSI-69,FLEX,psi,Heptane,liquid,0.34,0.704,,disrupted,nitrogen,9.9,,
+PSI-69,FLEX,psi,Methanol,liquid,0.3,0.704,,disrupted,nitrogen,19.2,,
+PSI-69,FLEX,psi,Methanol,liquid,0.3,0.703,,disrupted,nitrogen,14.1,,
+PSI-69,FLEX,psi,Heptane,liquid,0.3,0.704,,disrupted,nitrogen,11.3,,
+PSI-69,FLEX,psi,Heptane,liquid,0.3,0.704,,disrupted,nitrogen,11.4,,
+PSI-69,FLEX,psi,Methanol,liquid,0.3,1.009,,disrupted,nitrogen,16.6,,
+PSI-69,FLEX,psi,Methanol,liquid,0.3,1.011,,extinguished,nitrogen,6.6,,
+PSI-69,FLEX,psi,Methanol,liquid,0.21,1.012,,disrupted,nitrogen,13.1,,
+PSI-69,FLEX,psi,Heptane,liquid,0.21,1.013,,burned out,nitrogen,17.1,,
+PSI-69,FLEX,psi,Methanol,liquid,0.21,1.011,,disrupted,nitrogen,23.5,,
+PSI-69,FLEX,psi,Heptane,liquid,0.21,1.006,,extinguished,nitrogen,8.6,,
+PSI-69,FLEX,psi,Heptane,liquid,0.21,1.013,,extinguished,nitrogen,8.4,,
+PSI-69,FLEX,psi,Heptane,liquid,0.21,1.015,,burned out,nitrogen,8.2,,
+PSI-69,FLEX,psi,Heptane,liquid,0.3,1.015,,disrupted,nitrogen,18.3,,
+PSI-69,FLEX,psi,Heptane,liquid,0.21,1.013,,disrupted,nitrogen,18.5,,
+PSI-69,FLEX,psi,Methanol,liquid,0.2,0.712,,extinguished,nitrogen,29,,
+PSI-69,FLEX,psi,Methanol,liquid,0.2,0.714,,disrupted,nitrogen,20.5,,
+PSI-69,FLEX,psi,Heptane,liquid,0.2,0.716,,burned out,nitrogen,7.9,,
+PSI-69,FLEX,psi,Heptane,liquid,0.2,0.716,,extinguished,nitrogen,6.8,,
+PSI-69,FLEX,psi,Methanol,liquid,0.18,1.017,,extinguished,nitrogen,29.1,,
+PSI-69,FLEX,psi,Methanol,liquid,0.18,1.012,,extinguished,nitrogen,17.7,,
+PSI-69,FLEX,psi,Methanol,liquid,0.18,1.018,,extinguished,nitrogen,23.2,,
+PSI-69,FLEX,psi,Methanol,liquid,0.18,1.019,,extinguished,nitrogen,25.7,,
+PSI-69,FLEX,psi,Heptane,liquid,0.18,1.002,,extinguished,nitrogen,4.8,,
+PSI-69,FLEX,psi,Heptane,liquid,0.18,1.01,,burned out,nitrogen,9.6,,
+PSI-69,FLEX,psi,Heptane,liquid,0.18,1.006,,extinguished,nitrogen,5.5,,
+PSI-69,FLEX,psi,Methanol,liquid,0.15,1.008,,extinguished,nitrogen,24.3,,
+PSI-69,FLEX,psi,Methanol,liquid,0.15,1.009,,extinguished,nitrogen,12.9,,
+PSI-69,FLEX,psi,Methanol,liquid,0.15,1.01,,extinguished,nitrogen,14.4,,
+PSI-69,FLEX,psi,Methanol,liquid,0.15,1.012,,extinguished,nitrogen,10.7,,
+PSI-69,FLEX,psi,Heptane,liquid,0.14,1.009,,burned out,nitrogen,1.3,,
+PSI-69,FLEX,psi,Heptane,liquid,0.15,1.001,,extinguished,nitrogen,1.6,,
+PSI-69,FLEX,psi,Methanol,liquid,0.15,1.011,,extinguished,nitrogen,8.4,,
+PSI-69,FLEX,psi,Heptane,liquid,0.15,1.007,,burned out,nitrogen,2.5,,
+PSI-69,FLEX,psi,Heptane,liquid,0.15,1.001,,extinguished,nitrogen,1.5,,
+PSI-69,FLEX,psi,Heptane,liquid,0.15,1.008,,burned out,nitrogen,2.3,,
+PSI-69,FLEX,psi,Methanol,liquid,0.13,1.014,,extinguished,nitrogen,9.1,,
+PSI-69,FLEX,psi,Methanol,liquid,0.13,1.012,,extinguished,nitrogen,8.9,,
+PSI-69,FLEX,psi,Methanol,liquid,0.14,1.011,,extinguished,nitrogen,8.5,,
+PSI-69,FLEX,psi,Methanol,liquid,0.14,1.008,,extinguished,nitrogen,12.9,,
+PSI-69,FLEX,psi,Heptane,liquid,0.13,1.011,,extinguished,nitrogen,1.5,,
+PSI-69,FLEX,psi,Heptane,liquid,0.13,1.013,,extinguished,nitrogen,1,,
+PSI-69,FLEX,psi,Heptane,liquid,0.13,1.013,,extinguished,nitrogen,1.5,,
+PSI-69,FLEX,psi,Methanol,liquid,0.13,1.006,,extinguished,nitrogen,7.5,,
+PSI-69,FLEX,psi,Methanol,liquid,0.12,1.016,,extinguished,nitrogen,5.45,,
+PSI-69,FLEX,psi,Methanol,liquid,0.12,1.009,,extinguished,nitrogen,10.8,,
+PSI-69,FLEX,psi,Methanol,liquid,0.12,1.015,,extinguished,nitrogen,9.3,,
+PSI-69,FLEX,psi,Methanol,liquid,0.12,1.013,,extinguished,nitrogen,9,,
+PSI-69,FLEX,psi,Methanol,liquid,0.12,1.015,,extinguished,nitrogen,9.3,,
+PSI-69,FLEX,psi,Methanol,liquid,0.25,0.707,,disrupted,CO2,14.8,,
+PSI-69,FLEX,psi,Methanol,liquid,0.25,0.707,,disrupted,CO2,24,,
+PSI-69,FLEX,psi,Methanol,liquid,0.25,0.709,,disrupted,CO2,20.1,,
+PSI-69,FLEX,psi,Methanol,liquid,0.25,0.708,,disrupted,CO2,18,,
+PSI-69,FLEX,psi,Heptane,liquid,0.25,0.706,,disrupted,CO2,21.7,,
+PSI-69,FLEX,psi,Heptane,liquid,0.25,0.707,,disrupted,CO2,8.3,,
+PSI-69,FLEX,psi,Heptane,liquid,0.24,0.702,,extinguished,CO2,10.1,,
+PSI-69,FLEX,psi,Heptane,liquid,0.24,0.703,,extinguished,CO2,8,,
+PSI-69,FLEX,psi,Heptane,liquid,0.24,0.703,,disrupted,CO2,5.2,,
+PSI-69,FLEX,psi,Methanol,liquid,0.23,0.703,,burned out,CO2,26.5,,
+PSI-69,FLEX,psi,Methanol,liquid,0.23,0.707,,extinguished,CO2,22.9,,
+PSI-69,FLEX,psi,Methanol,liquid,0.23,0.704,,extinguished,CO2,33,,
+PSI-69,FLEX,psi,Heptane,liquid,0.23,0.706,,extinguished,CO2,6.1,,
+PSI-69,FLEX,psi,Heptane,liquid,0.23,0.709,,extinguished,CO2,6.5,,
+PSI-69,FLEX,psi,Heptane,liquid,0.21,0.703,,extinguished,CO2,4.2,,
+PSI-69,FLEX,psi,Heptane,liquid,0.21,0.703,,extinguished,CO2,3.2,,
+PSI-69,FLEX,psi,Methanol,liquid,0.23,0.703,,extinguished,CO2,23.2,,
+PSI-69,FLEX,psi,Methanol,liquid,0.23,0.703,,disrupted,CO2,30.7,,
+PSI-69,FLEX,psi,Methanol,liquid,0.23,0.708,,disrupted,CO2,14.1,,
+PSI-69,FLEX,psi,Methanol,liquid,0.23,0.704,,disrupted,CO2,15.1,,
+PSI-69,FLEX,psi,Methanol,liquid,0.23,0.708,,burned out,CO2,24.3,,
+PSI-69,FLEX,psi,Methanol,liquid,0.21,0.706,,extinguished,CO2,,,
+PSI-69,FLEX,psi,Methanol,liquid,0.21,0.707,,extinguished,CO2,13,,
+PSI-69,FLEX,psi,Methanol,liquid,0.21,0.706,,burned out,CO2,16.4,,
+PSI-69,FLEX,psi,Methanol,liquid,0.21,0.698,,burned out,CO2,25.2,,
+PSI-69,FLEX,psi,Methanol,liquid,0.2,0.703,,extinguished,CO2,18.2,,
+PSI-69,FLEX,psi,Methanol,liquid,0.2,,,extinguished,CO2,18.9,,
+PSI-69,FLEX,psi,Methanol,liquid,0.2,0.705,,extinguished,CO2,22.9,,
+PSI-69,FLEX,psi,Methanol,liquid,0.2,0.706,,extinguished,CO2,16.9,,
+PSI-69,FLEX,psi,Heptane,liquid,0.2,0.699,,extinguished,CO2,2.4,,
+PSI-69,FLEX,psi,Heptane,liquid,0.2,0.701,,extinguished,CO2,2.5,,
+PSI-69,FLEX,psi,Heptane,liquid,0.18,0.701,,extinguished,CO2,1.3,,
+PSI-69,FLEX,psi,Heptane,liquid,0.18,0.701,,extinguished,CO2,1.43,,
+PSI-69,FLEX,psi,Methanol,liquid,0.18,0.692,,extinguished,CO2,8,,
+PSI-69,FLEX,psi,Methanol,liquid,0.18,0.699,,extinguished,CO2,13.9,,
+PSI-69,FLEX,psi,Methanol,liquid,0.18,0.7,,extinguished,CO2,8.7,,
+PSI-69,FLEX,psi,Methanol,liquid,0.18,0.701,,extinguished,CO2,2.4,,
+PSI-69,FLEX,psi,Methanol,liquid,0.17,0.707,,extinguished,CO2,5.7,,
+PSI-69,FLEX,psi,Methanol,liquid,0.17,0.705,,extinguished,CO2,11.7,,
+PSI-69,FLEX,psi,Methanol,liquid,0.17,0.706,,extinguished,CO2,11,,
+PSI-69,FLEX,psi,Methanol,liquid,0.17,0.707,,extinguished,CO2,11.5,,
+PSI-69,FLEX,psi,Heptane,liquid,0.17,0.706,,extinguished,CO2,0.55,,
+PSI-69,FLEX,psi,Heptane,liquid,0.17,0.707,,extinguished,CO2,0.6,,
+PSI-69,FLEX,psi,Heptane,liquid,0.24,1.005,,disrupted,CO2,4.9,,
+PSI-69,FLEX,psi,Heptane,liquid,0.24,1.007,,disrupted,CO2,12.4,,
+PSI-69,FLEX,psi,Heptane,liquid,0.24,1.009,,disrupted,CO2,19,,
+PSI-69,FLEX,psi,Heptane,liquid,0.24,1.009,,extinguished,CO2,9.2,,
+PSI-69,FLEX,psi,Heptane,liquid,0.24,1.011,,burned out,CO2,10.8,,
+PSI-69,FLEX,psi,Heptane,liquid,0.24,1.011,,burned out,CO2,17,,
+PSI-69,FLEX,psi,Heptane,liquid,0.24,1.011,,disrupted,CO2,17.5,,
+PSI-69,FLEX,psi,Heptane,liquid,0.24,1.011,,disrupted,CO2,,,
+PSI-69,FLEX,psi,Heptane,liquid,0.24,1.011,,disrupted,CO2,5.4,,
+PSI-69,FLEX,psi,Methanol,liquid,0.15,0.702,,extinguished,CO2,1.3,,
+PSI-69,FLEX,psi,Methanol,liquid,0.15,0.703,,extinguished,CO2,2.3,,
+PSI-69,FLEX,psi,Methanol,liquid,0.15,0.703,,extinguished,CO2,3.4,,
+PSI-69,FLEX,psi,Methanol,liquid,0.15,0.704,,extinguished,CO2,2.7,,
+PSI-69,FLEX,psi,Methanol,liquid,0.2,1.002,,extinguished,CO2,23.8,,
+PSI-69,FLEX,psi,Methanol,liquid,0.2,1.005,,extinguished,CO2,20,,
+PSI-69,FLEX,psi,Methanol,liquid,0.2,1.007,,extinguished,CO2,39.2,,
+PSI-69,FLEX,psi,Methanol,liquid,0.17,0.705,,extinguished,CO2,7.8,,
+PSI-69,FLEX,psi,Heptane,liquid,0.2,1.006,,disrupted,CO2,11.8,,
+PSI-69,FLEX,psi,Heptane,liquid,0.2,1.008,,disrupted,CO2,8.9,,
+PSI-69,FLEX,psi,Heptane,liquid,0.2,1.01,,extinguished,CO2,8,,
+PSI-69,FLEX,psi,Methanol,liquid,0.18,1.003,,burned out,CO2,31.3,,
+PSI-69,FLEX,psi,Methanol,liquid,0.18,1.007,,extinguished,CO2,23.2,,
+PSI-69,FLEX,psi,Methanol,liquid,0.18,1.007,,extinguished,CO2,15.7,,
+PSI-69,FLEX,psi,Heptane,liquid,0.18,1.003,,extinguished,CO2,2.2,,
+PSI-69,FLEX,psi,Heptane,liquid,0.18,1.006,,extinguished,CO2,2.7,,
+PSI-69,FLEX,psi,Heptane,liquid,0.18,1.008,,burned out,CO2,3.2,,
+PSI-69,FLEX,psi,Methanol,liquid,0.16,1.003,,extinguished,CO2,7.6,,
+PSI-69,FLEX,psi,Methanol,liquid,0.16,1.006,,extinguished,CO2,10.1,,
+PSI-69,FLEX,psi,Methanol,liquid,0.16,1.007,,extinguished,CO2,14.9,,
+PSI-69,FLEX,psi,Methanol,liquid,0.16,1.01,,extinguished,CO2,14.8,,
+PSI-69,FLEX,psi,Methanol,liquid,0.15,1.004,,extinguished,CO2,6,,
+PSI-69,FLEX,psi,Methanol,liquid,0.15,1.006,,extinguished,CO2,8.5,,
+PSI-69,FLEX,psi,Methanol,liquid,0.15,1.008,,extinguished,CO2,11.6,,
+PSI-69,FLEX,psi,Methanol,liquid,0.15,1.008,,extinguished,CO2,8.9,,
+PSI-69,FLEX,psi,Heptane,liquid,0.18,1.007,,extinguished,CO2,3.9,,
+PSI-69,FLEX,psi,Methanol,liquid,0.14,1.001,,extinguished,CO2,3.4,,
+PSI-69,FLEX,psi,Methanol,liquid,0.14,1.002,,extinguished,CO2,5.9,,
+PSI-69,FLEX,psi,Methanol,liquid,0.21,1.004,,disrupted,CO2,15.6,,
+PSI-69,FLEX,psi,Methanol,liquid,0.21,1.008,,extinguished,CO2,16.7,,
+PSI-69,FLEX,psi,Methanol,liquid,0.21,1.009,,extinguished,CO2,23.6,,
+PSI-69,FLEX,psi,Heptane,liquid,0.18,1,,extinguished,CO2,2.8,,
+PSI-69,FLEX,psi,Heptane,liquid,0.18,1.003,,extinguished,CO2,4.4,,
+PSI-69,FLEX,psi,Heptane,liquid,0.18,1.003,,disrupted,CO2,3.6,,
+PSI-69,FLEX,psi,Heptane,liquid,0.24,0.7,,disrupted,CO2,11.2,,
+PSI-69,FLEX,psi,Heptane,liquid,0.24,0.7,,disrupted,CO2,15.6,,
+PSI-69,FLEX,psi,Methanol,liquid,0.24,0.706,,extinguished,CO2,38.2,,
+PSI-69,FLEX,psi,Methanol,liquid,0.24,0.707,,extinguished,CO2,14.5,,
+PSI-69,FLEX,psi,Heptane,liquid,0.23,0.702,,extinguished,CO2,8.9,,
+PSI-69,FLEX,psi,Heptane,liquid,0.23,0.703,,disrupted,CO2,7.5,,
+PSI-69,FLEX,psi,Heptane,liquid,0.19,0.998,,extinguished,CO2,4.5,,
+PSI-69,FLEX,psi,Heptane,liquid,0.19,0.999,,extinguished,CO2,7,,
+PSI-69,FLEX,psi,Heptane,liquid,0.19,0.999,,disrupted,CO2,5.1,,
+PSI-69,FLEX,psi,Methanol,liquid,0.23,0.703,,extinguished,CO2,26.2,,
+PSI-69,FLEX,psi,Methanol,liquid,0.23,0.704,,extinguished,CO2,15.8,,
+PSI-69,FLEX,psi,Methanol,liquid,0.23,0.704,,extinguished,CO2,12.7,,
+PSI-69,FLEX,psi,Methanol,liquid,0.23,0.706,,extinguished,CO2,9.2,,
+PSI-69,FLEX,psi,Methanol,liquid,0.19,0.997,,extinguished,CO2,21.8,,
+PSI-69,FLEX,psi,Methanol,liquid,0.19,0.998,,extinguished,CO2,11,,
+PSI-69,FLEX,psi,Methanol,liquid,0.18,1.002,,extinguished,CO2,30.5,,
+PSI-69,FLEX,psi,Methanol,liquid,0.18,1.006,,extinguished,CO2,14,,
+PSI-69,FLEX,psi,Methanol,liquid,0.18,1.007,,extinguished,CO2,5.5,,
+PSI-69,FLEX,psi,Methanol,liquid,0.17,0.999,,extinguished,CO2,21.8,,
+PSI-69,FLEX,psi,Methanol,liquid,0.17,0.999,,extinguished,CO2,15.6,,
+PSI-69,FLEX,psi,Heptane,liquid,0.17,0.989,,extinguished,CO2,1.6,,
+PSI-69,FLEX,psi,Heptane,liquid,0.17,0.99,,extinguished,CO2,1.9,,
+PSI-69,FLEX,psi,Heptane,liquid,0.2,0.998,,extinguished,CO2,8.9,,
+PSI-69,FLEX,psi,Heptane,liquid,0.2,1,,extinguished,CO2,8.1,,
+PSI-69,FLEX,psi,Heptane,liquid,0.2,1,,disrupted,CO2,8.7,,
+PSI-69,FLEX,psi,Methanol,liquid,0.2,0.992,,extinguished,CO2,21,,
+PSI-69,FLEX,psi,Methanol,liquid,0.2,0.995,,extinguished,CO2,11.7,,
+PSI-69,FLEX,psi,Methanol,liquid,0.2,0.996,,extinguished,CO2,10.2,,
+PSI-69,FLEX,psi,Methanol,liquid,0.21,1,,extinguished,nitrogen,19.5,,
+PSI-69,FLEX,psi,Methanol,liquid,0.21,1.002,,extinguished,nitrogen,12.8,,
+PSI-69,FLEX,psi,Heptane,liquid,0.21,0.995,,disrupted,nitrogen,23.9,,
+PSI-69,FLEX,psi,Heptane,liquid,0.21,0.996,,disrupted,nitrogen,24,,
+PSI-69,FLEX,psi,Heptane,liquid,0.21,1,,disrupted,nitrogen,17.1,,
+PSI-69,FLEX,psi,Heptane,liquid,0.21,1.004,,burned out,nitrogen,11.5,,
+PSI-69,FLEX,psi,Heptane,liquid,0.21,1.004,,burned out,nitrogen,12.8,,
+PSI-69,FLEX,psi,Heptane,liquid,0.16,1,,extinguished,nitrogen,3.4,,
+PSI-69,FLEX,psi,Heptane,liquid,0.16,1,,extinguished,nitrogen,,,
+PSI-69,FLEX,psi,Heptane,liquid,0.16,1,,extinguished,nitrogen,4.5,,
+PSI-69,FLEX,psi,Heptane,liquid,0.15,1.005,,extinguished,nitrogen,3.4,,
+PSI-69,FLEX,psi,Heptane,liquid,0.14,1,,extinguished,nitrogen,1.6,,
+PSI-69,FLEX,psi,Heptane,liquid,0.14,1,,extinguished,nitrogen,3.8,,
+PSI-69,FLEX,psi,Methanol,liquid,0.14,0.997,,extinguished,nitrogen,26,,
+PSI-69,FLEX,psi,Methanol,liquid,0.14,0.998,,extinguished,nitrogen,15.6,,
+PSI-69,FLEX,psi,Methanol,liquid,0.13,0.999,,extinguished,nitrogen,9.5,,
+PSI-69,FLEX,psi,Methanol,liquid,0.13,1.001,,extinguished,nitrogen,16.3,,
+PSI-69,FLEX,psi,Methanol,liquid,0.12,1.002,,extinguished,nitrogen,6.9,,
+PSI-69,FLEX,psi,Methanol,liquid,0.12,1.002,,extinguished,nitrogen,7.8,,
+PSI-69,FLEX,psi,Methanol,liquid,0.12,1.005,,extinguished,nitrogen,6,,
+PSI-69,FLEX,psi,Methanol,liquid,0.2,0.999,,extinguished,helium,14.4,,
+PSI-69,FLEX,psi,Methanol,liquid,0.2,0.999,,extinguished,helium,6,,
+PSI-69,FLEX,psi,Heptane,liquid,0.2,0.994,,burned out,helium,9,,
+PSI-69,FLEX,psi,Methanol,liquid,0.19,0.991,,extinguished,helium,12.5,,
+PSI-69,FLEX,psi,Methanol,liquid,0.18,0.999,,extinguished,helium,12.5,,
+PSI-69,FLEX,psi,Methanol,liquid,0.18,1,,extinguished,helium,11.7,,
+PSI-69,FLEX,psi,Heptane,liquid,0.21,1.01,,extinguished,nitrogen,17.5,,
+PSI-69,FLEX,psi,Heptane,liquid,0.21,1.011,,disrupted,nitrogen,10.6,,
+PSI-69,FLEX,psi,Heptane,liquid,0.21,1.012,,extinguished,nitrogen,9.6,,
+PSI-69,FLEX,psi,Heptane,liquid,0.19,0.998,,disrupted,helium,12,,
+PSI-69,FLEX,psi,Heptane,liquid,0.18,1.005,,extinguished,helium,4.1,,
+PSI-69,FLEX,psi,Heptane,liquid,0.18,1.008,,burned out,helium,9.1,,
+PSI-69,FLEX,psi,Heptane,liquid,0.18,1.009,,burned out,helium,8.6,,
+PSI-69,FLEX,psi,Heptane,liquid,0.17,0.999,,extinguished,helium,3.2,,
+PSI-69,FLEX,psi,Heptane,liquid,0.17,0.999,,extinguished,helium,4.5,,
+PSI-69,FLEX,psi,Heptane,liquid,0.17,0.999,,disrupted,helium,1.7,,
+PSI-69,FLEX,psi,Heptane,liquid,0.17,1,,burned out,helium,2.7,,
+PSI-69,FLEX,psi,Methanol,liquid,0.17,0.992,,extinguished,helium,9.1,,
+PSI-69,FLEX,psi,Methanol,liquid,0.17,0.996,,extinguished,helium,13.1,,
+PSI-69,FLEX,psi,Methanol,liquid,0.16,1,,extinguished,helium,7.9,,
+PSI-69,FLEX,psi,Methanol,liquid,0.16,1.001,,extinguished,helium,5,,
+PSI-69,FLEX,psi,Heptane,liquid,0.16,0.997,,extinguished,helium,2.9,,
+PSI-69,FLEX,psi,Methanol,liquid,0.15,0.994,,extinguished,helium,3.6,,
+PSI-69,FLEX,psi,Methanol,liquid,0.15,0.996,,extinguished,helium,4,,
+PSI-69,FLEX,psi,Methanol,liquid,0.14,0.999,,extinguished,helium,1.5,,
+PSI-69,FLEX,psi,Methanol,liquid,0.14,1,,extinguished,helium,1,,
+PSI-69,FLEX,psi,Methanol,liquid,0.13,1.005,,extinguished,helium,0.3,,
+PSI-69,FLEX,psi,Heptane,liquid,0.24,0.703,,extinguished,helium,12.2,,
+PSI-69,FLEX,psi,Heptane,liquid,0.23,0.7,,burned out,helium,11.4,,
+PSI-69,FLEX,psi,Methanol,liquid,0.24,0.703,,extinguished,helium,11.2,,
+PSI-69,FLEX,psi,Methanol,liquid,0.24,0.703,,disrupted,helium,8.1,,
+PSI-69,FLEX,psi,Methanol,liquid,0.23,0.7,,extinguished,helium,8.3,,
+PSI-69,FLEX,psi,Methanol,liquid,0.23,0.7,,disrupted,helium,6.3,,
+PSI-69,FLEX,psi,Methanol,liquid,0.21,0.7,,extinguished,helium,10.4,,
+PSI-69,FLEX,psi,Methanol,liquid,0.21,0.699,,extinguished,helium,12.1,,
+PSI-69,FLEX,psi,Methanol,liquid,0.21,0.699,,extinguished,helium,7.6,,
+PSI-69,FLEX,psi,Heptane,liquid,0.21,0.697,,extinguished,helium,7.5,,
+PSI-69,FLEX,psi,Heptane,liquid,0.21,0.696,,extinguished,helium,11,,
+PSI-69,FLEX,psi,Heptane,liquid,0.2,0.701,,extinguished,helium,4.3,,
+PSI-69,FLEX,psi,Heptane,liquid,0.2,0.7,,extinguished,helium,5.4,,
+PSI-69,FLEX,psi,Methanol,liquid,0.2,0.694,,extinguished,helium,17.4,,
+PSI-69,FLEX,psi,Methanol,liquid,0.2,0.695,,extinguished,helium,10.6,,
+PSI-69,FLEX,psi,Methanol,liquid,0.18,0.701,,extinguished,helium,7.8,,
+PSI-69,FLEX,psi,Methanol,liquid,0.18,0.701,,extinguished,helium,5.9,,
+PSI-69,FLEX,psi,Methanol,liquid,0.18,0.702,,extinguished,helium,2.3,,
+PSI-69,FLEX,psi,Heptane,liquid,0.18,0.695,,extinguished,helium,3.5,,
+PSI-69,FLEX,psi,Heptane,liquid,0.18,0.698,,extinguished,helium,3.5,,
+PSI-69,FLEX,psi,Heptane,liquid,0.17,0.7,,extinguished,helium,1.9,,
+PSI-69,FLEX,psi,Heptane,liquid,0.17,0.701,,burned out,helium,1.4,,
+PSI-69,FLEX,psi,Methanol,liquid,0.17,0.698,,extinguished,helium,4,,
+PSI-69,FLEX,psi,Methanol,liquid,0.17,0.699,,extinguished,helium,2.9,,
+PSI-69,FLEX,psi,Heptane,liquid,0.21,1.006,,extinguished,helium,7.6,,
+PSI-69,FLEX,psi,Heptane,liquid,0.21,1.008,,extinguished,helium,11.7,,
+PSI-39,CFI,psi,C12H26,liquid,0.21,1,,,nitrogen,,,
+PSI-39,CFI,psi,C12H26,liquid,0.21,1,,,nitrogen,,,
+PSI-39,CFI,psi,C12H26,liquid,0.21,1,,,nitrogen,,,
+PSI-39,CFI,psi,C12H26,liquid,0.21,1,,,nitrogen,,,
+PSI-39,CFI,psi,C12H26,liquid,0.21,1,,,nitrogen,,,
+PSI-39,CFI,psi,C12H26,liquid,0.21,1,,,nitrogen,,,
+PSI-39,CFI,psi,C12H26,liquid,0.17,1,,,nitrogen,,,
+PSI-39,CFI,psi,C12H26,liquid,0.17,1,,,nitrogen,,,
+PSI-39,CFI,psi,C12H26,liquid,0.17,1,,,nitrogen,,,
+PSI-39,CFI,psi,C12H26,liquid,0.17,1,,,nitrogen,,,
+PSI-39,CFI,psi,C12H26,liquid,0.21,1,,,nitrogen,,,
+PSI-39,CFI,psi,C12H26,liquid,0.21,1,,,nitrogen,,,
+PSI-39,CFI,psi,C12H26,liquid,0.21,1,,,nitrogen,,,
+PSI-39,CFI,psi,C12H26,liquid,0.21,1,,,nitrogen,,,
+PSI-39,CFI,psi,C12H26,liquid,0.21,1,,,nitrogen,,,
+PSI-39,CFI,psi,C12H26,liquid,0.21,1.25,,,nitrogen,,,
+PSI-39,CFI,psi,C12H26,liquid,0.21,1.25,,,nitrogen,,,
+PSI-39,CFI,psi,C12H26,liquid,0.21,1.25,,,nitrogen,,,
+PSI-39,CFI,psi,C12H26,liquid,0.21,1.25,,,nitrogen,,,
+PSI-39,CFI,psi,C12H26,liquid,0.21,2,,,nitrogen,,,
+PSI-39,CFI,psi,C12H26,liquid,0.21,2,,,nitrogen,,,
+PSI-39,CFI,psi,C12H26,liquid,0.21,2,,,nitrogen,,,
+PSI-39,CFI,psi,[.75]/[.25] C12H26/iso-dodecane,liquid,0.17,1,,,nitrogen,,,
+PSI-39,CFI,psi,[.75]/[.25] C12H26/iso-dodecane,liquid,0.17,1,,,nitrogen,,,
+PSI-39,CFI,psi,[.75]/[.25] C12H26/iso-dodecane,liquid,0.17,1,,,nitrogen,,,
+PSI-39,CFI,psi,[.75]/[.25] C12H26/iso-dodecane,liquid,0.17,1,,,nitrogen,,,
+PSI-39,CFI,psi,[.75]/[.25] C12H26/iso-dodecane,liquid,0.17,1,,,nitrogen,,,
+PSI-39,CFI,psi,[.75]/[.25] C12H26/iso-dodecane,liquid,0.21,1,,,nitrogen,,,
+PSI-39,CFI,psi,[.75]/[.25] C12H26/iso-dodecane,liquid,0.21,1,,,nitrogen,,,
+PSI-39,CFI,psi,[.75]/[.25] C12H26/iso-dodecane,liquid,0.21,1,,,nitrogen,,,
+PSI-39,CFI,psi,[.75]/[.25] C12H26/iso-dodecane,liquid,0.17,1,,,nitrogen,,,
+PSI-39,CFI,psi,[.60]/[.40] C12H26/iso-dodecane,liquid,0.17,1,,,nitrogen,,,
+PSI-39,CFI,psi,[.60]/[.40] C12H26/iso-dodecane,liquid,0.17,1,,,nitrogen,,,
+PSI-39,CFI,psi,[.60]/[.40] C12H26/iso-dodecane,liquid,0.17,1,,,nitrogen,,,
+PSI-39,CFI,psi,[.60]/[.40] C12H26/iso-dodecane,liquid,0.17,1,,,nitrogen,,,
+PSI-39,CFI,psi,[.60]/[.40] C12H26/iso-dodecane,liquid,0.21,1,,,nitrogen,,,
+PSI-39,CFI,psi,[.60]/[.40] C12H26/iso-dodecane,liquid,0.21,1,,,nitrogen,,,
+PSI-39,CFI,psi,[.60]/[.40] C12H26/iso-dodecane,liquid,0.21,1.25,,,nitrogen,,,
+PSI-39,CFI,psi,[.60]/[.40] C12H26/iso-dodecane,liquid,0.21,1.25,,,nitrogen,,,
+PSI-39,CFI,psi,[.60]/[.40] C12H26/iso-dodecane,liquid,0.21,1.25,,,nitrogen,,,
+PSI-39,CFI,psi,[.60]/[.40] C12H26/iso-dodecane,liquid,0.21,1.25,,,nitrogen,,,
+PSI-39,CFI,psi,[.60]/[.40] C12H26/iso-dodecane,liquid,0.21,1.25,,,nitrogen,,,
+PSI-39,CFI,psi,[.60]/[.40] C12H26/iso-dodecane,liquid,0.21,2,,,nitrogen,,,
+PSI-39,CFI,psi,[.60]/[.40] C12H26/iso-dodecane,liquid,0.21,2,,,nitrogen,,,
+PSI-39,CFI,psi,[.60]/[.40] C12H26/iso-dodecane,liquid,0.21,2,,,nitrogen,,,
+PSI-39,CFI,psi,[.60]/[.40] C12H26/iso-dodecane,liquid,0.21,2,,,nitrogen,,,
+PSI-39,CFI,psi,[.60]/[.40] C12H26/iso-dodecane,liquid,0.17,3,,,nitrogen,,,
+PSI-39,CFI,psi,[.60]/[.40] C12H26/iso-dodecane,liquid,0.17,3,,,nitrogen,,,
+PSI-39,CFI,psi,[.60]/[.40] C12H26/iso-dodecane,liquid,0.17,3,,,nitrogen,,,
+PSI-39,CFI,psi,[.60]/[.40] C12H26/iso-dodecane,liquid,0.17,3,,,nitrogen,,,
+PSI-39,CFI,psi,[.60]/[.40] C12H26/iso-dodecane,liquid,0.17,3,,,nitrogen,,,
+PSI-39,CFI,psi,[.60]/[.40] C12H26/iso-dodecane,liquid,0.21,3,,,nitrogen,,,
+PSI-39,CFI,psi,[.60]/[.40] C12H26/iso-dodecane,liquid,0.21,3,,,nitrogen,,,
+PSI-39,CFI,psi,[.60]/[.40] C12H26/iso-dodecane,liquid,0.21,3,,,nitrogen,,,
+PSI-39,CFI,psi,[.60]/[.40] C12H26/iso-dodecane,liquid,0.21,3,,,nitrogen,,,
+PSI-39,CFI,psi,[.75]/[.25] C12H26/iso-dodecane,liquid,0.21,5,,,nitrogen,,,
+PSI-39,CFI,psi,[.60]/[.40] C12H26/iso-dodecane,liquid,0.21,5,,,nitrogen,,,
+PSI-39,CFI,psi,[.60]/[.40] C12H26/iso-dodecane,liquid,0.21,5,,,nitrogen,,,
+PSI-39,CFI,psi,[.60]/[.40] C12H26/iso-dodecane,liquid,0.21,0.75,,,nitrogen,,,
+PSI-39,CFI,psi,[.60]/[.40] C12H26/iso-dodecane,liquid,0.21,0.75,,,nitrogen,,,
+PSI-39,CFI,psi,[.60]/[.40] C12H26/iso-dodecane,liquid,0.21,0.75,,,nitrogen,,,
+PSI-39,CFI,psi,[.60]/[.40] C12H26/iso-dodecane,liquid,0.21,0.75,,,nitrogen,,,
+PSI-39,CFI,psi,[.60]/[.40] C12H26/iso-dodecane,liquid,0.21,0.5,,,nitrogen,,,
+PSI-39,CFI,psi,[.60]/[.40] C12H26/iso-dodecane,liquid,0.21,0.5,,,nitrogen,,,
+PSI-39,CFI,psi,[.60]/[.40] C12H26/iso-dodecane,liquid,0.21,0.5,,,nitrogen,,,
+PSI-39,CFI,psi,[.75]/[.25] C12H26/iso-dodecane,liquid,0.21,1,,,helium,,,
+PSI-39,CFI,psi,[.60]/[.40] C12H26/iso-dodecane,liquid,0.21,1,,,helium,,,
+PSI-39,CFI,psi,[.60]/[.40] C12H26/iso-dodecane,liquid,0.21,1,,,helium,,,
+PSI-39,CFI,psi,[.60]/[.40] C12H26/iso-dodecane,liquid,0.21,1,,,helium,,,
+PSI-39,CFI,psi,[.60]/[.40] C12H26/iso-dodecane,liquid,0.21,1,,,helium,,,
+PSI-39,CFI,psi,[.75]/[.25] C12H26/iso-dodecane,liquid,0.21,3,,,helium,,,
+PSI-39,CFI,psi,[.75]/[.25] C12H26/iso-dodecane,liquid,0.21,3,,,helium,,,
+PSI-39,CFI,psi,[.75]/[.25] C12H26/iso-dodecane,liquid,0.21,3,,,helium,,,
+PSI-39,CFI,psi,[.75]/[.25] C12H26/iso-dodecane,liquid,0.21,3,,,helium,,,
+PSI-39,CFI,psi,[.75]/[.25] C12H26/iso-dodecane,liquid,0.21,3,,,helium,,,
+PSI-39,CFI,psi,[.60]/[.40] C12H26/iso-dodecane,liquid,0.21,1,,,helium,,,
+PSI-39,CFI,psi,[.60]/[.40] C12H26/iso-dodecane,liquid,0.21,1,,,helium,,,
+PSI-39,CFI,psi,[.60]/[.40] C12H26/iso-dodecane,liquid,0.21,1,,,helium,,,
+PSI-39,CFI,psi,[.60]/[.40] C12H26/iso-dodecane,liquid,0.21,1,,,helium,,,
+PSI-39,CFI,psi,[.75]/[.25] C12H26/iso-dodecane,liquid,0.17,1,,,nitrogen,,,
+PSI-39,CFI,psi,[.75]/[.25] C12H26/iso-dodecane,liquid,0.17,1,,,nitrogen,,,
+PSI-39,CFI,psi,[.75]/[.25] C12H26/iso-dodecane,liquid,0.17,1,,,nitrogen,,,
+PSI-39,CFI,psi,[.75]/[.25] C12H26/iso-dodecane,liquid,0.17,1,,,nitrogen,,,
+PSI-39,CFI,psi,[.75]/[.25] C12H26/iso-dodecane,liquid,0.17,1,,,nitrogen,,,
+PSI-39,CFI,psi,[.75]/[.25] C12H26/iso-dodecane,liquid,0.21,1,,,nitrogen,,,
+PSI-39,CFI,psi,[.75]/[.25] C12H26/iso-dodecane,liquid,0.21,1,,,nitrogen,,,
+PSI-39,CFI,psi,[.75]/[.25] C12H26/iso-dodecane,liquid,0.21,1,,,nitrogen,,,
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.2071,1.018,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.2062,1.0163,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.2057,1.0173,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.2049,1.0166,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.2043,1.0166,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.2039,1.0166,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.2035,1.0176,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.2028,1.0207,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.2019,1.0186,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.2014,1.019,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.2009,1.0197,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.2098,1.0054,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.2092,1.0081,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.2086,1.0108,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.208,1.0112,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.2074,1.0105,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.2067,1.0125,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.2061,1.0132,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.2055,1.0146,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.2049,1.0173,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.2044,1.019,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.2038,1.02,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.2032,1.0207,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.2026,1.0217,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.2018,1.0221,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.2011,1.0224,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.2005,1.0227,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.2001,1.0221,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.1998,1.0224,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.1994,1.0214,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.2102,1.0064,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.2095,1.0067,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.2087,1.0084,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.208,1.0091,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.2073,1.0105,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.2066,1.0108,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.2059,1.0122,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.2054,1.0125,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.2049,1.0129,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.2044,1.0118,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.204,1.0112,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.2036,1.0115,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.2032,1.0115,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.2028,1.0118,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.2024,1.0129,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.202,1.0146,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.2016,1.0129,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.2013,1.0132,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.2009,1.0135,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.2005,1.0142,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3969,1.0183,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.39,1.0231,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3838,1.0265,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3788,1.0309,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3732,1.0343,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3787,0.9925,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3756,0.9921,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3734,0.9921,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3982,1.0084,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3971,1.0129,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3955,1.0186,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3926,1.0244,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3889,1.0292,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3863,1.0343,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3828,1.0374,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3801,1.0377,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3711,1.0465,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3704,1.0448,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3656,1.0452,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3617,1.0479,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3583,1.0493,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3003,1.0118,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.294,1.0118,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.389,1.0163,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3879,1.0306,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3797,1.0384,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3769,1.0421,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.375,1.0391,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3707,1.0397,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3734,1.0357,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3704,1.0363,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3685,1.0343,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3659,1.035,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3645,1.035,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3627,1.035,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3609,1.0346,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3943,1.0146,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3866,1.0132,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3813,1.0125,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3786,1.0115,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3739,1.0122,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3695,1.0132,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3789,1.0203,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3721,1.0302,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3654,1.038,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3626,1.0363,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3614,1.0384,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3596,1.0404,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3984,1.264,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3972,1.2738,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.391,1.2694,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3887,1.2674,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3876,1.2636,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3849,1.2653,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3894,1.2534,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3878,1.2585,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.386,1.2548,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.384,1.2571,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3825,1.2595,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3794,1.2612,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3774,1.2612,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3985,1.2653,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3968,1.2674,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3952,1.2697,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3936,1.2738,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3923,1.2782,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3902,1.2813,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3882,1.2827,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3863,1.2844,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.389,1.2813,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3876,1.2837,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3857,1.2806,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3848,1.2885,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3826,1.2932,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3803,1.2973,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3784,1.3041,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3986,1.2636,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3958,1.2701,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3949,1.2704,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.394,1.2755,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3915,1.282,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3909,1.2847,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3901,1.2919,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3877,1.3,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3872,1.3038,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3832,1.3048,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3797,1.3048,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.376,1.3058,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3725,1.3058,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3693,1.3058,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3655,1.3106,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3956,1.2565,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3945,1.2578,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3922,1.2602,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3908,1.2612,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3898,1.2626,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3883,1.2633,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3866,1.264,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3846,1.266,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3831,1.266,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3861,1.2718,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3843,1.2745,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3822,1.2653,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3816,1.2711,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3947,1.0108,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3925,1.0078,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.392,1.0101,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3906,1.0118,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.389,1.0135,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.387,1.0159,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3845,1.018,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.3826,1.0248,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.2994,1.0091,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.2974,1.0108,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.294,1.0149,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.2894,1.0248,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.2099,1.0067,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.209,1.0095,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.2082,1.0112,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.2074,1.0112,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.2068,1.0118,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.2062,1.0129,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.2055,1.0132,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.2045,1.0095,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.2039,1.0101,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.2034,1.0108,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.2029,1.0112,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.2022,1.0115,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.2015,1.0115,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.201,1.0115,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.2006,1.0115,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.2005,1.0142,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.1999,1.0118,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.1997,1.0115,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.1992,1.0139,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.1986,1.0146,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C2H4,gas,0.198,1.0146,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C3H8,gas,0.4,,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C3H8,gas,0.4,,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C3H8,gas,0.4,,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C3H8,gas,0.4,,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C3H8,gas,0.4,,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C3H8,gas,0.4,,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C3H8,gas,0.4,,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C3H8,gas,0.4,,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C3H8,gas,0.4,,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C3H8,gas,0.4,,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C3H8,gas,0.4,,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C3H8,gas,0.4,,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C3H8,gas,0.4,,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C3H8,gas,0.4,,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C3H8,gas,0.4,,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C3H8,gas,0.4,,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C3H8,gas,0.4,,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C3H8,gas,0.4,,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C3H8,gas,0.4,,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,C3H8,gas,0.4,,,burned,,,,normal spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.3708,1.004,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.3713,1.0078,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.2123,1.0482,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.85,0.955,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.85,0.955,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.85,0.956,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.85,0.956,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.85,0.9564,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.4019,0.9564,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.85,1.0044,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.85,1.0061,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.5649,1.0091,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.5653,1.0108,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.3554,1.0122,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.3559,1.0129,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.2898,1.0159,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.2914,1.0163,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.294,1.0169,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.2912,1.019,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.2949,1.0193,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.85,1.0088,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.4694,1.0166,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.85,0.426,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.85,0.428,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.2123,0.4287,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.2529,0.4304,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.3454,1.0057,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.2623,1.0064,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.2125,1.0142,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,,1.0238,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,,1.0306,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,,1.0394,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.5005,1.0442,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.502,0.5066,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.3197,0.509,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.2124,0.5151,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.212,0.5206,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.85,1.0064,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.85,1.0088,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.4334,1.0112,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.4338,1.0146,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.27,1.0169,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.2704,1.019,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.85,1.0057,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.85,1.0061,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.85,1.0071,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.85,1.0064,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.85,1.0084,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.85,1.0071,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.5696,1.0095,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.572,1.0105,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.572,1.0115,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.3642,1.0132,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.3662,1.0125,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.4347,1.0054,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.2711,1.0064,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.85,1.0132,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.85,1.0033,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.85,1.0044,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.5687,1.0057,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.4557,1.0061,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.3654,1.0071,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.85,1.0047,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.85,1.0067,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.85,1.0074,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.4971,1.0091,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.3182,1.0139,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.85,1.0159,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.461,1.0238,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.85,1.0057,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.85,1.0078,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.85,1.0081,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.6445,1.0101,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.412,1.0101,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.2563,1.0122,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,,1.018,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,,1.0217,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.85,0.5025,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.85,0.5039,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.6439,0.5042,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.4116,0.5052,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.2561,0.5073,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.3274,0.5083,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.4133,0.5097,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.85,0.511,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,,0.5127,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,,0.5161,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.85,3.0049,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.85,3.0059,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.85,3.0073,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,,3.0046,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.85,3.008,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.85,3.0093,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.85,3.01,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.4913,3.0148,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.85,3.0182,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.85,3.0059,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.85,3.0059,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.85,3.0059,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.85,3.0066,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,,3.0053,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.4981,3.008,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.3186,3.0083,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.85,1.9774,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.85,1.9795,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.5691,1.9801,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.4559,1.9808,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.4553,1.9801,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.3648,1.9829,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.2906,1.9835,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.85,1.9989,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.85,0.5046,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.85,0.508,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.85,0.5103,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.85,0.5117,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.85,0.5127,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.85,0.5148,,burned,,,,inverse spherical flame
+PSI-10,ACME/Flame Design,psi,Ethylene (C2H4),gas,0.85,0.5151,,burned,,,,inverse spherical flame
+PSI-159,ACME CFI-G,psi,ethane,gas,0.3939,0.932,,self-extinguished,,50,,normal flame; 
+PSI-159,ACME CFI-G,psi,ethane,gas,0.3898,0.932,,self-extinguished,,43,,normal flame; 
+PSI-159,ACME CFI-G,psi,ethane,gas,0.3863,0.932,,self-extinguished,,42,,normal flame; hit burner T limit
+PSI-159,ACME CFI-G,psi,ethane,gas,0.3829,0.932,,burned,,61,,normal flame; FC=flow cut
+PSI-159,ACME CFI-G,psi,ethane,gas,0.3804,0.932,,burned,,28,,normal flame; Lowest flow rate for ignition
+PSI-159,ACME CFI-G,psi,ethane,gas,0.3799,0.932,,self-extinguished,,42,,normal flame; 
+PSI-159,ACME CFI-G,psi,ethane,gas,0.3761,0.932,,burned,,62,,normal flame; 
+PSI-159,ACME CFI-G,psi,ethane,gas,0.3734,0.932,,self-extinguished,,37,,normal flame; 
+PSI-159,ACME CFI-G,psi,ethane,gas,0.3696,0.932,,burned,,98,,normal flame; 
+PSI-159,ACME CFI-G,psi,ethane,gas,0.3645,0.932,,burned,,127,,normal flame; 
+PSI-159,ACME CFI-G,psi,ethane,gas,0.2101,1,,self-extinguished,,13,,normal flame; 
+PSI-159,ACME CFI-G,psi,ethane,gas,0.2096,1,,self-extinguished,,9,,normal flame; 
+PSI-159,ACME CFI-G,psi,ethane,gas,0.1802,1,,self-extinguished,,7,,normal flame; 
+PSI-159,ACME CFI-G,psi,ethane,gas,0.1797,1,,self-extinguished,,8,,normal flame; 
+PSI-159,ACME CFI-G,psi,50% butane,gas,0.3957,1,,self-extinguished,,40,,normal flame; Manually stopped the flow. No cool flame detected.
+PSI-159,ACME CFI-G,psi,50% butane,gas,0.393,1,,self-extinguished,,41,,normal flame; Extinction detected. Fuel flow stopped in 6 sec after PMT dropped to 0.
+PSI-159,ACME CFI-G,psi,50% butane,gas,0.3905,1,,self-extinguished,,38,,normal flame; 
+PSI-159,ACME CFI-G,psi,50% butane,gas,0.3881,1,,burned,,63,,normal flame; 
+PSI-159,ACME CFI-G,psi,50% butane,gas,0.3862,1,,self-extinguished,,82,,normal flame; 
+PSI-159,ACME CFI-G,psi,50% butane,gas,0.3825,1,,no ignition,,0,,normal flame; Igniter voltage: 2V and 2.5V for 10 sec each. No ignition.Retracted too early.
+PSI-159,ACME CFI-G,psi,50% butane,gas,0.3825,1,,burned,,43,,normal flame; Igniter voltage: 2.25V and 2.75V for 10 sec each. No ignition.
+PSI-159,ACME CFI-G,psi,50% butane,gas,0.3812,1,,no ignition,,0,,normal flame; Igniter voltage: 2V and 2.5V for 10 sec each. No ignition. PMT2 gain 0.04V.
+PSI-159,ACME CFI-G,psi,50% butane,gas,0.3812,1,,burned,,18,,normal flame; Igniter voltage: 2.1V and 2.6V for 10 sec each. Hot flame.
+PSI-159,ACME CFI-G,psi,50% butane,gas,0.3807,1,,no ignition,,0,,normal flame; Igniter voltage: 2V and 2.5V for 10 sec and 20 sec respectively.
+PSI-159,ACME CFI-G,psi,50% butane,gas,0.2341,1,,self-extinguished,,8,,normal flame; 
+PSI-159,ACME CFI-G,psi,50% butane,gas,0.2336,1,,self-extinguished,,14,,normal flame; may have intensified images
+PSI-159,ACME CFI-G,psi,50% butane,gas,0.2333,1,,no ignition,,0,,normal flame; Igniter voltage: 2V and 2.5V for 10 sec and 20 sec respectively.
+PSI-159,ACME CFI-G,psi,50% butane,gas,0.2333,1,,no ignition,,0,,normal flame; Igniter voltage: 2.1V and 2.6V for 10 sec and 20 sec respectively.
+PSI-159,ACME CFI-G,psi,50% butane,gas,0.2333,1,,no ignition,,0,,normal flame; Igniter voltage: 2.2V and 2.7V for 10 sec and 20 sec respectively.
+PSI-159,ACME CFI-G,psi,50% butane,gas,0.2333,1,,no ignition,,0,,normal flame; Igniter voltage: 2.4V and 2.9V for 10 sec and 20 sec respectively.
+PSI-159,ACME CFI-G,psi,50% butane,gas,0.3926,0.5,,self-extinguished,,60,,normal flame; hot ig
+PSI-159,ACME CFI-G,psi,50% butane,gas,0.3846,0.5,,self-extinguished,,62,,normal flame; 
+PSI-159,ACME CFI-G,psi,50% butane,gas,0.3772,0.5,,self-extinguished,,63,,normal flame; 
+PSI-159,ACME CFI-G,psi,50% butane,gas,0.3693,0.5,,self-extinguished,,120,,normal flame; 
+PSI-159,ACME CFI-G,psi,50% butane,gas,0.3585,0.5,,burned,,72,,normal flame; hit T limit
+PSI-159,ACME CFI-G,psi,50% butane,gas,0.3542,0.5,,no ignition,,,,normal flame; direct cool - no hot ignition
+PSI-159,ACME CFI-G,psi,50% butane,gas,0.3542,0.5,,burned,,13,,normal flame; hot flame
+PSI-159,ACME CFI-G,psi,50% butane,gas,0.3538,0.5,,burned,,22,,normal flame; hot flame
+PSI-159,ACME CFI-G,psi,50% butane,gas,0.3529,0.5,,no ignition,,,,normal flame; direct cool - no hot ignition
+PSI-159,ACME CFI-G,psi,50% butane,gas,0.2097,0.5,,self-extinguished,,20,,"normal flame; hot flame, the igniter stayed in the flame longer than others."
+PSI-159,ACME CFI-G,psi,50% butane,gas,0.2086,0.5,,self-extinguished,,20,,"normal flame; hot flame, the igniter stayed in the flame longer than others."
+PSI-159,ACME CFI-G,psi,50% butane,gas,0.2075,0.5,,self-extinguished,,14,,normal flame; hot flame
+PSI-159,ACME CFI-G,psi,50% butane,gas,0.2067,0.5,,no ignition,,,,normal flame; 
+PSI-159,ACME CFI-G,psi,50% butane,gas,0.2067,0.5,,no ignition,,,,normal flame; 
+PSI-159,ACME CFI-G,psi,propane,gas,0.3954,0.932,,burned,,43,,normal flame; 1 bottle 100% propane
+PSI-159,ACME CFI-G,psi,propane,gas,0.394,0.932,,self-extinguished,,44,,normal flame; 
+PSI-159,ACME CFI-G,psi,propane,gas,0.3913,0.932,,self-extinguished,,95,,normal flame; 
+PSI-159,ACME CFI-G,psi,propane,gas,0.3868,0.932,,burned,,185,,normal flame; 
+PSI-159,ACME CFI-G,psi,propane,gas,0.3795,0.932,,self-extinguished,,24,,normal flame; 
+PSI-159,ACME CFI-G,psi,propane,gas,0.3777,0.932,,burned,,29,,normal flame; 
+PSI-159,ACME CFI-G,psi,propane,gas,0.3771,0.932,,burned,,29,,normal flame; 
+PSI-159,ACME CFI-G,psi,propane,gas,0.3765,0.932,,self-extinguished,,259,,normal flame; 
+PSI-159,ACME CFI-G,psi,propane,gas,0.3664,0.932,,no ignition,,0,,normal flame; 
+PSI-159,ACME CFI-G,psi,propane,gas,0.3664,0.932,,no ignition,,0,,normal flame; 
+PSI-159,ACME CFI-G,psi,propane,gas,0.3664,0.932,,no ignition,,0,,normal flame; 
+PSI-159,ACME CFI-G,psi,propane,gas,0.3664,0.932,,no ignition,,0,,normal flame; 
+PSI-159,ACME CFI-G,psi,propane,gas,0.2125,1,,no ignition,,0,,normal flame; 
+PSI-159,ACME CFI-G,psi,propane,gas,0.2125,1,,self-extinguished,,8,,normal flame; 
+PSI-159,ACME CFI-G,psi,propane,gas,0.2122,1,,self-extinguished,,8,,normal flame; 
+PSI-159,ACME CFI-G,psi,propane,gas,0.212,1,,self-extinguished,,10,,normal flame; 
+PSI-159,ACME CFI-G,psi,propane,gas,0.2118,1,,no ignition,,0,,normal flame; 
+PSI-159,ACME CFI-G,psi,propane,gas,0.2118,1,,self-extinguished,,12,,normal flame; 
+PSI-159,ACME CFI-G,psi,propane,gas,0.2116,1,,self-extinguished,,11,,normal flame; 
+PSI-159,ACME CFI-G,psi,propane,gas,0.2114,1,,no ignition,,0,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% butane,gas,0.3945,1,,no ignition,,0,,"normal flame; 1 bottle 1 day, 30% butane, 1 timer reset"
+PSI-159,ACME CFI-G,psi,30% butane,gas,0.3945,1,,self-extinguished,,8,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% butane,gas,0.3941,1,,no ignition,,0,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% butane,gas,0.3941,1,,no ignition,,0,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% butane,gas,0.3941,1,,no ignition,,0,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% butane,gas,0.3941,1,,no ignition,,0,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% butane,gas,0.3941,1,,no ignition,,0,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% butane,gas,0.3941,1,,no ignition,,0,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% butane,gas,0.3941,1,,no ignition,,0,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% butane,gas,0.3941,1,,no ignition,,0,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% butane,gas,0.3941,1,,no ignition,,0,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% butane,gas,0.3941,1,,no ignition,,0,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% butane,gas,0.3941,1,,no ignition,,0,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% butane,gas,0.3941,1,,no ignition,,0,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% butane,gas,0.3941,1,,no ignition,,0,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% butane,gas,0.3941,1,,self-extinguished,,35,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% butane,gas,0.3892,1,,self-extinguished,,17,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% butane,gas,0.3844,1,,burned,,125,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% butane,gas,0.2111,1,,self-extinguished,,1,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% butane,gas,0.2111,1,,self-extinguished,,1,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% butane,gas,0.211,1,,no ignition,,0,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% butane,gas,0.211,1,,no ignition,,0,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% butane,gas,0.211,1,,no ignition,,0,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% butane,gas,0.211,1,,no ignition,,0,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% propane,gas,0.2107,2,,self-extinguished,,1,,"normal flame; 1 bottle 2 days, 30% propane, no timer resets through day 10"
+PSI-159,ACME CFI-G,psi,30% propane,gas,0.2107,2,,self-extinguished,,1,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% propane,gas,0.2107,2,,no ignition,,0,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% propane,gas,0.2107,2,,no ignition,,0,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% propane,gas,0.2107,2,,self-extinguished,,1,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% propane,gas,0.2106,2,,no ignition,,0,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% propane,gas,0.2106,2,,no ignition,,0,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% propane,gas,0.2106,2,,no ignition,,0,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% propane,gas,0.2106,2,,self-extinguished,,1,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% propane,gas,0.2106,2,,self-extinguished,,6,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% propane,gas,0.2105,2,,self-extinguished,,7,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% propane,gas,0.2102,2,,self-extinguished,,5,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% propane,gas,0.2167,3,,no ignition,,0,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% propane,gas,0.2167,3,,self-extinguished,,1,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% propane,gas,0.2167,3,,self-extinguished,,1,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% propane,gas,0.2167,3,,no ignition,,0,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% propane,gas,0.2167,3,,no ignition,,0,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% propane,gas,0.2167,3,,self-extinguished,,1,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% propane,gas,0.2167,3,,self-extinguished,,1,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% propane,gas,0.2167,3,,self-extinguished,,6,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% propane,gas,0.2166,3,,self-extinguished,,6,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% propane,gas,0.2164,3,,self-extinguished,,5,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% propane,gas,0.2164,3,,self-extinguished,,5,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% propane,gas,0.2164,3,,no ignition,,0,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% propane,gas,0.3996,1,,self-extinguished,,19,,normal flame; same bottle
+PSI-159,ACME CFI-G,psi,30% propane,gas,0.3973,1,,self-extinguished,,39,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% propane,gas,0.3948,1,,self-extinguished,,124,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% propane,gas,0.3895,1,,burned,,127,,normal flame; Irregular Oscillation
+PSI-159,ACME CFI-G,psi,30% propane,gas,0.3712,1,,burned,,147,,normal flame; Irregular Oscillation
+PSI-159,ACME CFI-G,psi,30% propane,gas,0.3575,1,,self-extinguished,,35,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% propane,gas,0.3557,1,,self-extinguished,,44,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% propane,gas,0.3537,1,,self-extinguished,,22,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% propane,gas,0.3524,1,,self-extinguished,,33,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% propane,gas,0.21,1,,self-extinguished,,8,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% propane,gas,0.2091,1,,self-extinguished,,11,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% propane,gas,0.2089,1,,self-extinguished,,8,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% ethane,gas,0.3887,0.5,,self-extinguished,,59,,"normal flame; 1  bottle, 2 days, 30% C2H6, timer reset"
+PSI-159,ACME CFI-G,psi,30% ethane,gas,0.3759,0.5,,self-extinguished,,88,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% ethane,gas,0.3639,0.5,,self-extinguished,,258,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% ethane,gas,0.3408,0.5,,self-extinguished,,44,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% ethane,gas,0.3349,0.5,,burned,,56,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% ethane,gas,0.3324,0.5,,burned,,274,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% ethane,gas,0.3985,2,,self-extinguished,,34,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% ethane,gas,0.3966,2,,self-extinguished,,51,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% ethane,gas,0.3948,2,,self-extinguished,,123,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% ethane,gas,0.392,2,,self-extinguished,,131,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% ethane,gas,0.3889,2,,burned,,276,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% ethane,gas,0.3842,2,,burned,,49,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% ethane,gas,0.3836,2,,self-extinguished,,44,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% ethane,gas,0.3821,2,,burned,,61,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% ethane,gas,0.3997,1,,self-extinguished,,43,,"normal flame; same bottle, will get a timer reset"
+PSI-159,ACME CFI-G,psi,30% ethane,gas,0.395,1,,self-extinguished,,71,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% ethane,gas,0.39,1,,self-extinguished,,232,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% ethane,gas,0.3793,1,,self-extinguished,,158,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% ethane,gas,0.3721,1,,self-extinguished,,304,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% ethane,gas,0.21,1,,self-extinguished,,19,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% ethane,gas,0.2096,1,,self-extinguished,,11,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% ethane,gas,0.2093,1,,self-extinguished,,9,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% ethane,gas,0.2089,1,,self-extinguished,,9,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% ethane,gas,0.2084,1,,self-extinguished,,9,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% ethane,gas,0.2075,1,,self-extinguished,,16,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% ethane,gas,0.2072,1,,no ignition,,0,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% ethane,gas,0.2072,1,,self-extinguished,,10,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% butane,gas,0.3886,0.5,,self-extinguished,,21,,"normal flame; 1 bottle 1 day, 30% butane, 3 hour gap if we want a timer reset?"
+PSI-159,ACME CFI-G,psi,30% butane,gas,0.3832,0.5,,self-extinguished,,29,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% butane,gas,0.3785,0.5,,self-extinguished,,54,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% butane,gas,0.3721,0.5,,self-extinguished,,210,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% butane,gas,0.3554,0.5,,self-extinguished,,109,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% butane,gas,0.3985,2,,self-extinguished,,30,,normal flame; Irregular Oscillation
+PSI-159,ACME CFI-G,psi,30% butane,gas,0.3965,2,,self-extinguished,,29,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% butane,gas,0.3954,2,,self-extinguished,,35,,normal flame; Cool flame!
+PSI-159,ACME CFI-G,psi,30% butane,gas,0.3943,2,,self-extinguished,,90,,normal flame; Cool flame!
+PSI-159,ACME CFI-G,psi,30% butane,gas,0.3925,2,,self-extinguished,,83,,normal flame; Cool flame!
+PSI-159,ACME CFI-G,psi,30% butane,gas,0.3908,2,,self-extinguished,,40,,normal flame; Cool flame!
+PSI-159,ACME CFI-G,psi,30% butane,gas,0.3896,2,,burned,,34,,"normal flame; Hit the burner temp limit, terminated."
+PSI-159,ACME CFI-G,psi,30% butane,gas,0.3893,2,,self-extinguished,,251,,normal flame; Cool flame!
+PSI-159,ACME CFI-G,psi,30% butane,gas,0.3855,2,,burned,,24,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% butane,gas,0.3848,2,,burned,,23,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% butane,gas,0.3841,2,,burned,,35,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% butane,gas,0.3993,2,,burned,,167,,normal flame; bonus day after inverse tests
+PSI-159,ACME CFI-G,psi,30% butane,gas,0.3942,2,,burned,,246,,"normal flame; 5 transitions from hot to cool, 6 hot and 5 cool flames"
+PSI-159,ACME CFI-G,psi,30% butane,gas,0.3893,2,,self-extinguished,,27,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% butane,gas,0.3883,2,,self-extinguished,,32,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% butane,gas,0.3872,2,,self-extinguished,,35,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% butane,gas,0.3862,2,,burned,,158,,normal flame; Hit the burner temperature limit
+PSI-159,ACME CFI-G,psi,30% butane,gas,0.3978,1,,self-extinguished,,47,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% butane,gas,0.3949,1,,self-extinguished,,161,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% butane,gas,0.3885,1,,self-extinguished,,60,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% butane,gas,0.3854,1,,burned,,80,,normal flame; Hit the burner temperature limit
+PSI-159,ACME CFI-G,psi,30% butane,gas,0.3827,1,,self-extinguished,,27,,normal flame; 
+PSI-159,ACME CFI-G,psi,30% butane,gas,0.3808,1,,self-extinguished,,83,,normal flame; 
+PSI-159,ACME CFI-G,psi,ethane,gas,0.21,1.086,,no ignition,,0,,inverse flame; Failed to ignite
+PSI-159,ACME CFI-G,psi,ethane,gas,0.21,1.086,,burned,,35,,inverse flame; 
+PSI-159,ACME CFI-G,psi,ethane,gas,0.15,1.089,,burned,,36,,inverse flame; Not spherical shape
+PSI-159,ACME CFI-G,psi,ethane,gas,0.12,1.089,,no ignition,,0,,inverse flame; Not ignited
+PSI-159,ACME CFI-G,psi,ethane,gas,0.135,1.089,,self-extinguished,,1,,inverse flame; Not lasted long
+PSI-159,ACME CFI-G,psi,ethane,gas,0.15,1.089,,burned,,66,,inverse flame; 
+PSI-159,ACME CFI-G,psi,ethane,gas,0.15,1.089,,self-extinguished,,1,,inverse flame; A flash and gone
+PSI-159,ACME CFI-G,psi,ethane,gas,0.15,1.089,,self-extinguished,,1,,inverse flame; Not lasted long
+PSI-159,ACME CFI-G,psi,ethane,gas,0.15,1.089,,self-extinguished,,1,,inverse flame; Not lasted long
+PSI-159,ACME CFI-G,psi,ethane,gas,0.15,1.089,,burned,,66,,inverse flame; Repeat of F2
+PSI-159,ACME CFI-G,psi,ethane,gas,0.15,0.489,,self-extinguished,,1,,inverse flame; Not lasted long
+PSI-159,ACME CFI-G,psi,ethane,gas,0.21,0.489,,self-extinguished,,1,,inverse flame; Not lasted long
+PSI-159,ACME CFI-G,psi,ethane,gas,0.21,0.489,,burned,,63,,inverse flame; 
+PSI-159,ACME CFI-G,psi,ethane,gas,0.3,0.489,,self-extinguished,,1,,inverse flame; Not lasted long
+PSI-159,ACME CFI-G,psi,ethane,gas,0.3,0.489,,burned,,66,,inverse flame; 
+PSI-159,ACME CFI-G,psi,ethane,gas,0.3,0.489,,burned,,64,,inverse flame; 
+PSI-159,ACME CFI-G,psi,ethane,gas,0.85,2.178,,no ignition,,0,,inverse flame; No ignition
+PSI-159,ACME CFI-G,psi,ethane,gas,0.85,2.178,,self-extinguished,,2,,"inverse flame; Ignited, but lasted short."
+PSI-159,ACME CFI-G,psi,ethane,gas,0.85,2.178,,self-extinguished,,3.5,,inverse flame; 
+PSI-159,ACME CFI-G,psi,ethane,gas,0.85,2.178,,self-extinguished,,5,,inverse flame; 
+PSI-159,ACME CFI-G,psi,ethane,gas,0.85,2.178,,self-extinguished,,28,,inverse flame; 
+PSI-159,ACME CFI-G,psi,ethane,gas,0.85,2.178,,self-extinguished,,16,,inverse flame; 
+PSI-159,ACME CFI-G,psi,ethane,gas,0.85,2.178,,burned,,66,,inverse flame; Flow timed out
+PSI-159,ACME CFI-G,psi,ethane,gas,0.85,2.178,,self-extinguished,,41,,inverse flame; 
+PSI-159,ACME CFI-G,psi,ethane,gas,0.85,2.178,,self-extinguished,,53,,inverse flame; 
+PSI-159,ACME CFI-G,psi,ethane,gas,0.85,1.089,,self-extinguished,,55,,inverse flame; 
+PSI-159,ACME CFI-G,psi,ethane,gas,0.85,1.089,,self-extinguished,,21,,inverse flame; 
+PSI-159,ACME CFI-G,psi,ethane,gas,0.85,1.089,,self-extinguished,,50,,inverse flame; 
+PSI-159,ACME CFI-G,psi,ethane,gas,0.85,0.544,,burned,,26,,"inverse flame; Burner T limit, most images lost"
+PSI-159,ACME CFI-G,psi,ethane,gas,0.85,0.544,,no ignition,,0,,inverse flame; Aborted
+PSI-159,ACME CFI-G,psi,ethane,gas,0.85,0.544,,burned,,67,,inverse flame; 
+PSI-159,ACME CFI-G,psi,ethane,gas,0.85,0.544,,burned,,136,,inverse flame; 
+PSI-159,ACME CFI-G,psi,ethane,gas,0.85,0.544,,burned,,66,,inverse flame; 
+PSI-159,ACME CFI-G,psi,ethane,gas,0.5,0.544,,burned,,66,,inverse flame; 
+PSI-159,ACME CFI-G,psi,ethane,gas,0.3,0.544,,burned,,66,,inverse flame; 
+PSI-159,ACME CFI-G,psi,ethane,gas,0.21,0.544,,burned,,66,,inverse flame; Not round shape
+PSI-159,ACME CFI-G,psi,ethane,gas,0.21,0.544,,burned,,66,,inverse flame; 
+PSI-159,ACME CFI-G,psi,ethane,gas,0.21,0.544,,burned,,66,,inverse flame; 
+PSI-159,ACME CFI-G,psi,ethane,gas,0.85,0.544,,burned,,48,,inverse flame; 
+PSI-159,ACME CFI-G,psi,ethane,gas,0.18,0.544,,burned,,26,,inverse flame; Timed out
+PSI-159,ACME CFI-G,psi,ethane,gas,0.85,3.267,,self-extinguished,,17,,inverse flame; 
+PSI-159,ACME CFI-G,psi,ethane,gas,0.85,3.267,,self-extinguished,,15,,inverse flame; 
+PSI-159,ACME CFI-G,psi,ethane,gas,0.85,3.267,,self-extinguished,,15,,inverse flame; 
+PSI-159,ACME CFI-G,psi,ethane,gas,0.85,3.267,,self-extinguished,,36,,inverse flame; 
+PSI-159,ACME CFI-G,psi,ethane,gas,0.85,3.267,,self-extinguished,,1,,inverse flame; 
+PSI-159,ACME CFI-G,psi,ethane,gas,0.85,3.267,,burned,,66,,inverse flame; 
+PSI-159,ACME CFI-G,psi,ethane,gas,0.85,3.267,,self-extinguished,,25,,inverse flame; 
+PSI-159,ACME CFI-G,psi,ethane,gas,0.5,3.267,,self-extinguished,,12,,inverse flame; 
+PSI-159,ACME CFI-G,psi,ethane,gas,0.21,3.267,,burned,,68,,inverse flame; 
+PSI-159,ACME CFI-G,psi,ethane,gas,0.85,1.089,,self-extinguished,,20,,inverse flame; 
+PSI-159,ACME CFI-G,psi,ethane,gas,0.85,1.089,,self-extinguished,,18,,inverse flame; 
+PSI-159,ACME CFI-G,psi,ethane,gas,0.5,1.089,,self-extinguished,,19,,inverse flame; 
+PSI-159,ACME CFI-G,psi,ethane,gas,0.21,1.089,,burned,,66,,inverse flame; 
+PSI-159,ACME CFI-G,psi,propane,gas,0.85,3.267,,self-extinguished,,10,,inverse flame; 
+PSI-159,ACME CFI-G,psi,propane,gas,0.85,3.267,,self-extinguished,,16,,inverse flame; 
+PSI-159,ACME CFI-G,psi,propane,gas,0.85,3.267,,self-extinguished,,18,,inverse flame; 
+PSI-159,ACME CFI-G,psi,propane,gas,0.85,3.267,,self-extinguished,,13,,inverse flame; 
+PSI-159,ACME CFI-G,psi,propane,gas,0.85,3.267,,self-extinguished,,3,,inverse flame; 
+PSI-159,ACME CFI-G,psi,propane,gas,0.85,3.267,,self-extinguished,,17,,inverse flame; 
+PSI-159,ACME CFI-G,psi,propane,gas,0.5,3.267,,self-extinguished,,6,,inverse flame; 
+PSI-159,ACME CFI-G,psi,propane,gas,0.5,3.267,,self-extinguished,,8,,inverse flame; 
+PSI-159,ACME CFI-G,psi,propane,gas,0.21,3.267,,self-extinguished,,1,,inverse flame; 
+PSI-159,ACME CFI-G,psi,propane,gas,0.21,3.267,,no ignition,,0,,inverse flame; No ignition
+PSI-159,ACME CFI-G,psi,propane,gas,0.85,2.178,,self-extinguished,,8,,inverse flame; 
+PSI-159,ACME CFI-G,psi,propane,gas,0.85,2.178,,self-extinguished,,11,,inverse flame; 
+PSI-159,ACME CFI-G,psi,propane,gas,0.85,2.178,,self-extinguished,,12,,inverse flame; 
+PSI-159,ACME CFI-G,psi,propane,gas,0.85,2.178,,self-extinguished,,12,,inverse flame; 
+PSI-159,ACME CFI-G,psi,propane,gas,0.85,2.178,,self-extinguished,,16,,inverse flame; 
+PSI-159,ACME CFI-G,psi,propane,gas,0.5,2.178,,self-extinguished,,8,,inverse flame; 
+PSI-159,ACME CFI-G,psi,propane,gas,0.5,2.178,,burned,,66,,inverse flame; 
+PSI-159,ACME CFI-G,psi,propane,gas,0.5,2.178,,self-extinguished,,7,,inverse flame; 
+PSI-159,ACME CFI-G,psi,propane,gas,0.5,2.178,,self-extinguished,,9,,inverse flame; 
+PSI-159,ACME CFI-G,psi,propane,gas,0.21,2.178,,burned,,65,,inverse flame; 
+PSI-159,ACME CFI-G,psi,propane,gas,0.85,1.089,,self-extinguished,,8,,inverse flame; 
+PSI-159,ACME CFI-G,psi,propane,gas,0.85,1.089,,self-extinguished,,15,,inverse flame; 
+PSI-159,ACME CFI-G,psi,propane,gas,0.85,1.089,,self-extinguished,,18,,inverse flame; 
+PSI-159,ACME CFI-G,psi,propane,gas,0.5,1.089,,self-extinguished,,9,,inverse flame; 
+PSI-159,ACME CFI-G,psi,propane,gas,0.5,1.089,,self-extinguished,,12,,inverse flame; 
+PSI-159,ACME CFI-G,psi,propane,gas,0.21,1.089,,self-extinguished,,3,,inverse flame; 
+PSI-159,ACME CFI-G,psi,propane,gas,0.21,1.089,,burned,,16,,inverse flame; 
+PSI-159,ACME CFI-G,psi,propane,gas,0.85,1.089,,burned,,66,,inverse flame; 
+PSI-159,ACME CFI-G,psi,propane,gas,0.85,1.089,,burned,,66,,inverse flame; 
+PSI-159,ACME CFI-G,psi,propane,gas,0.5,1.089,,burned,,66,,inverse flame; 
+PSI-159,ACME CFI-G,psi,propane,gas,0.21,1.089,,burned,,66,,inverse flame; 
+PSI-159,ACME CFI-G,psi,propane,gas,0.21,1.089,,no ignition,,0,,inverse flame; 
+PSI-159,ACME CFI-G,psi,propane,gas,0.18,1.089,,self-extinguished,,4,,inverse flame; 
+PSI-159,ACME CFI-G,psi,propane,gas,0.19,1.089,,burned,,66,,inverse flame; 
+PSI-159,ACME CFI-G,psi,propane,gas,0.85,1.089,,burned,,152,,inverse flame; 
+PSI-159,ACME CFI-G,psi,propane,gas,0.85,0.544,,burned,,66,,inverse flame; 
+PSI-159,ACME CFI-G,psi,propane,gas,0.85,0.544,,burned,,127,,inverse flame; 
+PSI-159,ACME CFI-G,psi,propane,gas,0.85,0.544,,burned,,12,,inverse flame; Terminated by burner temp hit the limit.
+PSI-159,ACME CFI-G,psi,propane,gas,0.3,0.544,,burned,,21,,inverse flame; 
+PSI-159,ACME CFI-G,psi,propane,gas,0.21,0.544,,no ignition,,0,,"inverse flame; F1 was aborted, and F2 did not ignite."
+PSI-159,ACME CFI-G,psi,propane,gas,0.21,0.544,,no ignition,,0,,inverse flame; 
+PSI-159,ACME CFI-G,psi,propane,gas,0.21,0.544,,no ignition,,0,,inverse flame; 
+PSI-159,ACME CFI-G,psi,propane,gas,0.3,0.544,,no ignition,,0,,inverse flame; Most data lost this day.
+PSI-159,ACME CFI-G,psi,butane,gas,0.85,2.178,,self-extinguished,,9,,inverse flame; 
+PSI-159,ACME CFI-G,psi,butane,gas,0.85,2.178,,self-extinguished,,11,,inverse flame; 
+PSI-159,ACME CFI-G,psi,butane,gas,0.85,2.178,,self-extinguished,,11,,inverse flame; 
+PSI-159,ACME CFI-G,psi,butane,gas,0.85,2.178,,self-extinguished,,5,,inverse flame; 
+PSI-159,ACME CFI-G,psi,butane,gas,0.85,2.178,,self-extinguished,,9,,inverse flame; 
+PSI-159,ACME CFI-G,psi,butane,gas,0.5,2.178,,self-extinguished,,9,,inverse flame; 
+PSI-159,ACME CFI-G,psi,butane,gas,0.21,2.178,,burned,,66,,inverse flame; 
+PSI-159,ACME CFI-G,psi,butane,gas,0.85,2.178,,self-extinguished,,13,,inverse flame; 
+PSI-159,ACME CFI-G,psi,butane,gas,0.5,2.178,,self-extinguished,,9,,inverse flame; No nitrogen flowed. This repeats A3.
+PSI-159,ACME CFI-G,psi,butane,gas,0.85,2.178,,self-extinguished,,7,,inverse flame; 
+PSI-159,ACME CFI-G,psi,butane,gas,0.85,2.178,,self-extinguished,,7,,inverse flame; 
+PSI-159,ACME CFI-G,psi,butane,gas,0.85,2.178,,self-extinguished,,5,,inverse flame; 
+PSI-159,ACME CFI-G,psi,butane,gas,0.85,2.178,,self-extinguished,,3,,inverse flame; 
+PSI-159,ACME CFI-G,psi,butane,gas,0.85,2.178,,self-extinguished,,7,,inverse flame; 
+PSI-159,ACME CFI-G,psi,butane,gas,0.5,2.178,,self-extinguished,,4,,inverse flame; 
+PSI-159,ACME CFI-G,psi,butane,gas,0.21,2.178,,self-extinguished,,1,,inverse flame; Flash
+PSI-159,ACME CFI-G,psi,butane,gas,0.85,2.178,,self-extinguished,,7,,inverse flame; 
+PSI-159,ACME CFI-G,psi,butane,gas,0.85,3.267,,self-extinguished,,6,,inverse flame; 
+PSI-159,ACME CFI-G,psi,butane,gas,0.85,3.267,,self-extinguished,,5,,inverse flame; 
+PSI-159,ACME CFI-G,psi,butane,gas,0.85,3.267,,self-extinguished,,1,,inverse flame; Flash
+PSI-159,ACME CFI-G,psi,butane,gas,0.85,3.267,,self-extinguished,,5,,inverse flame; Flash
+PSI-159,ACME CFI-G,psi,butane,gas,0.85,3.267,,self-extinguished,,8,,inverse flame; 
+PSI-159,ACME CFI-G,psi,butane,gas,0.5,3.267,,self-extinguished,,3,,inverse flame; 
+PSI-159,ACME CFI-G,psi,butane,gas,0.5,3.267,,self-extinguished,,5,,inverse flame; 
+PSI-159,ACME CFI-G,psi,butane,gas,0.5,3.267,,self-extinguished,,2,,inverse flame; 
+PSI-159,ACME CFI-G,psi,butane,gas,0.21,3.267,,self-extinguished,,0.5,,inverse flame; 
+PSI-159,ACME CFI-G,psi,butane,gas,0.21,3.267,,burned,,66,,inverse flame; Not spherical shape flame
+PSI-159,ACME CFI-G,psi,butane,gas,0.21,3.267,,no ignition,,0,,inverse flame; No ignition
+PSI-159,ACME CFI-G,psi,butane,gas,0.21,3.267,,no ignition,,0,,inverse flame; No ignition
+PSI-159,ACME CFI-G,psi,butane,gas,0.4,3.267,,self-extinguished,,1,,inverse flame; 
+PSI-159,ACME CFI-G,psi,butane,gas,0.4,3.267,,burned,,66,,inverse flame; 
+PSI-159,ACME CFI-G,psi,butane,gas,0.7,3.267,,self-extinguished,,6,,inverse flame; 
+PSI-159,ACME CFI-G,psi,butane,gas,0.45,3.267,,self-extinguished,,5,,inverse flame; 
+PSI-159,ACME CFI-G,psi,butane,gas,0.4,3.267,,burned,,107,,inverse flame; 
+PSI-159,ACME CFI-G,psi,butane,gas,0.85,1.089,,burned,,60,,inverse flame; 
+PSI-159,ACME CFI-G,psi,butane,gas,0.85,1.089,,burned,,90,,inverse flame; 
+PSI-159,ACME CFI-G,psi,butane,gas,0.85,1.089,,burned,,35,,inverse flame; 
+PSI-159,ACME CFI-G,psi,butane,gas,0.85,1.089,,burned,,90,,inverse flame; 
+PSI-159,ACME CFI-G,psi,butane,gas,0.5,1.089,,burned,,70,,inverse flame; 
+PSI-159,ACME CFI-G,psi,butane,gas,0.85,1.089,,self-extinguished,,51,,inverse flame; 
+PSI-159,ACME CFI-G,psi,butane,gas,0.85,1.089,,burned,,43,,inverse flame; 
+PSI-159,ACME CFI-G,psi,butane,gas,0.85,1.089,,burned,,43,,inverse flame; 
+PSI-159,ACME CFI-G,psi,butane,gas,0.85,1.089,,burned,,83,,inverse flame; 
+PSI-159,ACME CFI-G,psi,butane,gas,0.85,1.089,,self-extinguished,,46,,inverse flame; 
+PSI-159,ACME CFI-G,psi,butane,gas,0.85,0.544,,burned,,12,,inverse flame; hit the temperature limit
+PSI-159,ACME CFI-G,psi,butane,gas,0.5,0.544,,burned,,17,,inverse flame; hit the temperature limit
+PSI-159,ACME CFI-G,psi,butane,gas,0.21,0.544,,no ignition,,0,,inverse flame; No ignition
+PSI-159,ACME CFI-G,psi,butane,gas,0.3,0.544,,no ignition,,0,,inverse flame; No ignition
+PSI-159,ACME CFI-G,psi,butane,gas,0.3,0.544,,burned,,20,,inverse flame; different N2 ig delta.
+PSI-159,ACME CFI-G,psi,butane,gas,0.21,0.544,,no ignition,,0,,inverse flame; No ignition
+PSI-159,ACME CFI-G,psi,butane,gas,0.85,0.544,,burned,,20,,inverse flame; 
+PSI-159,ACME CFI-G,psi,butane,gas,0.85,0.544,,burned,,36,,inverse flame; 
+PSI-159,ACME CFI-G,psi,butane,gas,0.5,0.544,,burned,,66,,inverse flame; hit the temperature limit
+PSI-159,ACME CFI-G,psi,butane,gas,0.85,0.544,,burned,,66,,inverse flame; 
+PSI-159,ACME CFI-G,psi,butane,gas,0.85,0.544,,burned,,66,,inverse flame; 
+PSI-159,ACME CFI-G,psi,butane,gas,0.85,0.544,,burned,,66,,inverse flame; hit the temperature limit
+PSI-159,ACME CFI-G,psi,butane,gas,0.5,0.544,,burned,,55,,inverse flame; hit the temperature limit
+PSI-159,ACME CFI-G,psi,butane,gas,0.3,0.544,,burned,,40,,inverse flame; hit the temperature limit
+PSI-107,SPICE,psi,Ethylene,gas,0.21,1,36.39,burned,,,,
+PSI-107,SPICE,psi,Ethylene,gas,0.21,1,36.39,burned,,,,
+PSI-107,SPICE,psi,Ethylene,gas,0.21,1,40.15,burned,,,,
+PSI-107,SPICE,psi,Ethylene,gas,0.21,1,40.15,burned,,,,
+PSI-107,SPICE,psi,Ethylene,gas,0.21,1,57.08,burned,,,,
+PSI-107,SPICE,psi,Ethylene,gas,0.21,1,57.08,burned,,,,
+PSI-107,SPICE,psi,Ethylene,gas,0.21,1,57.08,burned,,,,
+PSI-107,SPICE,psi,Ethylene,gas,0.21,1,58.02,burned,,,,
+PSI-107,SPICE,psi,Ethylene,gas,0.21,1,58.02,burned,,,,
+PSI-107,SPICE,psi,Ethylene,gas,0.21,1,17.59,burned,,,,
+PSI-107,SPICE,psi,Ethylene,gas,0.21,1,17.59,burned,,,,
+PSI-107,SPICE,psi,Ethylene,gas,0.21,1,16.65,burned,,,,
+PSI-107,SPICE,psi,Ethylene,gas,0.21,1,16.65,burned,,,,
+PSI-107,SPICE,psi,Ethylene,gas,0.21,1,33.57,burned,,,,
+PSI-107,SPICE,psi,Ethylene,gas,0.21,1,33.57,burned,,,,
+PSI-107,SPICE,psi,Ethylene,gas,0.21,1,34.51,burned,,,,
+PSI-107,SPICE,psi,Ethylene,gas,0.21,1,35.45,burned,,,,
+PSI-107,SPICE,psi,Ethylene,gas,0.21,1,58.02,burned,,,,
+PSI-107,SPICE,psi,Ethylene,gas,0.21,1,58.96,burned,,,,
+PSI-107,SPICE,psi,Ethylene,gas,0.21,1,57.08,burned,,,,
+PSI-107,SPICE,psi,Ethylene,gas,0.21,1,57.08,burned,,,,
+PSI-107,SPICE,psi,Ethylene,gas,0.21,1,17.59,burned,,,,
+PSI-107,SPICE,psi,Ethylene,gas,0.21,1,18.53,burned,,,,
+PSI-107,SPICE,psi,Ethylene,gas,0.21,1,16.65,burned,,,,
+PSI-107,SPICE,psi,Ethylene,gas,0.21,1,16.65,burned,,,,
+PSI-107,SPICE,psi,Ethylene,gas,0.21,1,35.45,burned,,,,
+PSI-107,SPICE,psi,Ethylene,gas,0.21,1,35.45,burned,,,,
+PSI-107,SPICE,psi,Ethylene,gas,0.21,1,35.45,burned,,,,
+PSI-107,SPICE,psi,Ethylene,gas,0.21,1,58.02,burned,,,,
+PSI-107,SPICE,psi,Ethylene,gas,0.21,1,,burned,,,,
+PSI-107,SPICE,psi,Ethylene,gas,0.21,1,17.59,burned,,,,
+PSI-107,SPICE,psi,Ethylene,gas,0.21,1,16.65,burned,,,,
+PSI-107,SPICE,psi,Ethylene,gas,0.21,1,15.71,burned,,,,
+PSI-107,SPICE,psi,Ethylene,gas,0.21,1,15.71,burned,,,,
+PSI-107,SPICE,psi,Ethylene,gas,0.21,1,15.71,burned,,,,
+PSI-107,SPICE,psi,Ethylene,gas,0.21,1,17.59,burned,,,,
+PSI-107,SPICE,psi,Ethylene,gas,0.21,1,17.59,burned,,,,
+PSI-107,SPICE,psi,Ethylene,gas,0.21,1,17.59,burned,,,,
+PSI-107,SPICE,psi,Ethylene,gas,0.21,1,16.65,burned,,,,
+PSI-107,SPICE,psi,Ethylene,gas,0.21,1,15.71,burned,,,,
+PSI-107,SPICE,psi,Ethylene,gas,0.21,1,15.71,burned,,,,
+PSI-107,SPICE,psi,Ethylene,gas,0.21,1,15.71,burned,,,,
+PSI-107,SPICE,psi,Propane,gas,0.21,1,42.97,burned,,,,
+PSI-107,SPICE,psi,Propane,gas,0.21,1,,burned,,,,
+PSI-107,SPICE,psi,Propane,gas,0.21,1,46.73,burned,,,,
+PSI-107,SPICE,psi,Propane,gas,0.21,1,45.79,burned,,,,
+PSI-107,SPICE,psi,Propane,gas,0.21,1,46.73,burned,,,,
+PSI-107,SPICE,psi,Propane,gas,0.21,1,,burned,,,,
+PSI-107,SPICE,psi,Propane,gas,0.21,1,35.45,burned,,,,
+PSI-107,SPICE,psi,Propane,gas,0.21,1,35.45,burned,,,,
+PSI-107,SPICE,psi,Propane,gas,0.21,1,36.39,burned,,,,
+PSI-107,SPICE,psi,Propane,gas,0.21,1,,burned,,,,
+PSI-107,SPICE,psi,Propane,gas,0.21,1,22.29,burned,,,,
+PSI-107,SPICE,psi,Propane,gas,0.21,1,22.29,burned,,,,
+PSI-107,SPICE,psi,Propane,gas,0.21,1,22.29,burned,,,,
+PSI-107,SPICE,psi,Propane,gas,0.21,1,,burned,,,,
+PSI-107,SPICE,psi,Propane,gas,0.21,1,33.57,burned,,,,
+PSI-107,SPICE,psi,Propane,gas,0.21,1,34.51,burned,,,,
+PSI-107,SPICE,psi,Propane,gas,0.21,1,32.63,burned,,,,
+PSI-107,SPICE,psi,Propane,gas,0.21,1,,burned,,,,
+PSI-107,SPICE,psi,Propane,gas,0.21,1,20.41,burned,,,,
+PSI-107,SPICE,psi,Propane,gas,0.21,1,21.35,burned,,,,
+PSI-107,SPICE,psi,Propane,gas,0.21,1,20.41,burned,,,,
+PSI-107,SPICE,psi,Propane,gas,0.21,1,,burned,,,,
+PSI-107,SPICE,psi,Propane,gas,0.21,1,15.71,burned,,,,
+PSI-107,SPICE,psi,Propane,gas,0.21,1,15.71,burned,,,,
+PSI-107,SPICE,psi,Propane,gas,0.21,1,15.71,burned,,,,
+PSI-107,SPICE,psi,Propane,gas,0.21,1,15.71,burned,,,,
+PSI-107,SPICE,psi,Propane,gas,0.21,1,33.57,burned,,,,
+PSI-107,SPICE,psi,Propane,gas,0.21,1,33.57,burned,,,,
+PSI-107,SPICE,psi,Propane,gas,0.21,1,32.63,burned,,,,
+PSI-107,SPICE,psi,Propane,gas,0.21,1,32.63,burned,,,,
+PSI-107,SPICE,psi,Propane,gas,0.21,1,33.57,burned,,,,
+PSI-107,SPICE,psi,Propane,gas,0.21,1,32.63,burned,,,,
+PSI-107,SPICE,psi,Propane,gas,0.21,1,26.99,burned,,,,
+PSI-107,SPICE,psi,Propane,gas,0.21,1,26.99,burned,,,,
+PSI-107,SPICE,psi,Propane,gas,0.21,1,26.99,burned,,,,
+PSI-107,SPICE,psi,Propane,gas,0.21,1,26.99,burned,,,,
+PSI-107,SPICE,psi,Propane,gas,0.21,1,14.77,burned,,,,
+PSI-107,SPICE,psi,Propane,gas,0.21,1,14.77,burned,,,,
+PSI-107,SPICE,psi,Propane,gas,0.21,1,16.65,burned,,,,
+PSI-107,SPICE,psi,Propane,gas,0.21,1,15.71,burned,,,,
+PSI-107,SPICE,psi,Propane,gas,0.21,1,16.65,burned,,,,
+PSI-107,SPICE,psi,Propane,gas,0.21,1,15.71,burned,,,,
+PSI-107,SPICE,psi,Propane,gas,0.21,1,38.27,burned,,,,
+PSI-107,SPICE,psi,Propane,gas,0.21,1,37.33,burned,,,,
+PSI-107,SPICE,psi,Propane,gas,0.21,1,37.33,burned,,,,
+PSI-107,SPICE,psi,Propane,gas,0.21,1,,burned,,,,
+PSI-107,SPICE,psi,Propane,gas,0.21,1,66.48,burned,,,,
+PSI-107,SPICE,psi,Propane,gas,0.21,1,66.48,burned,,,,
+PSI-107,SPICE,psi,Propane,gas,0.21,1,66.48,burned,,,,
+PSI-107,SPICE,psi,Propane,gas,0.21,1,66.48,burned,,,,
+PSI-107,SPICE,psi,75% Propylene,gas,0.21,1,12.89,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,12.89,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,12.89,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,64.6,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,65.54,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,29.81,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,28.87,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,29.81,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,50.49,burned,,,,
+PSI-107,SPICE,psi,75% Propylene,gas,0.21,1,11.95,burned,,,,
+PSI-107,SPICE,psi,75% Propylene,gas,0.21,1,11.95,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,11.95,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,11.95,burned,,,,
+PSI-107,SPICE,psi,75% Propylene,gas,0.21,1,61.78,burned,,,,
+PSI-107,SPICE,psi,75% Propylene,gas,0.21,1,60.84,burned,,,,
+PSI-107,SPICE,psi,75% Propylene,gas,0.21,1,59.9,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,61.78,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,60.84,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,59.9,burned,,,,
+PSI-107,SPICE,psi,75% Propylene,gas,0.21,1,37.33,burned,,,,
+PSI-107,SPICE,psi,75% Propylene,gas,0.21,1,37.33,burned,,,,
+PSI-107,SPICE,psi,75% Propylene,gas,0.21,1,37.33,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,38.27,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,37.33,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,37.33,burned,,,,
+PSI-107,SPICE,psi,75% Propylene,gas,0.21,1,13.83,burned,,,,
+PSI-107,SPICE,psi,75% Propylene,gas,0.21,1,13.83,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,13.83,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,13.83,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,13.83,burned,,,,
+PSI-107,SPICE,psi,75% Propylene,gas,0.21,1,41.09,burned,,,,
+PSI-107,SPICE,psi,75% Propylene,gas,0.21,1,41.09,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,41.09,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,41.09,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,41.09,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,41.09,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,41.09,burned,,,,
+PSI-107,SPICE,psi,75% Propylene,gas,0.21,1,66.48,burned,,,,
+PSI-107,SPICE,psi,75% Propylene,gas,0.21,1,66.48,burned,,,,
+PSI-107,SPICE,psi,75% Propylene,gas,0.21,1,66.48,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,67.42,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,66.48,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,66.48,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,85.28,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,66.48,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,66.48,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,10.07,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,10.07,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,10.07,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,10.07,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,10.07,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,10.07,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,10.07,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,57.08,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,57.08,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,57.08,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,57.08,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,57.08,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,57.08,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,57.08,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,26.05,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,26.05,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,25.11,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,26.05,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,26.05,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,25.11,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,40.15,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,40.15,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,39.21,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,40.15,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,39.21,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,39.21,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,39.21,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,11.95,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,11.01,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,11.01,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,11.95,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,11.01,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,11.01,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,11.01,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,26.05,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,26.99,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,26.99,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,26.99,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,26.99,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,26.05,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,42.03,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,42.03,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,42.03,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,42.03,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,15.71,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,25.11,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,15.71,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,14.77,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,26.99,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,26.99,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,26.99,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,26.05,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,11.01,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,12.89,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,22.29,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,39.21,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,45.79,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,50.49,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,11.01,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,14.77,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,23.23,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,33.57,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,45.79,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,50.49,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,11.01,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,11.01,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,11.01,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,10.07,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,11.01,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,11.01,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,11.01,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,11.01,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,10.07,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,9.13,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,9.13,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,9.13,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,9.13,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,21.35,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,22.29,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,22.29,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,22.29,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,22.29,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,34.51,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,33.57,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,33.57,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,33.57,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,34.51,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,50.49,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,50.49,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,50.49,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,50.49,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,50.49,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,7.24,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,6.3,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,6.3,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,27.93,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,27.93,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,26.99,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,41.09,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,40.15,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,40.15,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,4.42,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,4.42,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,14.77,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,14.77,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,14.77,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,14.77,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,26.99,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,26.05,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,39.21,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,40.15,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,40.15,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,41.09,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,39.21,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,41.09,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,41.09,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,26.99,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,26.99,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,26.99,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,26.99,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,13.83,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,12.89,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,12.89,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,12.89,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,26.99,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,26.99,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,26.05,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,25.11,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,24.17,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,23.23,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,23.23,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,17.59,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,16.65,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,16.65,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,16.65,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,16.65,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,20.41,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,15.71,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,15.71,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,15.71,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,15.71,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,22.29,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,21.35,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,22.29,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,22.29,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,21.35,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,0,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,0.66,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,0,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,0,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,0,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,0,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,14.77,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,14.77,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,13.83,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,13.83,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,13.83,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,12.89,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,12.89,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,26.05,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,26.05,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,26.05,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,41.09,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,40.15,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,40.15,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,48.61,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,47.67,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,47.67,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,39.21,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,40.15,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,40.15,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,39.21,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,40.15,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,40.15,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,39.21,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,40.15,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,12.89,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,66.48,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,25.11,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,11.95,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,11.95,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,13.83,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,18.53,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,22.29,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,24.17,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,16.65,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,11.95,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,0,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,0,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,0,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,11.01,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,11.01,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,10.07,burned,,,,
+PSI-107,SPICE,psi,50 % Propylene,gas,0.21,1,37.33,burned,,,,
+PSI-107,SPICE,psi,Ethylene,gas,0.21,1,36.39,burned,,,,
+PSI-107,SPICE,psi,Ethylene,gas,0.21,1,36.39,burned,,,,
+PSI-107,SPICE,psi,Ethylene,gas,0.21,1,35.45,burned,,,,
+PSI-107,SPICE,psi,Ethylene,gas,0.21,1,38.27,burned,,,,
+PSI-107,SPICE,psi,Ethylene,gas,0.21,1,55.2,burned,,,,
+PSI-107,SPICE,psi,Methane,gas,0.21,1,27.93,burned,,,,
+PSI-107,SPICE,psi,Methane,gas,0.21,1,32.63,burned,,,,
+PSI-107,SPICE,psi,Methane,gas,0.21,1,50.49,burned,,,,
+PSI-107,SPICE,psi,Methane,gas,0.21,1,55.2,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,61.78,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,58.96,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,51.43,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,50.49,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,58.96,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,55.2,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,47.67,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,42.03,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,36.39,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,11.01,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,23.23,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,35.45,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,50.49,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,54.26,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,58.02,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,56.14,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,12.89,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,12.89,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,12.89,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,12.89,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,12.89,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,28.87,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,27.93,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,27.93,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,27.93,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,26.99,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,39.21,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,39.21,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,39.21,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,39.21,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,38.27,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,38.27,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,38.27,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,60.84,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,60.84,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,60.84,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,60.84,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,59.9,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,60.84,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,39.21,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,39.21,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,38.27,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,38.27,burned,,,,
+PSI-107,SPICE,psi,75 % Propylene,gas,0.21,1,28.87,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,20.41,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,20.41,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,20.41,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,20.41,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,20.41,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,10.07,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,10.07,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,29.81,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,29.81,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,29.81,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,58.02,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,56.14,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,56.14,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,47.67,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,47.67,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,47.67,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,46.73,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,46.73,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,46.73,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,57.08,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,53.32,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,45.79,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,34.51,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,24.17,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,23.23,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,23.23,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,23.23,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,23.23,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,12.89,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,12.89,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,11.95,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,11.95,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,11.01,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,11.01,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,11.01,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,11.01,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,10.07,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,10.07,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,10.07,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,35.45,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,34.51,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,34.51,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,35.45,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,35.45,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,35.45,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,35.45,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,35.45,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,34.51,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,34.51,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,34.51,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,46.73,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,56.14,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,24.17,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,24.17,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,24.17,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,13.83,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,12.89,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,12.89,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,51.43,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,51.43,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,50.49,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,32.63,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,32.63,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,32.63,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,32.63,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,31.69,burned,,,,
+PSI-107,SPICE,psi,Propylene,gas,0.21,1,31.69,burned,,,,
+PSI-98,SAFFIRE-I,psi,SIBAL Fabric,solid,0.215,1,20,burned,,420,,Concurrent
+PSI-98,SAFFIRE-I,psi,SIBAL Fabric,solid,0.215,1,20,burned,,70,,Opposed
+PSI-99,SAFFIRE-II,psi,Silicone,solid,0.215,1,20,did not spread,,,,Concurrent
+PSI-99,SAFFIRE-II,psi,Silicone,solid,0.221,1,20,did not spread,,,,Concurrent
+PSI-99,SAFFIRE-II,psi,Silicone,solid,0.221,1,20,did not spread,,,,Concurrent
+PSI-99,SAFFIRE-II,psi,Silicone,solid,0.221,1,20,did not spread,,,,Opposed
+PSI-99,SAFFIRE-II,psi,Cotton-Fiberglass (SIBAL),solid,0.221,1,20,burned,,145,,Concurrent
+PSI-99,SAFFIRE-II,psi,material not listed in table,solid,0.221,1,20,burned,,115,,Concurrent
+PSI-99,SAFFIRE-II,psi,PMMA & Nomex (PMMA burned; Nomex did not ignite),solid,0.221,1,20,burned,,140,,Concurrent
+PSI-99,SAFFIRE-II,psi,PMMA,solid,0.221,1,20,burned,,600,,Concurrent
+PSI-99,SAFFIRE-II,psi,material not listed in table,solid,0.22,1,20,burned,,900,,Concurrent
+PSI-100,SAFFIRE-III,psi,SIBAL Fabric,solid,0.21,1,30,burned,,,,
+PSI-100,SAFFIRE-III,psi,SIBAL Fabric,solid,0.21,1,30,burned,,,,
+PSI-101,SAME-R,psi,Kapton,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Kapton,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Kapton,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Kapton,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Kapton,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Kapton,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Kapton,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Kapton,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Kapton,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Kapton,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Kapton,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Kapton,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Kapton,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Kapton,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Kapton,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Kapton,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Kapton,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Kapton,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Kapton,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Kapton,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Kapton,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Kapton,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Kapton,solid,0.21,1,0,smoke produced,,,,
+PSI-101,SAME-R,psi,Kapton,solid,0.21,1,0,smoke produced,,,,
+PSI-101,SAME-R,psi,Kapton,solid,0.21,1,0,smoke produced,,,,
+PSI-101,SAME-R,psi,Kapton,solid,0.21,1,0,smoke produced,,,,
+PSI-101,SAME-R,psi,Kapton,solid,0.21,1,1,smoke produced,,,,
+PSI-101,SAME-R,psi,Kapton,solid,0.21,1,1,smoke produced,,,,
+PSI-101,SAME-R,psi,Kapton,solid,0.21,1,2,smoke produced,,,,
+PSI-101,SAME-R,psi,Silicone,solid,0.21,1,8,smoke produced,,,,
+PSI-101,SAME-R,psi,Silicone,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Silicone,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Silicone,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Silicone,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Silicone,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Silicone,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Silicone,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Silicone,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Silicone,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Silicone,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Silicone,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Silicone,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Silicone,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Silicone,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Silicone,solid,0.21,1,0,smoke produced,,,,
+PSI-101,SAME-R,psi,Silicone,solid,0.21,1,0,smoke produced,,,,
+PSI-101,SAME-R,psi,Silicone,solid,0.21,1,1,smoke produced,,,,
+PSI-101,SAME-R,psi,Silicone,solid,0.21,1,1,smoke produced,,,,
+PSI-101,SAME-R,psi,Silicone,solid,0.21,1,0,smoke produced,,,,
+PSI-101,SAME-R,psi,Silicone,solid,0.21,1,0,smoke produced,,,,
+PSI-101,SAME-R,psi,Silicone,solid,0.21,1,2,smoke produced,,,,
+PSI-101,SAME-R,psi,Lampwick,solid,0.21,1,8,smoke produced,,,,
+PSI-101,SAME-R,psi,Lampwick,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Lampwick,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Lampwick,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Lampwick,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Lampwick,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Lampwick,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Lampwick,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Lampwick,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Lampwick,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Lampwick,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Lampwick,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Lampwick,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Lampwick,solid,0.21,1,0,smoke produced,,,,
+PSI-101,SAME-R,psi,Lampwick,solid,0.21,1,0,smoke produced,,,,
+PSI-101,SAME-R,psi,Lampwick,solid,0.21,1,0,smoke produced,,,,
+PSI-101,SAME-R,psi,Lampwick,solid,0.21,1,0,smoke produced,,,,
+PSI-101,SAME-R,psi,Lampwick,solid,0.21,1,0,smoke produced,,,,
+PSI-101,SAME-R,psi,Lampwick,solid,0.21,1,0,smoke produced,,,,
+PSI-101,SAME-R,psi,Lampwick,solid,0.21,1,2,smoke produced,,,,
+PSI-101,SAME-R,psi,Teflon,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Teflon,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Teflon,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Teflon,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Teflon,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Teflon,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Teflon,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Teflon,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Teflon,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Teflon,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Teflon,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Teflon,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Teflon,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Teflon,solid,0.21,1,0,smoke produced,,,,
+PSI-101,SAME-R,psi,Teflon,solid,0.21,1,0,smoke produced,,,,
+PSI-101,SAME-R,psi,Teflon,solid,0.21,1,0,smoke produced,,,,
+PSI-101,SAME-R,psi,Teflon,solid,0.21,1,0,smoke produced,,,,
+PSI-101,SAME-R,psi,Teflon,solid,0.21,1,2,smoke produced,,,,
+PSI-101,SAME-R,psi,Pyrell,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Pyrell,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Pyrell,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Pyrell,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Pyrell,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Pyrell,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Pyrell,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Pyrell,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Pyrell,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Pyrell,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Pyrell,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Pyrell,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Pyrell,solid,0.21,1,8.1,smoke produced,,,,
+PSI-101,SAME-R,psi,Pyrell,solid,0.21,1,0,smoke produced,,,,
+PSI-101,SAME-R,psi,Pyrell,solid,0.21,1,0,smoke produced,,,,
+PSI-101,SAME-R,psi,Pyrell,solid,0.21,1,0,smoke produced,,,,
+PSI-101,SAME-R,psi,Pyrell,solid,0.21,1,0,smoke produced,,,,
+PSI-101,SAME-R,psi,Pyrell,solid,0.21,1,1,smoke produced,,,,
+PSI-101,SAME-R,psi,Pyrell,solid,0.21,1,1,smoke produced,,,,
+PSI-101,SAME-R,psi,Pyrell,solid,0.21,1,2,smoke produced,,,,
+PSI-102,SAME,psi,Teflon,solid,0.21,1,5,smoke produced,,,,
+PSI-102,SAME,psi,Teflon,solid,0.21,1,5,smoke produced,,,,
+PSI-102,SAME,psi,Teflon,solid,0.21,1,5,smoke produced,,,,
+PSI-102,SAME,psi,Teflon,solid,0.21,1,10,smoke produced,,,,
+PSI-102,SAME,psi,Kapton,solid,0.21,1,,smoke produced,,,,
+PSI-102,SAME,psi,Silicone Rubber,solid,0.21,1,,smoke produced,,,,
+PSI-102,SAME,psi,Lampwick,solid,0.21,1,,smoke produced,,,,
+PSI-102,SAME,psi,Dibutyl Phthalate,solid,0.21,1,,smoke produced,,,,
+PSI-68,FLEX-2,psi,IsoOctane (pure),liquid,0.17,,,,,,,test matrix
+PSI-68,FLEX-2,psi,IsoOctane (pure),liquid,0.21,,,,,,,test matrix
+PSI-68,FLEX-2,psi,IsoOctane (pure),liquid,0.25,,,,,,,test matrix
+PSI-68,FLEX-2,psi,IsoOctane (pure),liquid,0.3,,,,,,,test matrix
+PSI-68,FLEX-2,psi,n-Octane (pure),liquid,0.17,,,,,,,test matrix
+PSI-68,FLEX-2,psi,n-Octane (pure),liquid,0.21,,,,,,,test matrix
+PSI-68,FLEX-2,psi,n-Octane (pure),liquid,0.25,,,,,,,test matrix
+PSI-68,FLEX-2,psi,n-Octane (pure),liquid,0.3,,,,,,,test matrix
+PSI-68,FLEX-2,psi,Heptane (pure),liquid,0.17,,,,,,,test matrix
+PSI-68,FLEX-2,psi,Heptane (pure),liquid,0.21,,,,,,,test matrix
+PSI-68,FLEX-2,psi,Heptane (pure),liquid,0.25,,,,,,,test matrix
+PSI-68,FLEX-2,psi,Heptane (pure),liquid,0.3,,,,,,,test matrix
+PSI-68,FLEX-2,psi,Decane (pure),liquid,0.17,,,,,,,test matrix
+PSI-68,FLEX-2,psi,Decane (pure),liquid,0.21,,,,,,,test matrix
+PSI-68,FLEX-2,psi,Decane (pure),liquid,0.25,,,,,,,test matrix
+PSI-68,FLEX-2,psi,Decane (pure),liquid,0.3,,,,,,,test matrix
+PSI-68,FLEX-2,psi,Ethanol (pure),liquid,0.17,,,,,,,test matrix
+PSI-68,FLEX-2,psi,Ethanol (pure),liquid,0.21,,,,,,,test matrix
+PSI-68,FLEX-2,psi,Ethanol (pure),liquid,0.25,,,,,,,test matrix
+PSI-68,FLEX-2,psi,Ethanol (pure),liquid,0.3,,,,,,,test matrix
+PSI-68,FLEX-2,psi,Propanol (95%) Glycerol (5%) (mixture),liquid,0.17,,,,,,,test matrix
+PSI-68,FLEX-2,psi,Propanol (95%) Glycerol (5%) (mixture),liquid,0.21,,,,,,,test matrix
+PSI-68,FLEX-2,psi,Propanol (95%) Glycerol (5%) (mixture),liquid,0.25,,,,,,,test matrix
+PSI-68,FLEX-2,psi,Propanol (95%) Glycerol (5%) (mixture),liquid,0.3,,,,,,,test matrix
+PSI-68,FLEX-2,psi,Heptane (50%) IsoOctane (50%) (mixture),liquid,0.17,,,,,,,test matrix
+PSI-68,FLEX-2,psi,Heptane (50%) IsoOctane (50%) (mixture),liquid,0.21,,,,,,,test matrix
+PSI-68,FLEX-2,psi,Heptane (50%) IsoOctane (50%) (mixture),liquid,0.25,,,,,,,test matrix
+PSI-68,FLEX-2,psi,Heptane (50%) IsoOctane (50%) (mixture),liquid,0.3,,,,,,,test matrix
+PSI-68,FLEX-2,psi,Propanol (80%) Glycerol (20%) (mixture),liquid,0.17,,,,,,,test matrix
+PSI-68,FLEX-2,psi,Propanol (80%) Glycerol (20%) (mixture),liquid,0.21,,,,,,,test matrix
+PSI-68,FLEX-2,psi,Propanol (80%) Glycerol (20%) (mixture),liquid,0.25,,,,,,,test matrix
+PSI-68,FLEX-2,psi,Propanol (80%) Glycerol (20%) (mixture),liquid,0.3,,,,,,,test matrix
+PSI-20,ACME BRE,psi,100% C2H4,gas,0.21,,,burned,,,,burning rate emulator
+PSI-20,ACME BRE,psi,100% C2H4,gas,0.265,,,burned,,,,burning rate emulator
+PSI-20,ACME BRE,psi,100% C2H4,gas,0.4,,,burned,,,,burning rate emulator
+PSI-20,ACME BRE,psi,100% C2H4,gas,0.265,,,burned,,,,burning rate emulator
+PSI-20,ACME BRE,psi,100% C2H4,gas,0.34,,,burned,,,,burning rate emulator
+PSI-20,ACME BRE,psi,50% C2H4,gas,0.21,,,burned,,,,burning rate emulator
+PSI-20,ACME BRE,psi,50% C2H4,gas,0.265,,,burned,,,,burning rate emulator
+PSI-20,ACME BRE,psi,50% C2H4,gas,0.34,,,burned,,,,burning rate emulator
+PSI-20,ACME BRE,psi,50% C2H4,gas,0.4,,,burned,,,,burning rate emulator
+PSI-20,ACME BRE,psi,50% C2H4,gas,0.265,,,burned,,,,burning rate emulator
+PSI-20,ACME BRE,psi,50% C2H4,gas,0.4,,,burned,,,,burning rate emulator
+PSI-20,ACME BRE,psi,50% C2H4,gas,0.34,,,burned,,,,burning rate emulator
+PSI-20,ACME BRE,psi,50% C2H4,gas,0.265,,,burned,,,,burning rate emulator
+PSI-20,ACME BRE,psi,50% C2H4,gas,0.34,,,burned,,,,burning rate emulator
+PSI-20,ACME BRE,psi,100%C2H4,gas,0.265,,,burned,,,,burning rate emulator
+PSI-20,ACME BRE,psi,100%C2H4,gas,0.34,,,burned,,,,burning rate emulator
+PSI-20,ACME BRE,psi,100%C2H4,gas,0.21,,,burned,,,,burning rate emulator
+PSI-20,ACME BRE,psi,100%C2H4,gas,0.21,,,burned,,,,burning rate emulator
+PSI-20,ACME BRE,psi,100%C2H4,gas,0.265,,,burned,,,,burning rate emulator
+PSI-20,ACME BRE,psi,100%C2H4,gas,0.34,,,burned,,,,burning rate emulator
+PSI-20,ACME BRE,psi,100% C2H4,gas,0.25,,,burned,,,,burning rate emulator
+PSI-20,ACME BRE,psi,100% C2H4,gas,0.34,,,burned,,,,burning rate emulator
+PSI-20,ACME BRE,psi,100% C2H4,gas,0.4,,,burned,,,,burning rate emulator
+PSI-20,ACME BRE,psi,100% C2H4,gas,0.265,,,burned,,,,burning rate emulator
+PSI-20,ACME BRE,psi,100% C2H4,gas,0.34,,,burned,,,,burning rate emulator
+PSI-20,ACME BRE,psi,100% CH4,gas,0.25,,,burned,,,,burning rate emulator
+PSI-20,ACME BRE,psi,100% CH4,gas,0.34,,,burned,,,,burning rate emulator
+PSI-20,ACME BRE,psi,100% CH4,gas,0.4,,,burned,,,,burning rate emulator
+PSI-20,ACME BRE,psi,100% CH4,gas,0.25,,,burned,,,,burning rate emulator
+PSI-20,ACME BRE,psi,100% CH4,gas,0.4,,,burned,,,,burning rate emulator
+PSI-20,ACME BRE,psi,50% C2H4,gas,0.25,,,burned,,,,burning rate emulator
+PSI-20,ACME BRE,psi,50% C2H4,gas,0.4,,,burned,,,,burning rate emulator
+PSI-20,ACME BRE,psi,100% C2H4,gas,0.34,,,burned,,,,burning rate emulator
+PSI-20,ACME BRE,psi,100% C2H4,gas,0.4,,,burned,,,,burning rate emulator
+PSI-20,ACME BRE,psi,100% C2H4,gas,0.25,,,burned,,,,burning rate emulator
+PSI-20,ACME BRE,psi,100% C2H4,gas,0.34,,,burned,,,,burning rate emulator
+PSI-20,ACME BRE,psi,100% C2H4,gas,0.4,,,burned,,,,burning rate emulator
+PSI-20,ACME BRE,psi,100% C2H4,gas,0.21,,,burned,,,,burning rate emulator
+PSI-20,ACME BRE,psi,100% C2H4,gas,0.265,,,burned,,,,burning rate emulator
+PSI-20,ACME BRE,psi,100% C2H4,gas,0.34,,,burned,,,,burning rate emulator
+PSI-20,ACME BRE,psi,100% C2H4,gas,0.25,,,burned,,,,burning rate emulator
+PSI-20,ACME BRE,psi,100% C2H4,gas,0.34,,,burned,,,,burning rate emulator
+PSI-20,ACME BRE,psi,100% C2H4,gas,0.4,,,burned,,,,burning rate emulator
+PSI-21,ACME CLD Flame,psi,40% CH4,gas,0.21,,,burned,,,,
+PSI-21,ACME CLD Flame,psi,40% CH5,gas,0.21,,,burned,,,,
+PSI-21,ACME CLD Flame,psi,40% CH6,gas,0.21,,,burned,,,,
+PSI-21,ACME CLD Flame,psi,40% CH7,gas,0.21,,,burned,,,,
+PSI-21,ACME CLD Flame,psi,40% CH8,gas,0.21,,,burned,,,,
+PSI-21,ACME CLD Flame,psi,40% CH9,gas,0.21,,,burned,,,,
+PSI-21,ACME CLD Flame,psi,40% CH10,gas,0.21,,,burned,,,,
+PSI-21,ACME CLD Flame,psi,40% CH11,gas,0.21,,,burned,,,,
+PSI-21,ACME CLD Flame,psi,40% CH12,gas,0.21,,,burned,,,,
+PSI-21,ACME CLD Flame,psi,40% CH13,gas,0.21,,,burned,,,,
+PSI-21,ACME CLD Flame,psi,40% CH14,gas,0.21,,,burned,,,,
+PSI-21,ACME CLD Flame,psi,100% CH4,gas,0.21,,,burned,,,,
+PSI-21,ACME CLD Flame,psi,100% CH5,gas,0.21,,,burned,,,,
+PSI-21,ACME CLD Flame,psi,100% CH6,gas,0.21,,,burned,,,,
+PSI-21,ACME CLD Flame,psi,100% C2H4,gas,0.21,,,burned,,,,
+PSI-21,ACME CLD Flame,psi,100% C2H5,gas,0.21,,,burned,,,,
+PSI-21,ACME CLD Flame,psi,100% C2H6,gas,0.21,,,burned,,,,
+PSI-21,ACME CLD Flame,psi,100% C2H7,gas,0.21,,,burned,,,,
+PSI-21,ACME CLD Flame,psi,100% C2H8,gas,0.21,,,burned,,,,
+PSI-21,ACME CLD Flame,psi,100% C2H9,gas,0.21,,,burned,,,,
+PSI-21,ACME CLD Flame,psi,100% C2H10,gas,0.21,,,burned,,,,
+PSI-21,ACME CLD Flame,psi,100% C2H11,gas,0.21,,,burned,,,,
+PSI-21,ACME CLD Flame,psi,50% C2H4,gas,0.21,,,burned,,,,
+PSI-21,ACME CLD Flame,psi,50% C2H5,gas,0.21,,,burned,,,,
+PSI-21,ACME CLD Flame,psi,50% C2H6,gas,0.21,,,burned,,,,
+PSI-21,ACME CLD Flame,psi,50% C2H7,gas,0.21,,,burned,,,,
+PSI-21,ACME CLD Flame,psi,50% C2H8,gas,0.21,,,burned,,,,
+PSI-21,ACME CLD Flame,psi,50% C2H9,gas,0.21,,,burned,,,,
+PSI-21,ACME CLD Flame,psi,30% C2H4,gas,0.21,,,burned,,,,
+PSI-21,ACME CLD Flame,psi,30% C2H5,gas,0.21,,,burned,,,,
+PSI-21,ACME CLD Flame,psi,40% CH4,gas,0.21,,,burned,,,,
+PSI-21,ACME CLD Flame,psi,40% CH5,gas,0.21,,,burned,,,,
+PSI-22,ACME E-FIELD Flames,psi,100% CH4,gas,0.21,,,burned,,,,
+PSI-22,ACME E-FIELD Flames,psi,100% CH4,gas,0.21,,,burned,,,,
+PSI-22,ACME E-FIELD Flames,psi,,gas,0.21,,,burned,,,,
+PSI-22,ACME E-FIELD Flames,psi,40% CH4,gas,0.21,,,burned,,,,
+PSI-22,ACME E-FIELD Flames,psi,100% C2H4,gas,0.21,,,burned,,,,
+PSI-22,ACME E-FIELD Flames,psi,,gas,0.21,,,burned,,,,
+PSI-22,ACME E-FIELD Flames,psi,30% C2H4,gas,0.21,,,burned,,,,
+PSI-22,ACME E-FIELD Flames,psi,30% C2H4,gas,0.21,,,burned,,,,
+PSI-22,ACME E-FIELD Flames,psi,40% CH4,gas,0.21,,,burned,,,,
+PSI-22,ACME E-FIELD Flames,psi,40% CH4,gas,0.21,,,burned,,,,
+PSI-22,ACME E-FIELD Flames,psi,100% CH4,gas,0.21,,,burned,,,,
+PSI-22,ACME E-FIELD Flames,psi,100% CH4,gas,0.21,,,burned,,,,
+PSI-22,ACME E-FIELD Flames,psi,100% C2H4,gas,0.21,,,burned,,,,
+PSI-22,ACME E-FIELD Flames,psi,,gas,0.21,,,burned,,,,
+PSI-22,ACME E-FIELD Flames,psi,40% CH4,gas,0.21,,,burned,,,,
+PSI-22,ACME E-FIELD Flames,psi,30% C2H4,gas,0.21,,,burned,,,,
+PSI-22,ACME E-FIELD Flames,psi,100% CH4,gas,0.21,,,burned,,,,
+PSI-22,ACME E-FIELD Flames,psi,,gas,0.21,,,burned,,,,
+PSI-22,ACME E-FIELD Flames,psi,100% C2H4,gas,0.21,,,burned,,,,
+PSI-22,ACME E-FIELD Flames,psi,100% C2H4,gas,0.21,,,burned,,,,
+PSI-22,ACME E-FIELD Flames,psi,40% CH4,gas,0.21,,,burned,,,,
+PSI-22,ACME E-FIELD Flames,psi,30% C2H4,gas,0.21,,,burned,,,,
+PSI-22,ACME E-FIELD Flames,psi,100% CH4,gas,0.21,,,burned,,,,
+PSI-22,ACME E-FIELD Flames,psi,,gas,0.21,,,burned,,,,
+PSI-22,ACME E-FIELD Flames,psi,100% C2H4,gas,0.21,,,burned,,,,
+PSI-22,ACME E-FIELD Flames,psi,,gas,0.21,,,burned,,,,
+PSI-22,ACME E-FIELD Flames,psi,,gas,0.21,,,burned,,,,
+PSI-22,ACME E-FIELD Flames,psi,,gas,0.21,,,burned,,,,
+PSI-22,ACME E-FIELD Flames,psi,100% C2H4,gas,0.21,,,burned,,,,
+PSI-22,ACME E-FIELD Flames,psi,,gas,0.21,,,burned,,,,
+PSI-22,ACME E-FIELD Flames,psi,,gas,0.21,,,burned,,,,
+PSI-22,ACME E-FIELD Flames,psi,,gas,0.21,,,burned,,,,
+PSI-23,ACME s-Flame,psi,50% C2H4 with N2,gas,0.21,,,burned,,,,
+PSI-23,ACME s-Flame,psi,50% C2H4 with N3,gas,0.21,,,burned,,,,
+PSI-23,ACME s-Flame,psi,45% CH4 with N2,gas,0.21,,,burned,,,,
+PSI-23,ACME s-Flame,psi,45% CH4 with N3,gas,0.21,,,burned,,,,
+PSI-23,ACME s-Flame,psi,100% H2,gas,0.21,,,burned,,,,
+PSI-23,ACME s-Flame,psi,44.4% H2 with CH4,gas,0.21,,,burned,,,,
+PSI-23,ACME s-Flame,psi,66.7% H2 with CH4,gas,0.21,,,burned,,,,
+PSI-23,ACME s-Flame,psi,100% H2,gas,0.21,,,burned,,,,
+PSI-23,ACME s-Flame,psi,50% C2H4 with N2,gas,0.21,,,burned,,,,
+PSI-23,ACME s-Flame,psi,"25% H2, 20% CH4, with He",gas,0.21,,,burned,,,,
+PSI-23,ACME s-Flame,psi,"20% H2, 25% CH4, with He",gas,0.21,,,burned,,,,
+PSI-23,ACME s-Flame,psi,"30% H2, 15% CH4, with He",gas,0.21,,,burned,,,,
+PSI-23,ACME s-Flame,psi,45% H2 with He,gas,0.21,,,burned,,,,
+PSI-23,ACME s-Flame,psi,45% CH4 with He,gas,0.21,,,burned,,,,
+PSI-23,ACME s-Flame,psi,20% C2H4 with He,gas,0.21,,,burned,,,,
+PSI-23,ACME s-Flame,psi,25% C2H4 with He,gas,0.21,,,burned,,,,
+PSI-23,ACME s-Flame,psi,30% C2H4 with He,gas,0.21,,,burned,,,,
+PSI-23,ACME s-Flame,psi,35% H2 with He,gas,0.21,,,burned,,,,
+PSI-106,SLICE,psi,100% CH4,gas,0.21,,,burned,,,,
+PSI-106,SLICE,psi,40% CH4 (balance N2) including 2 pyrometry calibration tests and 2 fan calibrations,gas,0.21,,,burned,,,,
+PSI-106,SLICE,psi,70% CH4 (balance N2) including 1 pyrometry calibration test,gas,0.21,,,burned,,,,
+PSI-106,SLICE,psi,20% C2H4 (balance N2),gas,0.21,,,burned,,,,
+PSI-106,SLICE,psi,100% CH4,gas,0.21,,,burned,,,,
+PSI-106,SLICE,psi,40% CH4 (balance N2),gas,0.21,,,burned,,,,
+PSI-106,SLICE,psi,70% CH4 (balance N2) where the fuel bottle was not emptied (in contrast to most days),gas,0.21,,,burned,,,,
+PSI-106,SLICE,psi,100% C2H6,gas,0.21,,,burned,,,,
+PSI-106,SLICE,psi,100% CH4,gas,0.21,,,burned,,,,
+PSI-106,SLICE,psi,20% C2H4 (balance N2),gas,0.21,,,burned,,,,
+PSI-106,SLICE,psi,70% CH4 (balance N2) including 1 pyrometry calibration test and 2 fan calibrations,gas,0.21,,,burned,,,,
+PSI-106,SLICE,psi,100% C2H4,gas,0.21,,,burned,,,,
+PSI-47,DAFT / DAFT-2,psi,Arizona Road Dust (ARD Fine) in combination with ISS GN2 to create an aerosol for measurement purposes.,dust,0.21,,,,,,,
+PSI-47,DAFT / DAFT-2,psi,Arizona Road Dust (ARD Fine) in combination with ISS GN2 to create an aerosol for measurement purposes.,dust,0.21,,,,,,,
+GEL,SoFIE-GEL,ntrs,PMMA sphere 4 cm (sample 1409B),solid,0.1421,1.04,4.83,extinguished,nitrogen,,,"quenching, inside duct; O2 at extinction"
+GEL,SoFIE-GEL,ntrs,PMMA sphere 4 cm (sample 1408A),solid,0.1499,1.06,34.28,extinguished,nitrogen,,,"blowoff, inside duct; O2 at extinction"
+GEL,SoFIE-GEL,ntrs,PMMA sphere 4 cm (sample 1402C),solid,0.1354,1.07,11.5,extinguished,nitrogen,,,"intermediate mode, inside duct; O2 at extinction"
+GEL,SoFIE-GEL,ntrs,PMMA sphere 4 cm (sample 1409C),solid,0.2077,1.03,0.44,extinguished,nitrogen,,,"quenching at duct exit; pulsations began at 26.25% O2, flame survived to 20.77%"
+GEL,SoFIE-GEL,ntrs,PMMA sphere 4 cm (sample 1409C),solid,0.2625,1.03,0.44,burned,nitrogen,,,self-sustained pulsating flame at near-quiescent flow
+GEL,SoFIE-GEL,ntrs,PMMA sphere 4 cm (sample 1410C),solid,0.1437,1.07,49.68,extinguished,nitrogen,,,"blowoff at duct exit, spinning flamelets; O2 at extinction"
+SAFFIRE-IV-VI,Saffire IV–VI,ntrs,SIBAL cotton-fiberglass cloth (IV-1),solid,0.22,0.987,20,burned,nitrogen,130,3150,concurrent; 50 cm long; CO2 +1390 ppm
+SAFFIRE-IV-VI,Saffire IV–VI,ntrs,2-sided PMMA (IV-2),solid,0.22,0.987,20,burned,nitrogen,,,concurrent; 18 cm long; deflagration at ignition
+SAFFIRE-IV-VI,Saffire IV–VI,ntrs,Cotton jersey (V-2),solid,0.262,0.698,20,burned,nitrogen,200,2800,concurrent; 50 cm long; CO2 +2360 ppm
+SAFFIRE-IV-VI,Saffire IV–VI,ntrs,1-sided PMMA (V-3),solid,0.254,0.704,20,burned,nitrogen,,,concurrent; 18 cm long
+SAFFIRE-IV-VI,Saffire IV–VI,ntrs,Structured PMMA (V-4),solid,0.257,0.717,20,burned,nitrogen,,,opposed flow; deflagration at ignition
+SAFFIRE-IV-VI,Saffire IV–VI,ntrs,SIBAL cotton-fiberglass cloth (VI-2),solid,0.31,0.534,20,burned,nitrogen,112,3217,concurrent; 50 cm long; peak 3.2 kW; CO2 +2800 ppm
+SAFFIRE-IV-VI,Saffire IV–VI,ntrs,2-sided PMMA 1 cm thick (VI-3),solid,0.303,0.539,20,burned,nitrogen,780,3080,"concurrent; CO2 +8539 ppm (3.51 mmHg, over 1-hour limit); CO +308 ppm"
+SAFFIRE-IV-VI,Saffire IV–VI,ntrs,1-sided PMMA 0.5 cm thick (VI-4),solid,0.288,0.545,20,burned,nitrogen,1200,1507,concurrent; CO2 +8117 ppm (3.37 mmHg); CO +320 ppm
+SAFFIRE-IV-VI,Saffire IV–VI,ntrs,Nomex fabric (VI-1),solid,,,20,no ignition,,,,Nomex sample did not ignite; conditions not tabulated

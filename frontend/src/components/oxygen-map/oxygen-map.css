@@ -1984,3 +1984,1394 @@
     transition: none !important;
   }
 }
+
+
+/* ============================================================================
+   UNIFIED SCIENTIFIC DATA ENGINE WORKSTATION & EVIDENCE INSPECTOR LAYOUT
+   ============================================================================ */
+
+.oxmap-shell {
+  position: relative;
+  z-index: 1;
+  max-width: 1520px;
+  margin: 0 auto;
+  padding: calc(var(--ox-topbar-h) + 18px) 22px 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.oxmap-card {
+  position: relative;
+  background: linear-gradient(180deg, rgba(32, 34, 27, 0.94), rgba(22, 24, 19, 0.96));
+  border: 1px solid var(--ox-border);
+  border-radius: 6px;
+  padding: 18px 20px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.36);
+}
+
+.oxmap-panel-eyebrow {
+  display: inline-block;
+  font-family: var(--ox-font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ox-lime);
+}
+
+.oxmap-panel-title {
+  margin: 4px 0 0;
+  font-family: var(--ox-font-display);
+  font-size: 19px;
+  letter-spacing: 0.03em;
+  color: var(--ox-cream);
+}
+
+.oxmap-mono-muted {
+  font-family: var(--ox-font-mono);
+  font-size: 11px;
+  color: var(--ox-tech-muted);
+}
+
+.oxmap-muted-copy {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ox-cream-dim);
+}
+
+/* Hero & Actions */
+.oxmap-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 0;
+  padding-bottom: 18px;
+}
+
+.oxmap-hero-copy {
+  flex: 0 0 auto;
+}
+
+.oxmap-kicker-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.oxmap-kicker {
+  font-family: var(--ox-font-mono);
+  font-size: 11px;
+  letter-spacing: 0.11em;
+  color: var(--ox-olive);
+}
+
+.oxmap-sync-pill {
+  font-family: var(--ox-font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--ox-border);
+  background: rgba(16, 18, 14, 0.85);
+  color: var(--ox-cream-dim);
+}
+
+.oxmap-sync-pill.is-live {
+  border-color: rgba(77, 184, 130, 0.55);
+  background: rgba(77, 184, 130, 0.14);
+  color: #82e0b0;
+}
+
+.oxmap-sync-pill.is-offline {
+  border-color: rgba(229, 160, 59, 0.5);
+  background: rgba(229, 160, 59, 0.12);
+  color: #f4be6a;
+}
+
+.oxmap-hero-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 6px;
+}
+
+.oxmap-hero-title-row h1 {
+  margin: 0;
+  font-family: var(--ox-font-display);
+  font-size: clamp(24px, 2.8vw, 34px);
+  letter-spacing: 0.03em;
+  color: var(--ox-cream);
+}
+
+.oxmap-hero-copy p {
+  margin: 8px 0 0;
+  max-width: 1100px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--ox-cream-dim);
+}
+
+.oxmap-topbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.oxmap-topbar-btn {
+  font-family: var(--ox-font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  padding: 7px 12px;
+  border-radius: 4px;
+  border: 1px solid var(--ox-border);
+  background: rgba(16, 18, 14, 0.72);
+  color: var(--ox-cream);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.oxmap-topbar-btn:hover {
+  border-color: var(--ox-lime);
+  background: rgba(196, 209, 139, 0.12);
+}
+
+.oxmap-topbar-btn-accent {
+  border-color: var(--ox-lime);
+  background: rgba(196, 209, 139, 0.18);
+  color: var(--ox-lime);
+  font-weight: 600;
+}
+
+.oxmap-hero-telemetry {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.oxmap-tele-card {
+  background: rgba(16, 18, 14, 0.75);
+  border: 1px solid var(--ox-border-subtle);
+  border-radius: 5px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.oxmap-tele-label {
+  font-family: var(--ox-font-mono);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ox-tech-muted);
+}
+
+.oxmap-tele-val {
+  font-family: var(--ox-font-display);
+  font-size: 22px;
+  color: var(--ox-cream);
+  letter-spacing: 0.02em;
+}
+
+.oxmap-tele-val.is-strong {
+  color: var(--ox-nominal);
+}
+
+.oxmap-tele-val.is-moderate {
+  color: var(--ox-lime);
+}
+
+.oxmap-tele-val.is-thin {
+  color: var(--ox-warning);
+}
+
+.oxmap-tele-val.is-none {
+  color: var(--ox-critical);
+}
+
+.oxmap-tele-sub {
+  font-family: var(--ox-font-mono);
+  font-size: 11px;
+  color: var(--ox-cream-dim);
+}
+
+/* Main Workstation Two-Column Layout */
+.oxmap-workstation {
+  display: grid;
+  grid-template-columns: minmax(340px, 410px) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.oxmap-controls-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.oxmap-control-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--ox-border-subtle);
+}
+
+.oxmap-control-block:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.oxmap-block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.oxmap-preset-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.oxmap-preset-btn {
+  text-align: left;
+  height: auto;
+  min-height: 52px;
+  padding: 9px 11px;
+  border-radius: 4px;
+  border: 1px solid var(--ox-border-subtle);
+  background: rgba(16, 18, 14, 0.72);
+  color: var(--ox-cream);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 4px;
+}
+
+.oxmap-preset-btn strong {
+  font-size: 12.5px;
+  color: var(--ox-cream);
+}
+
+.oxmap-preset-btn span {
+  font-family: var(--ox-font-mono);
+  font-size: 10px;
+  color: var(--ox-tech-muted);
+}
+
+.oxmap-preset-btn.is-active {
+  border-color: var(--ox-lime);
+  background: rgba(196, 209, 139, 0.14);
+}
+
+.oxmap-preset-btn.is-active strong {
+  color: var(--ox-lime);
+}
+
+.oxmap-unit-toggle {
+  display: inline-flex;
+  border: 1px solid var(--ox-border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.oxmap-unit-btn {
+  padding: 3px 9px;
+  font-family: var(--ox-font-mono);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  background: rgba(16, 18, 14, 0.75);
+  color: var(--ox-tech-muted);
+  border: none;
+  cursor: pointer;
+}
+
+.oxmap-unit-btn.is-active {
+  background: var(--ox-lime);
+  color: #141610;
+  font-weight: 700;
+}
+
+.oxmap-slider-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.oxmap-slider-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--ox-cream-dim);
+}
+
+.oxmap-num-input,
+.oxmap-input,
+.oxmap-select {
+  background: rgba(12, 14, 10, 0.9);
+  border: 1px solid var(--ox-border);
+  border-radius: 4px;
+  color: var(--ox-cream);
+  font-family: var(--ox-font-mono);
+  font-size: 11.5px;
+  padding: 5px 8px;
+}
+
+.oxmap-num-input {
+  width: 82px;
+  text-align: right;
+}
+
+.oxmap-slider-row input[type='range'] {
+  width: 100%;
+  accent-color: var(--ox-lime);
+}
+
+.oxmap-triple-inputs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.oxmap-dual-inputs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.oxmap-triple-inputs label,
+.oxmap-dual-inputs label,
+.oxmap-filter-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--ox-tech-muted);
+}
+
+.oxmap-tol-presets,
+.oxmap-pillar-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.oxmap-pillar-row {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.oxmap-tol-presets button,
+.oxmap-pillar-row button {
+  padding: 6px 6px;
+  font-family: var(--ox-font-mono);
+  font-size: 10px;
+  border-radius: 4px;
+  border: 1px solid var(--ox-border-subtle);
+  background: rgba(16, 18, 14, 0.72);
+  color: var(--ox-cream-dim);
+  cursor: pointer;
+}
+
+.oxmap-tol-presets button.is-active,
+.oxmap-pillar-row button.is-active {
+  border-color: var(--ox-lime);
+  background: rgba(196, 209, 139, 0.16);
+  color: var(--ox-lime);
+  font-weight: 600;
+}
+
+.oxmap-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.oxmap-toggle-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin-top: 2px;
+}
+
+.oxmap-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--ox-cream-dim);
+  cursor: pointer;
+}
+
+.oxmap-checkbox input {
+  accent-color: var(--ox-lime);
+}
+
+.oxmap-reset-link {
+  background: none;
+  border: none;
+  color: var(--ox-warning);
+  font-family: var(--ox-font-mono);
+  font-size: 11px;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+/* Scatter Plot Panel */
+.oxmap-plot-column {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.oxmap-scatter-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.oxmap-zoom-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.oxmap-zoom-btn {
+  padding: 5px 10px;
+  border-radius: 4px;
+  border: 1px solid var(--ox-border);
+  background: rgba(16, 18, 14, 0.8);
+  color: var(--ox-cream-dim);
+  font-family: var(--ox-font-mono);
+  font-size: 10.5px;
+  cursor: pointer;
+}
+
+.oxmap-zoom-btn:hover:not(:disabled) {
+  border-color: var(--ox-lime);
+  color: var(--ox-lime);
+}
+
+.oxmap-zoom-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.oxmap-zoom-btn.is-active {
+  border-color: var(--ox-lime);
+  background: rgba(196, 209, 139, 0.16);
+  color: var(--ox-lime);
+}
+
+.oxmap-scatter-wrap {
+  width: 100%;
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid var(--ox-border-subtle);
+  background: var(--ox-plot-bg);
+}
+
+.oxmap-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: crosshair;
+  user-select: none;
+}
+
+.oxmap-svg.is-panning {
+  cursor: grabbing;
+}
+
+.oxmap-gridline {
+  stroke: rgba(196, 209, 139, 0.11);
+  stroke-width: 1;
+}
+
+.oxmap-axis-tick {
+  fill: #cfc7ae;
+  font-family: var(--ox-font-mono);
+  font-size: 10.5px;
+}
+
+.oxmap-axis-tick-muted {
+  fill: #8d8c78;
+  font-family: var(--ox-font-mono);
+  font-size: 9.5px;
+}
+
+.oxmap-axis-title {
+  fill: #c4d18b;
+  font-family: var(--ox-font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+
+.oxmap-marker {
+  cursor: pointer;
+  transition: opacity 0.12s ease;
+}
+
+.oxmap-planned-tag {
+  fill: #f0b661;
+  font-family: var(--ox-font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+}
+
+.oxmap-ref-label {
+  fill: #98b4c8;
+  font-family: var(--ox-font-mono);
+  font-size: 9.5px;
+  cursor: pointer;
+}
+
+.oxmap-incident-label {
+  fill: #e08b6f;
+  font-family: var(--ox-font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.oxmap-missing-lane-label {
+  fill: #d8b26e;
+  font-family: var(--ox-font-mono);
+  font-size: 9.5px;
+}
+
+.oxmap-legend-bar {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  font-family: var(--ox-font-mono);
+  font-size: 10.5px;
+  color: var(--ox-cream-dim);
+}
+
+.oxmap-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ox-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.ox-dot-exact {
+  background: #c4d18b;
+}
+
+.ox-dot-close {
+  background: #98b473;
+}
+
+.ox-dot-ntrs {
+  background: #e3c987;
+  border: 1px solid #f4d998;
+}
+
+.ox-dot-outside {
+  background: rgba(143, 157, 120, 0.55);
+}
+
+.ox-square {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid #c4d18b;
+  background: rgba(196, 209, 139, 0.16);
+}
+
+.ox-diamond {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  transform: rotate(45deg);
+  border: 1.5px dashed #d89b4e;
+}
+
+.ox-ref-pin {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.5px solid #98b4c8;
+}
+
+.oxmap-missing-both-pill {
+  padding: 3px 9px;
+  border-radius: 4px;
+  border: 1px solid rgba(229, 160, 59, 0.55);
+  background: rgba(229, 160, 59, 0.12);
+  color: #f4be6a;
+  font-family: var(--ox-font-mono);
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.oxmap-scatter-foot {
+  margin-top: 8px;
+  font-family: var(--ox-font-mono);
+  font-size: 11.5px;
+  color: var(--ox-cream-dim);
+}
+
+.oxmap-hover-strip {
+  padding: 10px 14px;
+  font-family: var(--ox-font-mono);
+  font-size: 11.5px;
+  color: var(--ox-cream-dim);
+}
+
+/* Verdict & Derived Physics */
+.oxmap-verdict-banner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.oxmap-verdict-banner.is-strong {
+  border-color: rgba(77, 184, 130, 0.55);
+}
+
+.oxmap-verdict-banner.is-thin {
+  border-color: rgba(229, 160, 59, 0.5);
+}
+
+.oxmap-verdict-banner.is-none {
+  border-color: rgba(229, 72, 77, 0.55);
+}
+
+.oxmap-verdict-main h2 {
+  margin: 6px 0;
+  font-family: var(--ox-font-display);
+  font-size: 24px;
+  color: var(--ox-cream);
+}
+
+.oxmap-verdict-main p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--ox-cream-dim);
+}
+
+.oxmap-limit-list {
+  margin: 10px 0 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12.5px;
+  color: var(--ox-tech-muted);
+}
+
+.oxmap-derived-box {
+  background: rgba(16, 18, 14, 0.8);
+  border: 1px dashed rgba(56, 189, 248, 0.4);
+  border-radius: 5px;
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.oxmap-derived-badge {
+  align-self: flex-start;
+  font-family: var(--ox-font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  padding: 3px 8px;
+  border-radius: 3px;
+  background: var(--ox-cyan-soft);
+  color: var(--ox-cyan);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+}
+
+.oxmap-derived-grid {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.oxmap-derived-grid dt {
+  font-family: var(--ox-font-mono);
+  font-size: 10px;
+  color: var(--ox-tech-muted);
+}
+
+.oxmap-derived-grid dd {
+  margin: 3px 0 0;
+  font-family: var(--ox-font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ox-cream);
+}
+
+.oxmap-sim-quick-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Scientific Evidence Gap Analyzer */
+.oxmap-gap-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.oxmap-gap-head h3 {
+  margin: 4px 0 0;
+  font-family: var(--ox-font-display);
+  font-size: 19px;
+}
+
+.oxmap-gap-summary-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-family: var(--ox-font-mono);
+  font-size: 10.5px;
+}
+
+.oxmap-gap-summary-pills span {
+  padding: 4px 9px;
+  border-radius: 4px;
+  border: 1px solid var(--ox-border-subtle);
+}
+
+.oxmap-gap-summary-pills .is-supported {
+  color: #82e0b0;
+  background: rgba(77, 184, 130, 0.14);
+}
+
+.oxmap-gap-summary-pills .is-partial {
+  color: #f4be6a;
+  background: rgba(229, 160, 59, 0.14);
+}
+
+.oxmap-gap-summary-pills .is-unsupported {
+  color: #f58b8e;
+  background: rgba(229, 72, 77, 0.14);
+}
+
+.oxmap-gap-cards {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.oxmap-gap-card {
+  background: rgba(16, 18, 14, 0.72);
+  border: 1px solid var(--ox-border-subtle);
+  border-radius: 5px;
+  padding: 11px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.oxmap-gap-card.is-unsupported {
+  border-color: rgba(229, 72, 77, 0.35);
+}
+
+.oxmap-gap-card.is-partial {
+  border-color: rgba(229, 160, 59, 0.35);
+}
+
+.oxmap-gap-card.is-supported {
+  border-color: rgba(77, 184, 130, 0.35);
+}
+
+.oxmap-gap-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.oxmap-gap-status {
+  font-family: var(--ox-font-mono);
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 3px;
+}
+
+.oxmap-gap-status.is-supported {
+  background: rgba(77, 184, 130, 0.18);
+  color: #82e0b0;
+}
+
+.oxmap-gap-status.is-partial {
+  background: rgba(229, 160, 59, 0.18);
+  color: #f4be6a;
+}
+
+.oxmap-gap-status.is-unsupported {
+  background: rgba(229, 72, 77, 0.18);
+  color: #f58b8e;
+}
+
+.oxmap-gap-status.is-not_specified {
+  background: rgba(167, 165, 143, 0.16);
+  color: var(--ox-tech-muted);
+}
+
+.oxmap-gap-target {
+  font-family: var(--ox-font-mono);
+  font-size: 11px;
+  color: var(--ox-lime);
+}
+
+.oxmap-gap-card p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ox-cream-dim);
+}
+
+.oxmap-gap-recs {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--ox-border-subtle);
+  font-size: 12.5px;
+  color: var(--ox-cream-dim);
+}
+
+.oxmap-gap-recs ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+/* Evidence Inspector Drawer */
+.oxmap-inspector-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--ox-border-subtle);
+}
+
+.oxmap-inspector-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.oxmap-kind-pill,
+.oxmap-valid-pill,
+.oxmap-tier-pill,
+.oxmap-prov-tag {
+  display: inline-block;
+  font-family: var(--ox-font-mono);
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 3px;
+  border: 1px solid var(--ox-border-subtle);
+}
+
+.oxmap-kind-pill {
+  background: rgba(196, 209, 139, 0.12);
+  color: var(--ox-lime);
+}
+
+.oxmap-valid-pill.is-nasa_report_derived,
+.oxmap-valid-pill.is-curated_kb {
+  background: rgba(77, 184, 130, 0.14);
+  color: #82e0b0;
+  border-color: rgba(77, 184, 130, 0.45);
+}
+
+.oxmap-valid-pill.is-uploaded_dataset_record {
+  background: rgba(56, 189, 248, 0.12);
+  color: #7dd3fc;
+  border-color: rgba(56, 189, 248, 0.4);
+}
+
+.oxmap-valid-pill.is-planned_metadata_only {
+  background: rgba(229, 160, 59, 0.14);
+  color: #f4be6a;
+  border-color: rgba(229, 160, 59, 0.45);
+}
+
+.oxmap-prov-tag.is-measured {
+  color: #82e0b0;
+  background: rgba(77, 184, 130, 0.12);
+}
+
+.oxmap-prov-tag.is-extracted {
+  color: #f4be6a;
+  background: rgba(229, 160, 59, 0.12);
+}
+
+.oxmap-prov-tag.is-calculated {
+  color: #7dd3fc;
+  background: rgba(56, 189, 248, 0.12);
+}
+
+.oxmap-prov-tag.is-reported {
+  color: var(--ox-lime);
+  background: rgba(196, 209, 139, 0.1);
+}
+
+.oxmap-prov-tag.is-missing,
+.oxmap-prov-tag.is-na {
+  color: var(--ox-tech-muted);
+  background: rgba(167, 165, 143, 0.12);
+}
+
+.oxmap-inspector-title {
+  margin: 6px 0 4px;
+  font-family: var(--ox-font-display);
+  font-size: 22px;
+}
+
+.oxmap-inspector-sub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-family: var(--ox-font-mono);
+  font-size: 11px;
+  color: var(--ox-cream-dim);
+}
+
+.oxmap-inspector-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.oxmap-btn-primary,
+.oxmap-btn-secondary,
+.oxmap-btn-close {
+  font-family: var(--ox-font-mono);
+  font-size: 11px;
+  padding: 6px 11px;
+  border-radius: 4px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.oxmap-btn-primary {
+  border: 1px solid var(--ox-lime);
+  background: rgba(196, 209, 139, 0.2);
+  color: var(--ox-lime);
+  font-weight: 600;
+}
+
+.oxmap-btn-secondary {
+  border: 1px solid var(--ox-border);
+  background: rgba(16, 18, 14, 0.78);
+  color: var(--ox-cream);
+}
+
+.oxmap-btn-close {
+  border: 1px solid rgba(229, 72, 77, 0.45);
+  background: rgba(229, 72, 77, 0.12);
+  color: #f58b8e;
+}
+
+.oxmap-overlap-callout,
+.oxmap-planned-callout {
+  margin-top: 12px;
+  padding: 9px 12px;
+  border-radius: 4px;
+  font-size: 12.5px;
+  border: 1px solid rgba(229, 160, 59, 0.45);
+  background: rgba(229, 160, 59, 0.1);
+  color: var(--ox-cream);
+}
+
+.oxmap-inspector-grid {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.oxmap-field-group {
+  background: rgba(16, 18, 14, 0.62);
+  border: 1px solid var(--ox-border-subtle);
+  border-radius: 5px;
+  padding: 13px 15px;
+}
+
+.oxmap-field-group h4,
+.oxmap-comparison-head h4 {
+  margin: 0 0 10px;
+  font-family: var(--ox-font-display);
+  font-size: 16px;
+  color: var(--ox-lime);
+}
+
+.oxmap-kv-list {
+  margin: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.oxmap-kv-list > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(196, 209, 139, 0.08);
+}
+
+.oxmap-kv-list dt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-family: var(--ox-font-mono);
+  font-size: 10.5px;
+  color: var(--ox-tech-muted);
+}
+
+.oxmap-kv-list dd {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--ox-cream);
+}
+
+.oxmap-record-note {
+  margin: 10px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ox-cream-dim);
+}
+
+.oxmap-comparison-box {
+  margin-top: 16px;
+  background: rgba(16, 18, 14, 0.72);
+  border: 1px solid var(--ox-border-subtle);
+  border-radius: 5px;
+  padding: 13px 15px;
+}
+
+.oxmap-comparison-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.oxmap-comparison-head h4 {
+  margin: 0;
+}
+
+.oxmap-comparison-head span {
+  font-family: var(--ox-font-mono);
+  font-size: 11px;
+  color: var(--ox-cream-dim);
+}
+
+.oxmap-comparison-table-wrap,
+.oxmap-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.oxmap-comparison-table,
+.oxmap-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.oxmap-comparison-table th,
+.oxmap-comparison-table td,
+.oxmap-table th,
+.oxmap-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--ox-border-subtle);
+  text-align: left;
+  vertical-align: top;
+}
+
+.oxmap-comparison-table th,
+.oxmap-table th {
+  font-family: var(--ox-font-mono);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  color: var(--ox-tech-muted);
+  background: rgba(12, 14, 10, 0.7);
+}
+
+.oxmap-table tbody tr {
+  cursor: pointer;
+}
+
+.oxmap-table tbody tr:hover {
+  background: rgba(196, 209, 139, 0.08);
+}
+
+.oxmap-table tbody tr.is-selected {
+  background: rgba(196, 209, 139, 0.16);
+}
+
+.oxmap-cmp-badge {
+  font-family: var(--ox-font-mono);
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 3px;
+}
+
+.oxmap-cmp-badge.is-match {
+  color: #82e0b0;
+  background: rgba(77, 184, 130, 0.16);
+}
+
+.oxmap-cmp-badge.is-close,
+.oxmap-cmp-badge.is-proxy {
+  color: #f4be6a;
+  background: rgba(229, 160, 59, 0.16);
+}
+
+.oxmap-cmp-badge.is-mismatch {
+  color: #f58b8e;
+  background: rgba(229, 72, 77, 0.16);
+}
+
+.oxmap-cmp-badge.is-context,
+.oxmap-cmp-badge.is-unknown {
+  color: var(--ox-tech-muted);
+  background: rgba(167, 165, 143, 0.14);
+}
+
+.oxmap-sim-handoff-strip {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--ox-border-subtle);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.oxmap-sim-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Coverage Analytics */
+.oxmap-coverage-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.oxmap-coverage-kpis {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.oxmap-cov-kpi {
+  background: rgba(16, 18, 14, 0.72);
+  border: 1px solid var(--ox-border-subtle);
+  border-radius: 5px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.oxmap-cov-label {
+  font-family: var(--ox-font-mono);
+  font-size: 10.5px;
+  color: var(--ox-tech-muted);
+}
+
+.oxmap-cov-val {
+  font-family: var(--ox-font-display);
+  font-size: 21px;
+  color: var(--ox-cream);
+}
+
+.oxmap-cov-val small {
+  font-family: var(--ox-font-mono);
+  font-size: 11px;
+  color: var(--ox-tech-muted);
+}
+
+.oxmap-cov-sub {
+  font-family: var(--ox-font-mono);
+  font-size: 10.5px;
+  color: var(--ox-cream-dim);
+}
+
+.oxmap-completeness-bars {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
+}
+
+.oxmap-bar-meta {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--ox-font-mono);
+  font-size: 11px;
+  color: var(--ox-cream-dim);
+  margin-bottom: 4px;
+}
+
+.oxmap-bar-track {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(12, 14, 10, 0.9);
+  overflow: hidden;
+  border: 1px solid var(--ox-border-subtle);
+}
+
+.oxmap-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--ox-olive), var(--ox-lime));
+}
+
+.oxmap-bar-fill.is-secondary {
+  background: linear-gradient(90deg, #689d6a, #38bdf8);
+}
+
+.oxmap-counting-rules {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 4px;
+  background: rgba(12, 14, 10, 0.72);
+  border: 1px solid var(--ox-border-subtle);
+  font-size: 12px;
+  color: var(--ox-cream-dim);
+}
+
+.oxmap-counting-rules ul {
+  margin: 0 0 8px;
+  padding-left: 18px;
+}
+
+/* Table Header & Tabs */
+.oxmap-table-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.oxmap-result-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.oxmap-result-tabs button {
+  padding: 7px 12px;
+  border-radius: 4px;
+  border: 1px solid var(--ox-border-subtle);
+  background: rgba(16, 18, 14, 0.8);
+  color: var(--ox-cream-dim);
+  font-family: var(--ox-font-mono);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.oxmap-result-tabs button.is-active {
+  border-color: var(--ox-lime);
+  background: rgba(196, 209, 139, 0.16);
+  color: var(--ox-lime);
+  font-weight: 600;
+}
+
+.oxmap-tier-pill.is-exact {
+  background: rgba(77, 184, 130, 0.18);
+  color: #82e0b0;
+}
+
+.oxmap-tier-pill.is-close {
+  background: rgba(196, 209, 139, 0.18);
+  color: var(--ox-lime);
+}
+
+.oxmap-tier-pill.is-o2_only,
+.oxmap-tier-pill.is-pressure_only {
+  background: rgba(229, 160, 59, 0.16);
+  color: #f4be6a;
+}
+
+.ox-val-strong {
+  color: var(--ox-lime);
+  font-weight: 600;
+}
+
+.ox-val-muted {
+  color: var(--ox-tech-muted);
+}
+
+.oxmap-empty-row {
+  text-align: center !important;
+  padding: 22px !important;
+  color: var(--ox-tech-muted);
+}
+
+@media (max-width: 1120px) {
+  .oxmap-workstation,
+  .oxmap-verdict-banner,
+  .oxmap-inspector-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .oxmap-hero-telemetry,
+  .oxmap-coverage-kpis,
+  .oxmap-gap-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .oxmap-hero-telemetry,
+  .oxmap-coverage-kpis,
+  .oxmap-gap-cards,
+  .oxmap-completeness-bars,
+  .oxmap-triple-inputs,
+  .oxmap-filter-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

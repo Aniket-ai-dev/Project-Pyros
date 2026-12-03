@@ -1,7 +1,9 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
 import SimulationTopBar from '../layout/SimulationTopBar';
+import EvidenceHandoffBanner from '../layout/EvidenceHandoffBanner';
+import type { EvidenceSimulationHandoff } from '@/lib/evidenceSimulationBridge';
 import { SpaceStationApp } from '../../station/stationMain.js';
 import '../station/station-terminal.css';
 
@@ -86,6 +88,28 @@ const O2_BAR_STEPS = [
 
 export default function SpaceStationView({ fontClassName = '' }: SpaceStationViewProps) {
   const appRef = useRef<SpaceStationApp | null>(null);
+
+  const handleApplyHandoff = useCallback(
+    (mode: 'experimental' | 'habitat', handoff: EvidenceSimulationHandoff) => {
+      const app = appRef.current as any;
+      if (!app?.applyAtmosphereFromInvestigation) return;
+      const rec = handoff.source_record;
+      const hab = handoff.habitat_scenario;
+      const useExp = mode === 'experimental' && rec && rec.oxygen_pct !== null && rec.pressure_psi !== null;
+      app.applyAtmosphereFromInvestigation(
+        {
+          gravity_g: useExp ? rec!.gravity_g ?? 0.0 : hab.gravity_g,
+          o2_pct: useExp ? rec!.oxygen_pct! : hab.o2_pct,
+          pressure_psi: useExp ? rec!.pressure_psi! : hab.pressure_psi,
+          flow_velocity_cm_s: useExp ? rec!.airflow_cm_s ?? 10.0 : hab.airflow_cm_s ?? 10.0,
+          diluent: useExp ? rec!.diluent || 'Nitrogen (N2)' : 'Nitrogen (N2)',
+          sourceMission: useExp ? `${rec!.acronym} (${rec!.record_id})` : `${hab.label} Target`,
+        },
+        { autoFrameCandle: false },
+      );
+    },
+    [],
+  );
 
   useEffect(() => {
     const app = new SpaceStationApp();
@@ -176,6 +200,8 @@ export default function SpaceStationView({ fontClassName = '' }: SpaceStationVie
 
       {/* Fullscreen Three.js Canvas */}
       <canvas id="canvas-station" className="sim-canvas" />
+
+      <EvidenceHandoffBanner simulator="station" onApply={handleApplyHandoff} />
 
       {/* Reopen Tab (shown when HUD is collapsed) */}
       <button type="button" id="tab-reopen-hud" className="hud-reopen-tab">

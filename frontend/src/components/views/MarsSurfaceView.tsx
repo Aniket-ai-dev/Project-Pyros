@@ -1,7 +1,10 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import SimulationTopBar from '../layout/SimulationTopBar';
+import EvidenceHandoffBanner from '../layout/EvidenceHandoffBanner';
+import type { EvidenceSimulationHandoff } from '@/lib/evidenceSimulationBridge';
+import { atmToKpa } from '@/lib/oxygenEvidenceMap';
 import { MarsApp } from '../../mars/marsMain.js';
 import '../mars/mars-terminal.css';
 
@@ -51,6 +54,37 @@ export default function MarsSurfaceView({ fontClassName = '' }: MarsSurfaceViewP
     atmosphericPressure: 0.636,
   });
   const [isChamberVented, setIsChamberVented] = useState(false);
+
+  const handleApplyHandoff = useCallback(
+    (mode: 'experimental' | 'habitat', handoff: EvidenceSimulationHandoff) => {
+      const app = appRef.current as any;
+      const rec = handoff.source_record;
+      const hab = handoff.habitat_scenario;
+      const useExp = mode === 'experimental' && rec && rec.oxygen_pct !== null && rec.pressure_atm !== null;
+      const o2 = useExp ? rec!.oxygen_pct! : hab.o2_pct;
+      const atm = useExp ? rec!.pressure_atm! : hab.pressure_atm;
+      const kpa = atmToKpa(atm);
+      const badgeEl = document.getElementById('chamber-status-badge');
+      const statusTextEl = document.getElementById('chamber-status-text');
+
+      if (o2 < 12 || atm < 0.15) {
+        app?.marsScene?.extinguishFlame?.();
+        badgeEl?.classList.remove('sealed');
+        badgeEl?.classList.add('vented');
+        if (statusTextEl) statusTextEl.textContent = `VENTED / HYPOXIC (${o2.toFixed(1)}% O2 // ${kpa.toFixed(2)} kPa)`;
+      } else {
+        app?.marsScene?.reigniteFlame?.();
+        badgeEl?.classList.remove('vented');
+        badgeEl?.classList.add('sealed');
+        if (statusTextEl) statusTextEl.textContent = `SEALED (${o2.toFixed(1)}% O2 // ${kpa.toFixed(1)} kPa)`;
+      }
+      setSceneMetrics((prev) => ({
+        surfaceGravity: useExp ? rec!.gravity_g ?? prev.surfaceGravity : hab.gravity_g,
+        atmosphericPressure: Number(kpa.toFixed(3)),
+      }));
+    },
+    [],
+  );
 
   useEffect(() => {
     const app = new MarsApp();
@@ -106,6 +140,8 @@ export default function MarsSurfaceView({ fontClassName = '' }: MarsSurfaceViewP
       />
 
       <canvas id="canvas-mars" className="sim-canvas" />
+
+      <EvidenceHandoffBanner simulator="mars" onApply={handleApplyHandoff} />
 
       <button type="button" id="tab-reopen-hud" className="hud-reopen-tab">
         <svg

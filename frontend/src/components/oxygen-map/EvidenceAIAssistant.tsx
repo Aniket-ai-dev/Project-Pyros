@@ -105,7 +105,8 @@ export default function EvidenceAIAssistant({
         <div className="oxmap-ai-context">
           <span>
             <strong>Target:</strong> {analysis.target.o2_pct.toFixed(1)}% O₂ ·{' '}
-            {analysis.target.pressure_atm.toFixed(2)} atm ({analysis.target.pressure_psi.toFixed(1)} psi)
+            {analysis.target.pressure_atm.toFixed(3)} atm ({analysis.target.pressure_psi.toFixed(1)} psi /{' '}
+            {analysis.target.pressure_kpa.toFixed(1)} kPa) · {analysis.target.gravity_g.toFixed(3)}g
           </span>
           {analysis.target.preset_label && (
             <span>
@@ -113,11 +114,12 @@ export default function EvidenceAIAssistant({
             </span>
           )}
           <span>
-            <strong>Verdict:</strong> {analysis.verdict.level}
+            <strong>Classification:</strong> {analysis.verdict.classification}
           </span>
           <span>
-            <strong>In Box:</strong> {analysis.verdict.executed_in_box_count} executed /{' '}
-            {analysis.verdict.planned_in_box_count} planned
+            <strong>Runs in Box:</strong> {analysis.verdict.executed_in_box_count} (exact{' '}
+            {analysis.verdict.exact_matches_count}) · <strong>Planned:</strong>{' '}
+            {analysis.verdict.planned_in_box_count}
           </span>
         </div>
 

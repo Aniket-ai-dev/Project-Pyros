@@ -9,12 +9,8 @@
  */
 
 import {
-  ATM_TO_PSI,
-  DATASET_SCHEMA_LIMITATIONS,
-  EMBEDDED_HISTORICAL_INCIDENTS,
-  HABITAT_PRESETS,
   analyzeEvidenceConditionsLocal,
-  buildEvidencePointsFromInvestigations,
+  getSnapshotEvidencePayload,
   synthesizeGroundedEvidenceAnswerLocal,
 } from '../lib/oxygenEvidenceMap';
 
@@ -709,7 +705,7 @@ export class NASADataService {
       "bass",
       "bass2"
     ],
-    "psi_url": "https://psi.nasa.gov/investigations/BRE",
+    "psi_url": "https://psi.nasa.gov/physci/repo/search?q=PSI-20",
     "within_investigation_variables": {
       "differed": [
         "Ambient oxygen concentration: varied across 15.0% to 21.0% O2 across test matrix.",
@@ -804,7 +800,7 @@ export class NASADataService {
       "flamedesign",
       "spice"
     ],
-    "psi_url": "https://psi.nasa.gov/investigations/E-FIELD",
+    "psi_url": "https://psi.nasa.gov/physci/repo/search?q=PSI-22",
     "within_investigation_variables": {
       "differed": [
         "Ambient oxygen concentration: varied across 21.0% to 24.0% O2 across test matrix.",
@@ -917,7 +913,7 @@ export class NASADataService {
       "cldflame",
       "flamedesign"
     ],
-    "psi_url": "https://psi.nasa.gov/investigations/CFI-G",
+    "psi_url": "https://psi.nasa.gov/physci/repo/search?q=PSI-159",
     "within_investigation_variables": {
       "differed": [
         "Ambient oxygen concentration: varied across 40.0% to 85.0% O2 across test matrix.",
@@ -1018,7 +1014,7 @@ export class NASADataService {
       "cldflame",
       "flamedesign"
     ],
-    "psi_url": "https://psi.nasa.gov/investigations/s-Flame",
+    "psi_url": "https://psi.nasa.gov/physci/repo/search?q=PSI-23",
     "within_investigation_variables": {
       "differed": [
         "Ambient oxygen concentration: varied across 15.0% to 21.0% O2 across test matrix.",
@@ -1112,7 +1108,7 @@ export class NASADataService {
       "spice",
       "flamedesign"
     ],
-    "psi_url": "https://psi.nasa.gov/investigations/CLD-Flame",
+    "psi_url": "https://psi.nasa.gov/physci/repo/search?q=PSI-21",
     "within_investigation_variables": {
       "differed": [
         "Ambient oxygen concentration: varied across 21.0% to 24.0% O2 across test matrix.",
@@ -1206,7 +1202,7 @@ export class NASADataService {
       "efield",
       "cfig"
     ],
-    "psi_url": "https://psi.nasa.gov/investigations/Flame-Design",
+    "psi_url": "https://psi.nasa.gov/physci/repo/search?q=PSI-10",
     "within_investigation_variables": {
       "differed": [
         "Ambient oxygen concentration: varied across 21.0% to 40.0% O2 across test matrix.",
@@ -1309,7 +1305,7 @@ export class NASADataService {
       "flex2",
       "cfi"
     ],
-    "psi_url": "https://psi.nasa.gov/investigations/FLEX",
+    "psi_url": "https://psi.nasa.gov/physci/repo/search?q=PSI-69",
     "within_investigation_variables": {
       "differed": [
         "Fuel specimens: evaluated multiple materials (3 types: n-heptane, methanol, decane)."
@@ -1418,7 +1414,7 @@ export class NASADataService {
       "flex",
       "cfi"
     ],
-    "psi_url": "https://psi.nasa.gov/investigations/FLEX-2",
+    "psi_url": "https://psi.nasa.gov/physci/repo/search?q=PSI-68",
     "within_investigation_variables": {
       "differed": [
         "Ambient oxygen concentration: varied across 15.0% to 21.0% O2 across test matrix.",
@@ -1522,7 +1518,7 @@ export class NASADataService {
       "flex2",
       "cfig"
     ],
-    "psi_url": "https://psi.nasa.gov/investigations/CFI",
+    "psi_url": "https://psi.nasa.gov/physci/repo/search?q=PSI-39",
     "within_investigation_variables": {
       "differed": [
         "Ambient oxygen concentration: varied across 14.0% to 21.0% O2 across test matrix.",
@@ -1629,7 +1625,7 @@ export class NASADataService {
       "saffire2",
       "saffire3"
     ],
-    "psi_url": "https://psi.nasa.gov/investigations/BASS",
+    "psi_url": "https://psi.nasa.gov/physci/repo/search?q=PSI-26",
     "within_investigation_variables": {
       "differed": [
         "Ambient oxygen concentration: varied across 15.0% to 21.0% O2 across test matrix.",
@@ -1736,7 +1732,7 @@ export class NASADataService {
       "saffire2",
       "saffire3"
     ],
-    "psi_url": "https://psi.nasa.gov/investigations/BASS-II",
+    "psi_url": "https://psi.nasa.gov/physci/repo/search?q=PSI-25",
     "within_investigation_variables": {
       "differed": [
         "Ambient oxygen concentration: varied across 16.0% to 21.0% O2 across test matrix.",
@@ -1842,7 +1838,7 @@ export class NASADataService {
       "bass2",
       "efield"
     ],
-    "psi_url": "https://psi.nasa.gov/investigations/SPICE",
+    "psi_url": "https://psi.nasa.gov/physci/repo/search?q=PSI-107",
     "within_investigation_variables": {
       "differed": [
         "Ambient oxygen concentration: varied across 21.0% to 24.0% O2 across test matrix.",
@@ -1941,7 +1937,7 @@ export class NASADataService {
       "bass",
       "bass2"
     ],
-    "psi_url": "https://psi.nasa.gov/investigations/SLICE",
+    "psi_url": "https://psi.nasa.gov/physci/repo/search?q=PSI-106",
     "within_investigation_variables": {
       "differed": [
         "Forced convective airflow: stepped from 15.0 cm/s to 50.0 cm/s.",
@@ -2022,7 +2018,7 @@ export class NASADataService {
       "bass",
       "bass2"
     ],
-    "psi_url": "https://psi.nasa.gov/investigations/Saffire-I",
+    "psi_url": "https://psi.nasa.gov/physci/repo/search?q=PSI-98",
     "within_investigation_variables": {
       "differed": [],
       "held_constant": [
@@ -2115,7 +2111,7 @@ export class NASADataService {
       "bass",
       "bass2"
     ],
-    "psi_url": "https://psi.nasa.gov/investigations/Saffire-II",
+    "psi_url": "https://psi.nasa.gov/physci/repo/search?q=PSI-99",
     "within_investigation_variables": {
       "differed": [
         "Fuel specimens: evaluated multiple materials (4 types: Nomex HT90-40, SIBAL cloth, Elkanite silicone-coated fabric...)."
@@ -2196,7 +2192,7 @@ export class NASADataService {
       "bass",
       "bass2"
     ],
-    "psi_url": "https://psi.nasa.gov/investigations/Saffire-III",
+    "psi_url": "https://psi.nasa.gov/physci/repo/search?q=PSI-100",
     "within_investigation_variables": {
       "differed": [],
       "held_constant": [
@@ -2298,7 +2294,7 @@ export class NASADataService {
       "daft",
       "daft2"
     ],
-    "psi_url": "https://psi.nasa.gov/investigations/SAME",
+    "psi_url": "https://psi.nasa.gov/physci/repo/search?q=PSI-102",
     "within_investigation_variables": {
       "differed": [
         "Fuel specimens: evaluated multiple materials (4 types: Teflon (PTFE), Kapton (polyimide), cellulose (lampwick)...)."
@@ -2396,7 +2392,7 @@ export class NASADataService {
       "daft",
       "daft2"
     ],
-    "psi_url": "https://psi.nasa.gov/investigations/SAME-R",
+    "psi_url": "https://psi.nasa.gov/physci/repo/search?q=PSI-101",
     "within_investigation_variables": {
       "differed": [
         "Fuel specimens: evaluated multiple materials (4 types: Teflon (PTFE), Kapton (polyimide), cellulose (lampwick)...)."
@@ -2464,7 +2460,7 @@ export class NASADataService {
       "samer",
       "daft2"
     ],
-    "psi_url": "https://psi.nasa.gov/investigations/DAFT",
+    "psi_url": "https://psi.nasa.gov/physci/repo/search?q=PSI-47",
     "within_investigation_variables": {
       "differed": [],
       "held_constant": [
@@ -2530,7 +2526,7 @@ export class NASADataService {
       "samer",
       "daft"
     ],
-    "psi_url": "https://psi.nasa.gov/investigations/DAFT-2",
+    "psi_url": "https://psi.nasa.gov/physci/repo/search?q=PSI-47",
     "within_investigation_variables": {
       "differed": [],
       "held_constant": [
@@ -2597,7 +2593,7 @@ export class NASADataService {
       "bass",
       "efield"
     ],
-    "psi_url": "https://psi.nasa.gov/investigations/LUCI",
+    "psi_url": "https://psi.nasa.gov/physci/repo/search?q=LUCI",
     "within_investigation_variables": {
       "differed": [
         "Ambient oxygen concentration: varied across 21.0% to 34.0% O2 across test matrix.",
@@ -2655,7 +2651,7 @@ export class NASADataService {
       "saffire1",
       "saffire2"
     ],
-    "psi_url": "https://psi.nasa.gov/investigations/FM2",
+    "psi_url": "https://psi.nasa.gov/physci/repo/search?q=FM2",
     "within_investigation_variables": {
       "differed": [],
       "held_constant": [
@@ -2710,7 +2706,7 @@ export class NASADataService {
 
   /**
    * GET /evidence-map/points
-   * Returns all verified NASA PSI Oxygen & Pressure test-matrix points with offline parity fallback.
+   * Returns unified Scientific Data Engine records with synchronous offline snapshot fallback.
    */
   async getEvidenceMapPoints() {
     try {
@@ -2723,43 +2719,36 @@ export class NASADataService {
 
       if (res.ok) {
         const data = await res.json();
-        this.isOnline = true;
-        return {
-          ...data,
-          isOnline: true
-        };
+        if (
+          data &&
+          data.coverage_analytics &&
+          Array.isArray(data.investigations) &&
+          Array.isArray(data.points) &&
+          data.points.length > 0
+        ) {
+          this.isOnline = true;
+          return {
+            ...data,
+            data_source_status: data.data_source_status || 'live_scientific_data_engine',
+            isOnline: true
+          };
+        }
       }
     } catch {
-      // Fallback seamlessly to verified embedded 22-investigation manifest
+      // Fallback seamlessly to verified offline Scientific Data Engine snapshot
     }
 
-    const embeddedPoints = buildEvidencePointsFromInvestigations(this.getEmbeddedInvestigations());
-    const categories = Array.from(new Set(embeddedPoints.map((p) => p.category))).sort();
-    const sources = Array.from(new Set(embeddedPoints.map((p) => p.dataset_source))).sort();
-    return {
-      total_points: embeddedPoints.length,
-      executed_points_count: embeddedPoints.filter((p) => !p.is_planned_no_data).length,
-      planned_points_count: embeddedPoints.filter((p) => p.is_planned_no_data).length,
-      investigations_count: 22,
-      atm_to_psi: ATM_TO_PSI,
-      presets: HABITAT_PRESETS,
-      available_categories: categories,
-      available_sources: sources,
-      points: embeddedPoints,
-      historical_incidents: EMBEDDED_HISTORICAL_INCIDENTS,
-      schema_limitations: DATASET_SCHEMA_LIMITATIONS,
-      isOnline: false
-    };
+    return getSnapshotEvidencePayload();
   }
 
   /**
    * POST /evidence-map/analyze
-   * Computes deterministic box matching, breakdowns, and evidence verdict.
+   * Computes deterministic multi-parameter box matching, gap analysis, and evidence verdict.
    */
   async analyzeEvidenceConditions(params, cachedPoints = null) {
     try {
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 3000);
+      const timeoutId = setTimeout(() => controller.abort(), 3500);
       const res = await fetch(`${this.baseUrl}/evidence-map/analyze`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -2770,19 +2759,21 @@ export class NASADataService {
 
       if (res.ok) {
         const data = await res.json();
-        this.isOnline = true;
-        return {
-          ...data,
-          isOnline: true
-        };
+        if (data && data.verdict?.classification && data.gap_analysis && Array.isArray(data.matching_executed)) {
+          this.isOnline = true;
+          return {
+            ...data,
+            isOnline: true
+          };
+        }
       }
     } catch {
-      // Fall through to deterministic local parity engine
+      // Fall through to deterministic local Scientific Data Engine parity analyzer
     }
 
     const pts = Array.isArray(cachedPoints) && cachedPoints.length > 0
       ? cachedPoints
-      : buildEvidencePointsFromInvestigations(this.getEmbeddedInvestigations());
+      : getSnapshotEvidencePayload().points;
     const local = analyzeEvidenceConditionsLocal(pts, params.o2_pct, params.pressure_atm, params);
     return {
       ...local,
@@ -2812,11 +2803,13 @@ export class NASADataService {
 
       if (res.ok) {
         const data = await res.json();
-        this.isOnline = true;
-        return {
-          ...data,
-          isOnline: true
-        };
+        if (data && data.verdict?.classification && data.gap_analysis && Array.isArray(data.matching_executed)) {
+          this.isOnline = true;
+          return {
+            ...data,
+            isOnline: true
+          };
+        }
       }
     } catch {
       clearTimeout(timeoutId);
@@ -2824,7 +2817,7 @@ export class NASADataService {
 
     const pts = Array.isArray(cachedPoints) && cachedPoints.length > 0
       ? cachedPoints
-      : buildEvidencePointsFromInvestigations(this.getEmbeddedInvestigations());
+      : getSnapshotEvidencePayload().points;
     const analysis = analyzeEvidenceConditionsLocal(pts, payload.o2_pct, payload.pressure_atm, payload);
     const localAnswer = synthesizeGroundedEvidenceAnswerLocal(payload.question, analysis);
     return {

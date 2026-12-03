@@ -1,7 +1,12 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
 import SimulationTopBar from '../layout/SimulationTopBar';
+import EvidenceHandoffBanner from '../layout/EvidenceHandoffBanner';
+import {
+  EvidenceSimulationHandoff,
+  mapEvidenceFuelToCombustionLab,
+} from '@/lib/evidenceSimulationBridge';
 import { AeroFireApp } from '../../main.js';
 import '../combustion/combustion-terminal.css';
 
@@ -52,6 +57,33 @@ const OBSERVED_READOUT_IDS = [
 
 export default function CombustionLabView({ fontClassName = '' }: CombustionLabViewProps) {
   const appRef = useRef<AeroFireApp | null>(null);
+
+  const handleApplyHandoff = useCallback(
+    (mode: 'experimental' | 'habitat', handoff: EvidenceSimulationHandoff) => {
+      const app = appRef.current as any;
+      if (!app?.config) return;
+      const rec = handoff.source_record;
+      const hab = handoff.habitat_scenario;
+      const useExp = mode === 'experimental' && rec && rec.oxygen_pct !== null;
+      const targetG = useExp ? rec!.gravity_g ?? 0.0 : hab.gravity_g;
+      const targetO2 = useExp ? rec!.oxygen_pct! : hab.o2_pct;
+      const airflowCmS = useExp ? rec!.airflow_cm_s : hab.airflow_cm_s;
+
+      app.config.gravity = Number((targetG * 9.81).toFixed(3));
+      app.config.ambientOxygen = Math.max(0.05, Math.min(1.0, targetO2 / 100.0));
+      if (airflowCmS !== null && airflowCmS !== undefined) {
+        app.config.windX = Math.max(-1.0, Math.min(1.0, airflowCmS / 100.0));
+      }
+      if (useExp && rec) {
+        const mapped = mapEvidenceFuelToCombustionLab(rec.fuel);
+        app.config.fuelType = mapped.fuelType;
+        app.config.burnerShape = mapped.burnerShape;
+      }
+      app.controlsUI?.syncAllUI?.();
+      app.triggerSpark?.();
+    },
+    [],
+  );
 
   useEffect(() => {
     const app = new AeroFireApp();
@@ -385,6 +417,8 @@ export default function CombustionLabView({ fontClassName = '' }: CombustionLabV
           <div id="controls-panel" />
         </div>
       </aside>
+
+      <EvidenceHandoffBanner simulator="combustion" onApply={handleApplyHandoff} />
 
       {/* Physics Reference Guide Modal */}
       <div

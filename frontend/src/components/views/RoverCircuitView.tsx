@@ -1,7 +1,9 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import SimulationTopBar from '../layout/SimulationTopBar';
+import EvidenceHandoffBanner from '../layout/EvidenceHandoffBanner';
+import type { EvidenceSimulationHandoff } from '@/lib/evidenceSimulationBridge';
 import { RoverApp } from '../../rover/roverMain.js';
 import '../rover/rover-terminal.css';
 
@@ -56,6 +58,30 @@ export default function RoverCircuitView({ fontClassName = '' }: RoverCircuitVie
     stageBadgeText: 'NOMINAL',
     stageBadgeTone: 'success',
   });
+
+  const handleApplyHandoff = useCallback(
+    (mode: 'experimental' | 'habitat', handoff: EvidenceSimulationHandoff) => {
+      const app = appRef.current as any;
+      if (!app?.jumpToStage) return;
+      const rec = handoff.source_record;
+      const outcome = (rec?.outcome || '').toLowerCase();
+      let targetStageIdx = 3; // Overheating precursor
+      if (mode === 'experimental' && rec) {
+        if (outcome.includes('no ignition') || outcome.includes('extinguished')) {
+          targetStageIdx = 1; // Early cooling / thermal stress without runaway ignition
+        } else if (outcome.includes('smoke')) {
+          targetStageIdx = 2; // PCU overheating / smoldering smoke aerosol precursor (SAME/DAFT)
+        } else {
+          targetStageIdx = 4; // Localized thermal event / ignition
+        }
+      } else if (handoff.physics_preview.habitat.flammability_multiplier >= 1.5) {
+        targetStageIdx = 4;
+      }
+      app.jumpToStage(targetStageIdx);
+      return `Jumped rover WEB timeline to Fault Stage ${targetStageIdx + 1} matching evidence severity.`;
+    },
+    [],
+  );
 
   useEffect(() => {
     const app = new RoverApp();
@@ -194,6 +220,8 @@ export default function RoverCircuitView({ fontClassName = '' }: RoverCircuitVie
       />
 
       <canvas id="canvas-rover" className="sim-canvas" />
+
+      <EvidenceHandoffBanner simulator="rover" onApply={handleApplyHandoff} />
 
       <button type="button" id="tab-reopen-hud" className="hud-reopen-tab">
         <svg

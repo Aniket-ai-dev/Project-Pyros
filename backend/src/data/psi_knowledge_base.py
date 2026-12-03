@@ -81,7 +81,7 @@ def _build_investigations() -> list[Investigation]:
                 "Provided data to improve NASA Standard 6001 Test 1 material flammability screening for spacecraft materials.",
             ],
             related_investigations=["efield", "cfig", "sflame", "cldflame", "flamedesign", "bass", "bass2"],
-            psi_url="https://psi.nasa.gov/investigations/BRE",
+            psi_url="https://psi.nasa.gov/physci/repo/search?q=PSI-20",
             earth_applications=[
                 "Improved material flammability standards for aircraft cabins and submarines.",
                 "Better predictive models for building-fire material selection.",
@@ -134,7 +134,7 @@ def _build_investigations() -> list[Investigation]:
                 "Provided first dataset of flame response to electric fields in microgravity for model validation.",
             ],
             related_investigations=["bre", "cfig", "sflame", "cldflame", "flamedesign", "spice"],
-            psi_url="https://psi.nasa.gov/investigations/E-FIELD",
+            psi_url="https://psi.nasa.gov/physci/repo/search?q=PSI-22",
             earth_applications=[
                 "Electrically-assisted combustion for cleaner industrial furnaces.",
                 "Soot reduction in diesel engines via applied electric fields.",
@@ -192,7 +192,7 @@ def _build_investigations() -> list[Investigation]:
                 "Provided critical validation data for chemical kinetic models of low-temperature oxidation.",
             ],
             related_investigations=["bre", "efield", "cfi", "sflame", "cldflame", "flamedesign"],
-            psi_url="https://psi.nasa.gov/investigations/CFI-G",
+            psi_url="https://psi.nasa.gov/physci/repo/search?q=PSI-159",
             earth_applications=[
                 "Understanding engine knock and low-temperature ignition in internal combustion engines.",
                 "Improved chemical kinetic models for fuel design and refining.",
@@ -247,7 +247,7 @@ def _build_investigations() -> list[Investigation]:
                 "Demonstrated that radiative heat loss is the dominant extinction mechanism for large, slow-burning microgravity flames.",
             ],
             related_investigations=["bre", "efield", "cfig", "cldflame", "flamedesign"],
-            psi_url="https://psi.nasa.gov/investigations/s-Flame",
+            psi_url="https://psi.nasa.gov/physci/repo/search?q=PSI-23",
             earth_applications=[
                 "Fundamental validation data for computational combustion models used in engine and furnace design.",
                 "Understanding radiative extinction in large industrial flames and fire suppression scenarios.",
@@ -300,7 +300,7 @@ def _build_investigations() -> list[Investigation]:
                 "Provided the first high-quality coflow diffusion flame data free from buoyancy-induced flicker and asymmetry.",
             ],
             related_investigations=["sflame", "efield", "spice", "flamedesign"],
-            psi_url="https://psi.nasa.gov/investigations/CLD-Flame",
+            psi_url="https://psi.nasa.gov/physci/repo/search?q=PSI-21",
             earth_applications=[
                 "CFD model validation for gas turbine and industrial furnace combustion design.",
                 "Soot emission prediction for environmental regulation compliance.",
@@ -354,7 +354,7 @@ def _build_investigations() -> list[Investigation]:
                 "Provided design guidelines for cleaner combustion applicable to both space and terrestrial systems.",
             ],
             related_investigations=["cldflame", "sflame", "efield", "cfig"],
-            psi_url="https://psi.nasa.gov/investigations/Flame-Design",
+            psi_url="https://psi.nasa.gov/physci/repo/search?q=PSI-10",
             earth_applications=[
                 "Soot-free burner and furnace design for industrial applications.",
                 "Reduced particulate emissions from gas turbine engines.",
@@ -411,7 +411,7 @@ def _build_investigations() -> list[Investigation]:
                 "Provided first systematic database of droplet combustion extinction limits in spacecraft-relevant atmospheres.",
             ],
             related_investigations=["flex2", "cfi"],
-            psi_url="https://psi.nasa.gov/investigations/FLEX",
+            psi_url="https://psi.nasa.gov/physci/repo/search?q=PSI-69",
             earth_applications=[
                 "Improved fire suppression system design for aircraft cargo bays.",
                 "Better spray-combustion models for fuel-injection engines.",
@@ -466,7 +466,7 @@ def _build_investigations() -> list[Investigation]:
                 "Bi-component fuel droplets show preferential vaporization affecting flame dynamics.",
             ],
             related_investigations=["flex", "cfi"],
-            psi_url="https://psi.nasa.gov/investigations/FLEX-2",
+            psi_url="https://psi.nasa.gov/physci/repo/search?q=PSI-68",
             earth_applications=[
                 "Understanding cool-flame ignition hazards in fuel storage and transport.",
                 "Engine knock and pre-ignition chemistry in gasoline and diesel engines.",
@@ -520,7 +520,7 @@ def _build_investigations() -> list[Investigation]:
                 "Results provide critical benchmarks for two-stage ignition and NTC chemistry models.",
             ],
             related_investigations=["flex", "flex2", "cfig"],
-            psi_url="https://psi.nasa.gov/investigations/CFI",
+            psi_url="https://psi.nasa.gov/physci/repo/search?q=PSI-39",
             earth_applications=[
                 "Engine knock prediction and control in internal combustion engines.",
                 "Understanding two-stage ignition of liquid fuels in gas turbines.",
@@ -577,7 +577,7 @@ def _build_investigations() -> list[Investigation]:
                 "Demonstrated the critical importance of ventilation flow in spacecraft fire scenarios.",
             ],
             related_investigations=["bass2", "bre", "saffire1", "saffire2", "saffire3"],
-            psi_url="https://psi.nasa.gov/investigations/BASS",
+            psi_url="https://psi.nasa.gov/physci/repo/search?q=PSI-26",
             earth_applications=[
                 "Improved fire safety standards for aircraft cabin materials.",
                 "Understanding wildfire spread in low-wind conditions.",
@@ -630,7 +630,7 @@ def _build_investigations() -> list[Investigation]:
                 "Generated comprehensive flame-spread-rate database across flow velocities and O2 levels for spacecraft materials.",
             ],
             related_investigations=["bass", "bre", "saffire1", "saffire2", "saffire3"],
-            psi_url="https://psi.nasa.gov/investigations/BASS-II",
+            psi_url="https://psi.nasa.gov/physci/repo/search?q=PSI-25",
             earth_applications=[
                 "Building-ventilation fire-spread modeling.",
                 "Aircraft fuselage composite fire-resistance testing.",
@@ -683,7 +683,7 @@ def _build_investigations() -> list[Investigation]:
                 "Demonstrated that the SPICE flow duct is a versatile platform for microgravity gaseous flame experiments.",
             ],
             related_investigations=["slice", "bass", "bass2", "efield"],
-            psi_url="https://psi.nasa.gov/investigations/SPICE",
+            psi_url="https://psi.nasa.gov/physci/repo/search?q=PSI-107",
             earth_applications=[
                 "Soot emission standards for gas turbines and furnaces.",
                 "Improved computational models of soot formation.",
@@ -736,7 +736,7 @@ def _build_investigations() -> list[Investigation]:
                 "Demonstrated the importance of flow field characterization for spacecraft ventilation fire risk.",
             ],
             related_investigations=["spice", "bass", "bass2"],
-            psi_url="https://psi.nasa.gov/investigations/SLICE",
+            psi_url="https://psi.nasa.gov/physci/repo/search?q=PSI-106",
             earth_applications=[
                 "Gas burner stability and safety interlock design.",
                 "Industrial furnace flame attachment optimization.",
@@ -788,7 +788,7 @@ def _build_investigations() -> list[Investigation]:
                 "Provided critical data for fire-growth models needed for future crewed exploration vehicles.",
             ],
             related_investigations=["saffire2", "saffire3", "bass", "bass2"],
-            psi_url="https://psi.nasa.gov/investigations/Saffire-I",
+            psi_url="https://psi.nasa.gov/physci/repo/search?q=PSI-98",
             earth_applications=[
                 "Large-scale fire modeling validation for building and vehicle design.",
                 "Fire growth prediction in confined, ventilated environments.",
@@ -840,7 +840,7 @@ def _build_investigations() -> list[Investigation]:
                 "Results provide direct input to update spacecraft material selection guidelines.",
             ],
             related_investigations=["saffire1", "saffire3", "bass", "bass2"],
-            psi_url="https://psi.nasa.gov/investigations/Saffire-II",
+            psi_url="https://psi.nasa.gov/physci/repo/search?q=PSI-99",
             earth_applications=[
                 "Fire-resistant fabric development for firefighter protective equipment.",
                 "Aircraft cabin material certification improvements.",
@@ -889,7 +889,7 @@ def _build_investigations() -> list[Investigation]:
                 "Results support the development of spacecraft fire-growth computational tools.",
             ],
             related_investigations=["saffire1", "saffire2", "bass", "bass2"],
-            psi_url="https://psi.nasa.gov/investigations/Saffire-III",
+            psi_url="https://psi.nasa.gov/physci/repo/search?q=PSI-100",
             earth_applications=[
                 "Large-scale fire modeling validation for confined spaces.",
                 "Understanding ventilation-driven fire dynamics in tunnels and mines.",
@@ -944,7 +944,7 @@ def _build_investigations() -> list[Investigation]:
                 "Provided the first comprehensive microgravity smoke particle database for fire detector design.",
             ],
             related_investigations=["samer", "daft", "daft2"],
-            psi_url="https://psi.nasa.gov/investigations/SAME",
+            psi_url="https://psi.nasa.gov/physci/repo/search?q=PSI-102",
             earth_applications=[
                 "Improved fire detector algorithms for commercial aviation.",
                 "Smoke particle data for environmental health studies.",
@@ -995,7 +995,7 @@ def _build_investigations() -> list[Investigation]:
                 "Provided data informing the design of multi-sensor fire detection systems for Orion and Gateway.",
             ],
             related_investigations=["same", "daft", "daft2"],
-            psi_url="https://psi.nasa.gov/investigations/SAME-R",
+            psi_url="https://psi.nasa.gov/physci/repo/search?q=PSI-101",
             earth_applications=[
                 "Next-generation multi-criteria smoke detector development.",
                 "Aerosol standards for clean-room environments.",
@@ -1041,7 +1041,7 @@ def _build_investigations() -> list[Investigation]:
                 "Results inform false-alarm reduction strategies for spacecraft smoke detectors.",
             ],
             related_investigations=["same", "samer", "daft2"],
-            psi_url="https://psi.nasa.gov/investigations/DAFT",
+            psi_url="https://psi.nasa.gov/physci/repo/search?q=PSI-47",
             earth_applications=[
                 "Indoor air quality monitoring system design.",
                 "False-alarm reduction in commercial fire detection systems.",
@@ -1086,7 +1086,7 @@ def _build_investigations() -> list[Investigation]:
                 "Results feed directly into next-generation spacecraft atmospheric monitoring design.",
             ],
             related_investigations=["same", "samer", "daft"],
-            psi_url="https://psi.nasa.gov/investigations/DAFT-2",
+            psi_url="https://psi.nasa.gov/physci/repo/search?q=PSI-47",
             earth_applications=[
                 "Smart building air quality monitoring.",
                 "Hospital clean-room particle monitoring protocols.",
@@ -1136,7 +1136,7 @@ def _build_investigations() -> list[Investigation]:
                 "Preliminary models predict intermediate flame-spread behavior between microgravity and Earth gravity.",
             ],
             related_investigations=["fm2", "saffire1", "bass", "efield"],
-            psi_url="https://psi.nasa.gov/investigations/LUCI",
+            psi_url="https://psi.nasa.gov/physci/repo/search?q=LUCI",
             earth_applications=[
                 "Partial-gravity combustion modeling for extraterrestrial habitat design.",
                 "Fire safety standards development for Artemis program habitats.",
@@ -1181,7 +1181,7 @@ def _build_investigations() -> list[Investigation]:
                 "The exploration atmosphere (34% O2 / 8.2 psia) is a key design variable: higher O2 may increase flammability despite lower gravity.",
             ],
             related_investigations=["luci", "bass", "bass2", "saffire1", "saffire2"],
-            psi_url="https://psi.nasa.gov/investigations/FM2",
+            psi_url="https://psi.nasa.gov/physci/repo/search?q=FM2",
             earth_applications=[
                 "Oxygen-enriched environment fire safety (medical facilities, hyperbaric chambers).",
                 "Material selection for pressurized habitats in extreme environments.",

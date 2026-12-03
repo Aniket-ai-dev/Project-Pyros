@@ -22,6 +22,7 @@ from pydantic import BaseModel, Field
 from src.config import Config, get_config
 from src.data.chunking import ScientificChunker
 from src.data.evidence_map import (
+    ATM_TO_KPA,
     ATM_TO_PSI,
     DATASET_SCHEMA_LIMITATIONS,
     HABITAT_PRESETS,
@@ -32,6 +33,7 @@ from src.data.evidence_map import (
 )
 from src.data.psi_knowledge_base import PSIKnowledgeBase
 from src.data.psi_connector import PSIConnector
+from src.data.scientific_data_engine import ScientificDataEngine, get_scientific_data_engine
 from src.knowledge.graph import InvestigationGraph
 from src.extrapolator.physics_constraints import CombustionPhysics
 
@@ -40,13 +42,14 @@ logger = logging.getLogger(__name__)
 
 # ── Global state ─────────────────────────────────────────────────────────
 
-_kb: PSIKnowledgeBase = PSIKnowledgeBase()
+_engine: ScientificDataEngine = get_scientific_data_engine()
+_kb: PSIKnowledgeBase = _engine.kb
 _chunker: ScientificChunker = ScientificChunker()
 _graph: InvestigationGraph = InvestigationGraph()
 _graph.build(_kb.get_all())
 _physics: CombustionPhysics = CombustionPhysics()
 _psi_connector: PSIConnector = PSIConnector()
-_evidence_points: list[dict[str, Any]] = build_evidence_points(_kb.get_all())
+_evidence_points: list[dict[str, Any]] = _engine.get_all_plottable_records()
 _pipeline: Any = None  # Full pipeline (requires API key)
 
 
@@ -143,13 +146,32 @@ class PhysicsBoundsRequest(BaseModel):
 
 
 class EvidenceMapAnalyzeRequest(BaseModel):
-    o2_pct: float = Field(default=34.0, ge=10.0, le=100.0, description="Target oxygen concentration (%)")
-    pressure_atm: float = Field(default=0.558, ge=0.1, le=3.5, description="Target atmospheric pressure (atm)")
-    tolerance_o2: float = Field(default=5.0, ge=0.5, le=25.0, description="Matching window +/- O2 (%)")
-    tolerance_atm: float = Field(default=0.15, ge=0.02, le=1.0, description="Matching window +/- pressure (atm)")
+    o2_pct: float = Field(default=34.0, ge=0.0, le=100.0, description="Target oxygen concentration (%)")
+    pressure_atm: float = Field(default=0.558, ge=0.05, le=5.5, description="Target atmospheric pressure (atm)")
+    tolerance_o2: float = Field(default=5.0, ge=0.25, le=50.0, description="Matching window +/- O2 (%)")
+    tolerance_atm: float = Field(default=0.15, ge=0.01, le=2.5, description="Matching window +/- pressure (atm)")
+    exact_o2: float = Field(default=0.5, ge=0.05, le=10.0, description="Exact match window +/- O2 (%)")
+    exact_atm: float = Field(default=0.02, ge=0.002, le=0.5, description="Exact match window +/- pressure (atm)")
     category_filter: Optional[str] = Field(default=None, description="Optional pillar filter: PREVENTION, DETECTION, SUPPRESSION")
     solid_only: bool = Field(default=False, description="Restrict to solid-material tests")
+    investigation_filter: Optional[str] = Field(default=None, description="Filter by investigation ID, PSI ID, or acronym")
+    campaign_filter: Optional[str] = Field(default=None, description="Filter by experimental campaign")
+    material_query: Optional[str] = Field(default=None, description="Search fuel/material/geometry substring")
+    fuel_state_filter: Optional[str] = Field(default=None, description="Filter fuel phase: solid, gas, liquid, aerosol")
+    gravity_filter: Optional[str] = Field(default=None, description="Filter gravity tier: MICROGRAVITY, PARTIAL_LUNAR, SIMULATED_PARTIAL, TERRESTRIAL")
+    record_kind_filter: Optional[str] = Field(default=None, description="Filter record category: experimental_run, test_matrix_condition, planned_investigation")
+    source_filter: Optional[str] = Field(default=None, description="Filter data source: psi, ntrs, psi_kb, planned")
+    outcome_filter: Optional[str] = Field(default=None, description="Filter outcome: burned, extinguished, self-extinguished, no ignition, smoke produced, unknown")
+    geometry_query: Optional[str] = Field(default=None, description="Filter sample geometry substring")
+    airflow_min: Optional[float] = Field(default=None, ge=0.0, description="Minimum forced airflow velocity (cm/s)")
+    airflow_max: Optional[float] = Field(default=None, ge=0.0, description="Maximum forced airflow velocity (cm/s)")
+    ignition_query: Optional[str] = Field(default=None, description="Filter ignition condition substring")
+    temperature_query: Optional[str] = Field(default=None, description="Filter temperature condition substring")
     preset_id: Optional[str] = Field(default=None, description="Selected habitat preset identifier")
+    target_gravity_g: Optional[float] = Field(default=None, ge=0.0, le=5.0, description="Target habitat gravity (g)")
+    target_material: Optional[str] = Field(default=None, description="Target habitat material for multi-parameter gap check")
+    target_geometry: Optional[str] = Field(default=None, description="Target specimen geometry")
+    target_airflow_cm_s: Optional[float] = Field(default=None, ge=0.0, le=200.0, description="Target forced ventilation velocity (cm/s)")
 
 
 class EvidenceMapAskRequest(EvidenceMapAnalyzeRequest):
@@ -876,7 +898,7 @@ def extrapolate(req: ExtrapolateRequest):
 
 @app.get("/evidence-map/points", tags=["evidence-map"])
 async def get_evidence_map_points():
-    """Return all verified NASA PSI test-matrix points, presets, and data-coverage metadata."""
+    """Return all unified Scientific Data Engine records, presets, and coverage telemetry."""
     incidents = await get_historical_incidents()
     incident_points = [
         {
@@ -886,61 +908,67 @@ async def get_evidence_map_points():
             "oxygen_pct": inc["atmosphere"]["oxygen_pct"],
             "pressure_psi": inc["atmosphere"]["pressure_psi"],
             "pressure_atm": round(inc["atmosphere"]["pressure_psi"] / ATM_TO_PSI, 4),
+            "pressure_kpa": round((inc["atmosphere"]["pressure_psi"] / ATM_TO_PSI) * ATM_TO_KPA, 2),
             "gravity_g": inc["atmosphere"]["gravity_g"],
             "hazard_rating": inc["atmosphere"]["hazard_rating"],
             "official_url": inc["official_url"],
+            "record_kind": "historical_incident",
         }
         for inc in incidents
     ]
 
-    categories = sorted({pt["category"] for pt in _evidence_points})
-    sources = sorted({pt["dataset_source"] for pt in _evidence_points})
-    executed_count = sum(1 for pt in _evidence_points if not pt["is_planned_no_data"])
-    planned_count = sum(1 for pt in _evidence_points if pt["is_planned_no_data"])
-
+    payload = _engine.get_dataset_payload()
     return {
-        "total_points": len(_evidence_points),
-        "executed_points_count": executed_count,
-        "planned_points_count": planned_count,
-        "investigations_count": len(_kb.get_all()),
-        "atm_to_psi": ATM_TO_PSI,
+        **payload,
+        "data_source_status": "live_scientific_data_engine",
         "presets": list(HABITAT_PRESETS.values()),
-        "available_categories": categories,
-        "available_sources": sources,
-        "points": _evidence_points,
         "historical_incidents": incident_points,
         "schema_limitations": DATASET_SCHEMA_LIMITATIONS,
     }
 
 
-@app.post("/evidence-map/analyze", tags=["evidence-map"])
-def analyze_evidence_map(req: EvidenceMapAnalyzeRequest):
-    """Compute matching experiments, source breakdown, and evidence verdict for target (O2%, atm)."""
+def _run_evidence_analysis(req: EvidenceMapAnalyzeRequest) -> dict[str, Any]:
     return analyze_conditions(
         _evidence_points,
         req.o2_pct,
         req.pressure_atm,
         tolerance_o2=req.tolerance_o2,
         tolerance_atm=req.tolerance_atm,
+        exact_o2=req.exact_o2,
+        exact_atm=req.exact_atm,
         category_filter=req.category_filter,
         solid_only=req.solid_only,
+        investigation_filter=req.investigation_filter,
+        campaign_filter=req.campaign_filter,
+        material_query=req.material_query,
+        fuel_state_filter=req.fuel_state_filter,
+        gravity_filter=req.gravity_filter,
+        record_kind_filter=req.record_kind_filter,
+        source_filter=req.source_filter,
+        outcome_filter=req.outcome_filter,
+        geometry_query=req.geometry_query,
+        airflow_min=req.airflow_min,
+        airflow_max=req.airflow_max,
+        ignition_query=req.ignition_query,
+        temperature_query=req.temperature_query,
         preset_id=req.preset_id,
+        target_gravity_g=req.target_gravity_g,
+        target_material=req.target_material,
+        target_geometry=req.target_geometry,
+        target_airflow_cm_s=req.target_airflow_cm_s,
     )
+
+
+@app.post("/evidence-map/analyze", tags=["evidence-map"])
+def analyze_evidence_map(req: EvidenceMapAnalyzeRequest):
+    """Compute matching experiments, gap analysis, and evidence verdict for target (O2%, atm)."""
+    return _run_evidence_analysis(req)
 
 
 @app.post("/evidence-map/ask", tags=["evidence-map"])
 def ask_evidence_map(req: EvidenceMapAskRequest):
     """Answer a research question grounded strictly in retrieved Evidence Map records."""
-    analysis = analyze_conditions(
-        _evidence_points,
-        req.o2_pct,
-        req.pressure_atm,
-        tolerance_o2=req.tolerance_o2,
-        tolerance_atm=req.tolerance_atm,
-        category_filter=req.category_filter,
-        solid_only=req.solid_only,
-        preset_id=req.preset_id,
-    )
+    analysis = _run_evidence_analysis(req)
 
     if _pipeline is not None and getattr(_pipeline, "llm", None) is not None:
         from langchain_core.messages import HumanMessage, SystemMessage

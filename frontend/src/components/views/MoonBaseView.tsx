@@ -1,7 +1,10 @@
 'use client';
 
-import React, { memo, useEffect, useRef, useState } from 'react';
+import React, { memo, useCallback, useEffect, useRef, useState } from 'react';
 import SimulationTopBar from '../layout/SimulationTopBar';
+import EvidenceHandoffBanner from '../layout/EvidenceHandoffBanner';
+import type { EvidenceSimulationHandoff } from '@/lib/evidenceSimulationBridge';
+import { atmToKpa } from '@/lib/oxygenEvidenceMap';
 import { MoonBaseApp } from '../../moon/moonMain.js';
 import '../moon/moon-terminal.css';
 
@@ -229,6 +232,39 @@ export default function MoonBaseView({ fontClassName = '' }: MoonBaseViewProps) 
     isChamberVented: false,
   });
 
+  const handleApplyHandoff = useCallback(
+    (mode: 'experimental' | 'habitat', handoff: EvidenceSimulationHandoff) => {
+      const app = appRef.current as any;
+      const rec = handoff.source_record;
+      const hab = handoff.habitat_scenario;
+      const useExp = mode === 'experimental' && rec && rec.oxygen_pct !== null && rec.pressure_atm !== null;
+      const o2 = useExp ? rec!.oxygen_pct! : hab.o2_pct;
+      const atm = useExp ? rec!.pressure_atm! : hab.pressure_atm;
+      const kpa = atmToKpa(atm);
+      const po2Kpa = (kpa * o2) / 100.0;
+
+      app?.moonScene?.setSimulationMode?.('combustibility');
+      const o2El = document.getElementById('moon-o2-kpa');
+      if (o2El) {
+        o2El.textContent = `${po2Kpa.toFixed(1)} kPa (${o2.toFixed(0)}% O2)`;
+      }
+      const badgeEl = document.getElementById('chamber-status-badge');
+      const statusTextEl = document.getElementById('chamber-status-text');
+      if (o2 < 12 || atm < 0.2) {
+        app?.moonScene?.extinguishFlame?.();
+        badgeEl?.classList.remove('sealed');
+        badgeEl?.classList.add('vented');
+        if (statusTextEl) statusTextEl.textContent = `HYPOXIC / VENTED (${o2.toFixed(1)}% O2 // ${kpa.toFixed(1)} kPa)`;
+      } else {
+        app?.moonScene?.reigniteFlame?.();
+        badgeEl?.classList.remove('vented');
+        badgeEl?.classList.add('sealed');
+        if (statusTextEl) statusTextEl.textContent = `PRESSURIZED (${o2.toFixed(1)}% O2 // ${kpa.toFixed(1)} kPa)`;
+      }
+    },
+    [],
+  );
+
   useEffect(() => {
     const app = new MoonBaseApp();
     appRef.current = app;
@@ -318,6 +354,8 @@ export default function MoonBaseView({ fontClassName = '' }: MoonBaseViewProps) 
 
       {/* Interactive WebGL Canvas (pointer-events enabled for OrbitControls) */}
       <canvas id="canvas-moon" className="sim-canvas" style={{ pointerEvents: 'auto' }} />
+
+      <EvidenceHandoffBanner simulator="moon" onApply={handleApplyHandoff} />
 
       <button type="button" id="tab-reopen-hud" className="hud-reopen-tab">
         <svg
