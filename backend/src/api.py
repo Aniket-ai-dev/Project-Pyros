@@ -21,6 +21,15 @@ from pydantic import BaseModel, Field
 
 from src.config import Config, get_config
 from src.data.chunking import ScientificChunker
+from src.data.evidence_map import (
+    ATM_TO_PSI,
+    DATASET_SCHEMA_LIMITATIONS,
+    HABITAT_PRESETS,
+    analyze_conditions,
+    build_evidence_points,
+    build_llm_evidence_prompt,
+    synthesize_grounded_evidence_answer,
+)
 from src.data.psi_knowledge_base import PSIKnowledgeBase
 from src.data.psi_connector import PSIConnector
 from src.knowledge.graph import InvestigationGraph
@@ -37,6 +46,7 @@ _graph: InvestigationGraph = InvestigationGraph()
 _graph.build(_kb.get_all())
 _physics: CombustionPhysics = CombustionPhysics()
 _psi_connector: PSIConnector = PSIConnector()
+_evidence_points: list[dict[str, Any]] = build_evidence_points(_kb.get_all())
 _pipeline: Any = None  # Full pipeline (requires API key)
 
 
@@ -130,6 +140,20 @@ class PhysicsBoundsRequest(BaseModel):
     gravity_g: float = Field(..., ge=0.0, le=1.0, description="Gravity level as fraction of Earth-g")
     o2_pct: float = Field(default=21.0, ge=0.0, le=100.0, description="Oxygen percentage")
     pressure_psi: float = Field(default=14.7, gt=0.0, description="Pressure in psi")
+
+
+class EvidenceMapAnalyzeRequest(BaseModel):
+    o2_pct: float = Field(default=34.0, ge=10.0, le=100.0, description="Target oxygen concentration (%)")
+    pressure_atm: float = Field(default=0.558, ge=0.1, le=3.5, description="Target atmospheric pressure (atm)")
+    tolerance_o2: float = Field(default=5.0, ge=0.5, le=25.0, description="Matching window +/- O2 (%)")
+    tolerance_atm: float = Field(default=0.15, ge=0.02, le=1.0, description="Matching window +/- pressure (atm)")
+    category_filter: Optional[str] = Field(default=None, description="Optional pillar filter: PREVENTION, DETECTION, SUPPRESSION")
+    solid_only: bool = Field(default=False, description="Restrict to solid-material tests")
+    preset_id: Optional[str] = Field(default=None, description="Selected habitat preset identifier")
+
+
+class EvidenceMapAskRequest(EvidenceMapAnalyzeRequest):
+    question: str = Field(..., min_length=2, description="Scientific question grounded in selected conditions")
 
 
 # ── Data-only endpoints (no API key required) ────────────────────────────
@@ -846,6 +870,119 @@ def extrapolate(req: ExtrapolateRequest):
             logger.warning("Pipeline extrapolate failed (%s); falling back to deterministic physics bounds.", exc)
 
     return _deterministic_extrapolate(req.scenario)
+
+
+# ── Oxygen & Pressure Evidence Map Endpoints ─────────────────────────────
+
+@app.get("/evidence-map/points", tags=["evidence-map"])
+async def get_evidence_map_points():
+    """Return all verified NASA PSI test-matrix points, presets, and data-coverage metadata."""
+    incidents = await get_historical_incidents()
+    incident_points = [
+        {
+            "id": inc["id"],
+            "name": inc["name"],
+            "date": inc["date"],
+            "oxygen_pct": inc["atmosphere"]["oxygen_pct"],
+            "pressure_psi": inc["atmosphere"]["pressure_psi"],
+            "pressure_atm": round(inc["atmosphere"]["pressure_psi"] / ATM_TO_PSI, 4),
+            "gravity_g": inc["atmosphere"]["gravity_g"],
+            "hazard_rating": inc["atmosphere"]["hazard_rating"],
+            "official_url": inc["official_url"],
+        }
+        for inc in incidents
+    ]
+
+    categories = sorted({pt["category"] for pt in _evidence_points})
+    sources = sorted({pt["dataset_source"] for pt in _evidence_points})
+    executed_count = sum(1 for pt in _evidence_points if not pt["is_planned_no_data"])
+    planned_count = sum(1 for pt in _evidence_points if pt["is_planned_no_data"])
+
+    return {
+        "total_points": len(_evidence_points),
+        "executed_points_count": executed_count,
+        "planned_points_count": planned_count,
+        "investigations_count": len(_kb.get_all()),
+        "atm_to_psi": ATM_TO_PSI,
+        "presets": list(HABITAT_PRESETS.values()),
+        "available_categories": categories,
+        "available_sources": sources,
+        "points": _evidence_points,
+        "historical_incidents": incident_points,
+        "schema_limitations": DATASET_SCHEMA_LIMITATIONS,
+    }
+
+
+@app.post("/evidence-map/analyze", tags=["evidence-map"])
+def analyze_evidence_map(req: EvidenceMapAnalyzeRequest):
+    """Compute matching experiments, source breakdown, and evidence verdict for target (O2%, atm)."""
+    return analyze_conditions(
+        _evidence_points,
+        req.o2_pct,
+        req.pressure_atm,
+        tolerance_o2=req.tolerance_o2,
+        tolerance_atm=req.tolerance_atm,
+        category_filter=req.category_filter,
+        solid_only=req.solid_only,
+        preset_id=req.preset_id,
+    )
+
+
+@app.post("/evidence-map/ask", tags=["evidence-map"])
+def ask_evidence_map(req: EvidenceMapAskRequest):
+    """Answer a research question grounded strictly in retrieved Evidence Map records."""
+    analysis = analyze_conditions(
+        _evidence_points,
+        req.o2_pct,
+        req.pressure_atm,
+        tolerance_o2=req.tolerance_o2,
+        tolerance_atm=req.tolerance_atm,
+        category_filter=req.category_filter,
+        solid_only=req.solid_only,
+        preset_id=req.preset_id,
+    )
+
+    if _pipeline is not None and getattr(_pipeline, "llm", None) is not None:
+        from langchain_core.messages import HumanMessage, SystemMessage
+        from src.pipeline import (
+            _extract_text,
+            is_llm_in_cooldown,
+            is_rate_limit_error,
+            record_llm_rate_limit,
+        )
+
+        if not is_llm_in_cooldown():
+            sys_prompt, human_prompt = build_llm_evidence_prompt(req.question, analysis)
+            try:
+                resp = _pipeline.llm.invoke([
+                    SystemMessage(content=sys_prompt),
+                    HumanMessage(content=human_prompt),
+                ])
+                answer_text = _extract_text(resp.content).strip()
+                if answer_text:
+                    cited_ids = list(dict.fromkeys(
+                        [r["investigation_id"] for r in analysis["matching_executed"]]
+                        + [r["investigation_id"] for r in analysis["matching_planned"]]
+                        + [r["investigation_id"] for r in analysis["nearest_executed"][:5]]
+                    ))
+                    return {
+                        "answer": answer_text,
+                        "sources": cited_ids,
+                        "mode": "llm_grounded",
+                        "verdict": analysis["verdict"]["level"],
+                        "limitations": analysis["verdict"]["limitations"],
+                        "analysis": analysis,
+                    }
+            except Exception as exc:
+                if is_rate_limit_error(exc):
+                    record_llm_rate_limit(exc)
+                logger.warning("Evidence Map LLM ask failed (%s); falling back to deterministic synthesis.", exc)
+
+    grounded = synthesize_grounded_evidence_answer(req.question, analysis)
+    return {
+        **grounded,
+        "analysis": analysis,
+    }
 
 
 # ── Helpers ──────────────────────────────────────────────────────────────

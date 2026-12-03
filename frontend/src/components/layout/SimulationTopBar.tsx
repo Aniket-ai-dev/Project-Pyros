@@ -4,7 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import ControlsPopover, { type ControlShortcut } from './ControlsPopover';
 
-export type SimRouteId = 'station' | 'mars' | 'rover' | 'moon' | 'combustion';
+export type SimRouteId = 'station' | 'mars' | 'rover' | 'moon' | 'combustion' | 'oxygen-map';
 
 interface SimulationTopBarProps {
   activeRoute: SimRouteId;
@@ -30,6 +30,7 @@ const ROUTES: { id: SimRouteId; label: string; href: string }[] = [
   { id: 'rover', label: 'Rover', href: '/rover' },
   { id: 'moon', label: 'Moon', href: '/moon' },
   { id: 'combustion', label: 'Physics Lab', href: '/combustion' },
+  { id: 'oxygen-map', label: 'Oxygen Map', href: '/oxygen-map' },
 ];
 
 export default function SimulationTopBar({

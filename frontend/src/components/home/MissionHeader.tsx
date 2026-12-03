@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 
 export type BackendHealthStatus = 'checking' | 'online' | 'fallback';
 
@@ -106,6 +107,30 @@ export default function MissionHeader({
             aria-hidden="true"
           />
         </button>
+
+        <Link
+          href="/oxygen-map"
+          className="term-nav-btn"
+          title="Open interactive NASA Oxygen & Pressure Evidence Map"
+        >
+          <svg
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="8" cy="15" r="2.2" />
+            <circle cx="15" cy="9" r="2.2" />
+            <circle cx="17.5" cy="16.5" r="1.7" />
+            <path d="M3 3v18h18" />
+          </svg>
+          <span>Oxygen Map</span>
+        </Link>
 
         <button
           type="button"

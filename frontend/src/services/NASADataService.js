@@ -8,19 +8,28 @@
  * - NASA empirical physics calculation fallbacks matching exact schema
  */
 
+import {
+  ATM_TO_PSI,
+  DATASET_SCHEMA_LIMITATIONS,
+  EMBEDDED_HISTORICAL_INCIDENTS,
+  HABITAT_PRESETS,
+  analyzeEvidenceConditionsLocal,
+  buildEvidencePointsFromInvestigations,
+  synthesizeGroundedEvidenceAnswerLocal,
+} from '../lib/oxygenEvidenceMap';
+
 export function getApiBaseUrl(customUrl = null) {
   if (customUrl && typeof customUrl === 'string' && customUrl.trim()) {
     return customUrl.trim().replace(/\/+$/, '');
-  }
-  if (typeof process !== 'undefined' && process.env && process.env.NEXT_PUBLIC_API_URL) {
-    return process.env.NEXT_PUBLIC_API_URL.replace(/\/+$/, '');
   }
   if (typeof window !== 'undefined' && window.location) {
     const host = window.location.hostname;
     if (host === 'localhost' || host === '127.0.0.1' || host === '0.0.0.0') {
       return 'http://localhost:8000';
     }
-    return 'https://project-pyros.onrender.com';
+  }
+  if (typeof process !== 'undefined' && process.env && process.env.NEXT_PUBLIC_API_URL) {
+    return process.env.NEXT_PUBLIC_API_URL.replace(/\/+$/, '');
   }
   return 'https://project-pyros.onrender.com';
 }
@@ -2696,6 +2705,132 @@ export class NASADataService {
       earth_applications: base.earth_applications || [],
       related_investigations: base.related_investigations || [],
       psi_url: base.psi_url || 'https://psi.nasa.gov'
+    };
+  }
+
+  /**
+   * GET /evidence-map/points
+   * Returns all verified NASA PSI Oxygen & Pressure test-matrix points with offline parity fallback.
+   */
+  async getEvidenceMapPoints() {
+    try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 3500);
+      const res = await fetch(`${this.baseUrl}/evidence-map/points`, {
+        signal: controller.signal
+      });
+      clearTimeout(timeoutId);
+
+      if (res.ok) {
+        const data = await res.json();
+        this.isOnline = true;
+        return {
+          ...data,
+          isOnline: true
+        };
+      }
+    } catch {
+      // Fallback seamlessly to verified embedded 22-investigation manifest
+    }
+
+    const embeddedPoints = buildEvidencePointsFromInvestigations(this.getEmbeddedInvestigations());
+    const categories = Array.from(new Set(embeddedPoints.map((p) => p.category))).sort();
+    const sources = Array.from(new Set(embeddedPoints.map((p) => p.dataset_source))).sort();
+    return {
+      total_points: embeddedPoints.length,
+      executed_points_count: embeddedPoints.filter((p) => !p.is_planned_no_data).length,
+      planned_points_count: embeddedPoints.filter((p) => p.is_planned_no_data).length,
+      investigations_count: 22,
+      atm_to_psi: ATM_TO_PSI,
+      presets: HABITAT_PRESETS,
+      available_categories: categories,
+      available_sources: sources,
+      points: embeddedPoints,
+      historical_incidents: EMBEDDED_HISTORICAL_INCIDENTS,
+      schema_limitations: DATASET_SCHEMA_LIMITATIONS,
+      isOnline: false
+    };
+  }
+
+  /**
+   * POST /evidence-map/analyze
+   * Computes deterministic box matching, breakdowns, and evidence verdict.
+   */
+  async analyzeEvidenceConditions(params, cachedPoints = null) {
+    try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 3000);
+      const res = await fetch(`${this.baseUrl}/evidence-map/analyze`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(params),
+        signal: controller.signal
+      });
+      clearTimeout(timeoutId);
+
+      if (res.ok) {
+        const data = await res.json();
+        this.isOnline = true;
+        return {
+          ...data,
+          isOnline: true
+        };
+      }
+    } catch {
+      // Fall through to deterministic local parity engine
+    }
+
+    const pts = Array.isArray(cachedPoints) && cachedPoints.length > 0
+      ? cachedPoints
+      : buildEvidencePointsFromInvestigations(this.getEmbeddedInvestigations());
+    const local = analyzeEvidenceConditionsLocal(pts, params.o2_pct, params.pressure_atm, params);
+    return {
+      ...local,
+      isOnline: false
+    };
+  }
+
+  /**
+   * POST /evidence-map/ask
+   * Queries AI grounded strictly in retrieved Oxygen & Pressure Evidence Map records.
+   */
+  async askEvidenceAssistant(payload, cachedPoints = null, userAbortSignal = null) {
+    const internalController = new AbortController();
+    const timeoutId = setTimeout(() => internalController.abort(), 25000);
+    if (userAbortSignal) {
+      userAbortSignal.addEventListener('abort', () => internalController.abort(), { once: true });
+    }
+
+    try {
+      const res = await fetch(`${this.baseUrl}/evidence-map/ask`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        signal: internalController.signal
+      });
+      clearTimeout(timeoutId);
+
+      if (res.ok) {
+        const data = await res.json();
+        this.isOnline = true;
+        return {
+          ...data,
+          isOnline: true
+        };
+      }
+    } catch {
+      clearTimeout(timeoutId);
+    }
+
+    const pts = Array.isArray(cachedPoints) && cachedPoints.length > 0
+      ? cachedPoints
+      : buildEvidencePointsFromInvestigations(this.getEmbeddedInvestigations());
+    const analysis = analyzeEvidenceConditionsLocal(pts, payload.o2_pct, payload.pressure_atm, payload);
+    const localAnswer = synthesizeGroundedEvidenceAnswerLocal(payload.question, analysis);
+    return {
+      ...localAnswer,
+      analysis,
+      isOnline: false
     };
   }
 }
