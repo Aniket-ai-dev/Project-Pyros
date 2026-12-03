@@ -2716,9 +2716,15 @@ export class NASADataService {
     if (!data || typeof data !== 'object') return { valid: false, reason: 'Empty payload' };
     if (!Array.isArray(data.points) || data.points.length === 0) return { valid: false, reason: 'Missing points array' };
     if (!Array.isArray(data.investigations) || !data.coverage_analytics) return { valid: false, reason: 'Missing investigations or coverage_analytics' };
-    const sha = data.dataset_identity?.sha256_full || data.coverage_analytics?.csv_sha256 || '';
-    if (typeof sha !== 'string' || !/^[a-fA-F0-9]{64}$/.test(sha)) {
-      return { valid: false, reason: 'Invalid or missing 64-char CSV SHA-256' };
+    const rawSha = data.dataset_identity?.sha256_full ?? data.coverage_analytics?.csv_sha256 ?? '';
+    const sha = typeof rawSha === 'string' ? rawSha.trim() : '';
+    if (!/^[a-fA-F0-9]{64}$/.test(sha)) {
+      const preview = sha ? `${sha.slice(0, 18)} (len=${sha.length})` : 'empty';
+      const schemaVer = data.dataset_identity?.engine_schema_version || data.engine_schema_version || 'unknown';
+      return {
+        valid: false,
+        reason: `Invalid or missing 64-char CSV SHA-256 [received=${preview}, schema=${schemaVer}, source=${this.baseUrl}]`
+      };
     }
     return { valid: true, sha256: sha };
   }
@@ -2731,12 +2737,13 @@ export class NASADataService {
     let apiError = null;
     try {
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 4000);
+      const timeoutId = setTimeout(() => controller.abort(), 15000);
       if (userAbortSignal) {
         if (userAbortSignal.aborted) controller.abort();
         else userAbortSignal.addEventListener('abort', () => controller.abort(), { once: true });
       }
       const res = await fetch(`${this.baseUrl}/evidence-map/points`, {
+        cache: 'no-store',
         signal: controller.signal
       });
       clearTimeout(timeoutId);
@@ -2780,13 +2787,14 @@ export class NASADataService {
     let apiError = null;
     try {
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 4500);
+      const timeoutId = setTimeout(() => controller.abort(), 10000);
       if (userAbortSignal) {
         if (userAbortSignal.aborted) controller.abort();
         else userAbortSignal.addEventListener('abort', () => controller.abort(), { once: true });
       }
       const res = await fetch(`${this.baseUrl}/evidence-map/analyze`, {
         method: 'POST',
+        cache: 'no-store',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(params),
         signal: controller.signal
@@ -2837,12 +2845,13 @@ export class NASADataService {
   async compareEvidenceWithSimulation(payload, userAbortSignal = null) {
     try {
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 4000);
+      const timeoutId = setTimeout(() => controller.abort(), 10000);
       if (userAbortSignal) {
         userAbortSignal.addEventListener('abort', () => controller.abort(), { once: true });
       }
       const res = await fetch(`${this.baseUrl}/evidence-map/compare-simulation`, {
         method: 'POST',
+        cache: 'no-store',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
         signal: controller.signal
@@ -2861,9 +2870,10 @@ export class NASADataService {
   async exportEvidenceMapReport(params, format = 'json') {
     try {
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 5000);
+      const timeoutId = setTimeout(() => controller.abort(), 12000);
       const res = await fetch(`${this.baseUrl}/evidence-map/report?format=${encodeURIComponent(format)}`, {
         method: 'POST',
+        cache: 'no-store',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(params),
         signal: controller.signal

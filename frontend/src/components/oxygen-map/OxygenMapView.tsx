@@ -15,7 +15,6 @@ import {
   analyzeEvidenceConditionsLocal,
   atmToKpa,
   atmToPsi,
-  buildReproducibleReportObjectLocal,
   computeFilteredCoverageAnalytics,
   formatPressureValue,
   generateEvidenceCsvReport,
@@ -392,16 +391,6 @@ export default function OxygenMapView({ fontClassName = '' }: OxygenMapViewProps
     setTemperatureQuery('');
   };
 
-  const reportManifestObj = useMemo(
-    () =>
-      buildReproducibleReportObjectLocal(
-        analysis,
-        payloadMeta.coverage_analytics,
-        isOnline ? 'live_scientific_data_engine' : 'offline_snapshot',
-      ),
-    [analysis, payloadMeta.coverage_analytics, isOnline],
-  );
-
   const triggerDownload = (content: string, mime: string, filename: string) => {
     const blob = new Blob([content], { type: mime });
     const url = URL.createObjectURL(blob);
@@ -518,9 +507,6 @@ export default function OxygenMapView({ fontClassName = '' }: OxygenMapViewProps
                   : syncState === 'syncing'
                     ? `SNAPSHOT LOADED (${baseCov.total_individual_runs.toLocaleString()} RUNS) · SYNCING API…`
                     : `API SYNC UNAVAILABLE · VERIFIED OFFLINE SNAPSHOT (${baseCov.total_individual_runs.toLocaleString()} RUNS)`}
-              </span>
-              <span className="oxmap-mono-muted" title={`Manifest ${reportManifestObj.report_manifest_id} · Schema v3.0`}>
-                {reportManifestObj.report_manifest_id}
               </span>
             </div>
             {apiError && !isOnline && (

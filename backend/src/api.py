@@ -14,8 +14,9 @@ from contextlib import asynccontextmanager
 from typing import Any, Optional
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi import FastAPI, HTTPException, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, PlainTextResponse
 from pydantic import BaseModel, Field
 
@@ -114,6 +115,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.add_middleware(GZipMiddleware, minimum_size=1000)
 
 
 # ── Request / Response schemas ───────────────────────────────────────────
@@ -922,8 +924,10 @@ def extrapolate(req: ExtrapolateRequest):
 # ── Oxygen & Pressure Evidence Map Endpoints ─────────────────────────────
 
 @app.get("/evidence-map/points", tags=["evidence-map"])
-async def get_evidence_map_points():
+async def get_evidence_map_points(response: Response):
     """Return all unified Scientific Data Engine records, presets, and coverage telemetry."""
+    response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate"
+    response.headers["Pragma"] = "no-cache"
     incidents = await get_historical_incidents()
     incident_points = [
         {
