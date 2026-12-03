@@ -346,6 +346,12 @@ print('>>> ALL FRONTEND JS SYNTAX VERIFIED! <<<')
 
 ---
 
+## 🙏 Credits & 3D Asset Attribution
+
+- **NASA Curiosity Rover 3D Model (`nasa_curiosity_clean.glb`)**: "[NASA Curiosity (Clean)](https://sketchfab.com/3d-models/nasa-curiosity-clean-0696a383f3e841d2b5c7636ee8a58aba)" by **Thomas Flynn** ([sketchfab.com/nebulousflynn](https://sketchfab.com/nebulousflynn)), licensed under [CC-BY-4.0](http://creativecommons.org/licenses/by/4.0/).
+
+---
+
 ## ⚖️ NASA Policy Notice & Disclaimer
 
 > **NASA Policy Notice:** NASA does not endorse any non-U.S. Government entity and is not responsible for information contained on non-U.S. Government websites. For non-U.S. Government websites, participants must comply with any data use parameters of that specific website.

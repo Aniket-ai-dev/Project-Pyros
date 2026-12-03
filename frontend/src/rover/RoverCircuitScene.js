@@ -1666,4 +1666,45 @@ export class RoverCircuitScene {
       else ledMat.color.setHex(0x1e293b); // Inactive/dark
     }
   }
+
+  dispose() {
+    if (!this.rootGroup) return;
+    const disposedTextures = new Set();
+    const disposedMaterials = new Set();
+    const disposedGeometries = new Set();
+
+    [this.traceTexture, this.daughterTraceTexture].forEach((tex) => {
+      if (tex && !disposedTextures.has(tex)) {
+        disposedTextures.add(tex);
+        tex.dispose();
+      }
+    });
+
+    this.rootGroup.traverse((obj) => {
+      if (obj.geometry && !disposedGeometries.has(obj.geometry)) {
+        disposedGeometries.add(obj.geometry);
+        obj.geometry.dispose();
+      }
+      if (obj.material) {
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        mats.forEach((mat) => {
+          if (!mat || disposedMaterials.has(mat)) return;
+          disposedMaterials.add(mat);
+          for (const key of Object.keys(mat)) {
+            const val = mat[key];
+            if (val && typeof val === 'object' && val.isTexture && !disposedTextures.has(val)) {
+              disposedTextures.add(val);
+              val.dispose();
+            }
+          }
+          mat.dispose();
+        });
+      }
+    });
+
+    this.scene.remove(this.rootGroup);
+    this.interactiveComponents.clear();
+    this.componentMeshes = [];
+    this.standardMaterials.clear();
+  }
 }

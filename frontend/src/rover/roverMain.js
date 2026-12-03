@@ -16,9 +16,11 @@ import { RoverCircuitScene } from './RoverCircuitScene.js';
 import { CriteriaAuditModal } from '../ui/CriteriaAuditModal.js';
 
 export class RoverApp {
-  constructor() {
+  constructor(options = {}) {
     this.canvas = document.getElementById('canvas-rover');
-    this.renderer = null;
+    this.renderer = options.renderer || null;
+    this.ownsRenderer = !options.renderer;
+    this.isActive = options.startActive !== undefined ? Boolean(options.startActive) : true;
     this.scene = null;
     this.camera = null;
     this.controls = null;
@@ -156,11 +158,22 @@ export class RoverApp {
 
     this._onResize = () => this.onWindowResize();
     window.addEventListener('resize', this._onResize);
-    this.rafId = requestAnimationFrame((t) => this.renderLoop(t));
+
+    // Pre-evaluate stage 1 state so meshes & HUD are ready even before activation
+    this.evaluateSimulationState();
+    this.updateHUD();
+
+    if (this.isActive) {
+      this.setActive(true);
+    } else if (this.controls) {
+      this.controls.enabled = false;
+      this.controls.disconnect();
+    }
   }
 
   setupKeyboardControls() {
     this._onKeyDown = (e) => {
+      if (!this.isActive || this.isDestroyed) return;
       const tag = e.target && e.target.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       switch (e.code) {
@@ -223,16 +236,21 @@ export class RoverApp {
   }
 
   setupRenderer() {
-    this.renderer = new THREE.WebGLRenderer({
-      canvas: this.canvas,
-      antialias: true,
-      preserveDrawingBuffer: true,
-      powerPreference: 'high-performance'
-    });
-    this.renderer.setSize(window.innerWidth, window.innerHeight);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.25;
+    if (!this.renderer) {
+      this.renderer = new THREE.WebGLRenderer({
+        canvas: this.canvas,
+        antialias: true,
+        preserveDrawingBuffer: true,
+        powerPreference: 'high-performance'
+      });
+      this.renderer.setSize(window.innerWidth, window.innerHeight);
+      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+    }
+    if (this.isActive) {
+      this.renderer.shadowMap.enabled = false;
+      this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      this.renderer.toneMappingExposure = 1.25;
+    }
   }
 
   setupCamera() {
@@ -360,8 +378,12 @@ export class RoverApp {
       });
     }
 
-    // Enable audio on first user click anywhere
-    window.addEventListener('click', () => this.initAudio(), { once: true });
+    // Enable audio on first user click inside active interior
+    this._onWindowAudioClick = () => {
+      if (!this.isActive || this.isDestroyed || this.audioCtx) return;
+      this.initAudio();
+    };
+    window.addEventListener('click', this._onWindowAudioClick);
 
     // Audio Mute/Unmute Toggle
     const btnToggleAudio = document.getElementById('btn-toggle-audio');
@@ -514,23 +536,27 @@ export class RoverApp {
     // Reset camera & fullscreen in shared topbar
     const btnResetCam = document.getElementById('btn-reset-cam');
     if (btnResetCam) {
-      btnResetCam.addEventListener('click', () => {
+      this._onResetCamClick = () => {
+        if (!this.isActive || this.isDestroyed) return;
         const vp = this.viewpoints.overview;
         if (vp) this.startCameraFlight(vp.pos, vp.target);
         document.querySelectorAll('.rover-cam-pill').forEach((b) => {
           b.classList.toggle('active', b.dataset.view === 'overview');
         });
-      });
+      };
+      btnResetCam.addEventListener('click', this._onResetCamClick);
     }
     const btnFullscreen = document.getElementById('btn-fullscreen');
     if (btnFullscreen) {
-      btnFullscreen.addEventListener('click', () => {
+      this._onFullscreenClick = () => {
+        if (!this.isActive || this.isDestroyed) return;
         if (!document.fullscreenElement) {
           document.documentElement.requestFullscreen().catch(() => {});
         } else {
           document.exitFullscreen().catch(() => {});
         }
-      });
+      };
+      btnFullscreen.addEventListener('click', this._onFullscreenClick);
     }
 
     // Component Telemetry Card Click Switcher
@@ -548,7 +574,8 @@ export class RoverApp {
   // INTERACTIVE 3D RAYCASTING
   // =========================================================================
   setupRaycasting() {
-    this.canvas.addEventListener('click', (e) => {
+    this._onCanvasClick = (e) => {
+      if (!this.isActive || this.isDestroyed) return;
       const rect = this.canvas.getBoundingClientRect();
       this.pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       this.pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
@@ -566,7 +593,8 @@ export class RoverApp {
           this.updateComponentDetailHUD();
         }
       }
-    });
+    };
+    this.canvas.addEventListener('click', this._onCanvasClick);
   }
 
   // =========================================================================
@@ -1035,8 +1063,72 @@ export class RoverApp {
   // =========================================================================
   // RENDER & ANIMATION LOOP
   // =========================================================================
-  renderLoop(timestamp) {
+  resetToOverviewImmediate() {
+    this.isCameraTransitioning = false;
+    if (this.camera && this.controls) {
+      this.camera.aspect = window.innerWidth / Math.max(1, window.innerHeight);
+      this.camera.position.set(0.0, 0.32, 0.52);
+      this.camera.updateProjectionMatrix();
+      this.controls.target.set(0.0, 0.06, -0.05);
+      this.controls.update();
+    }
+    document.querySelectorAll('.rover-cam-pill').forEach((b) => {
+      b.classList.toggle('active', b.dataset.view === 'overview');
+    });
+  }
+
+  compileScene() {
+    if (this.renderer && this.scene && this.camera) {
+      this.renderer.compile(this.scene, this.camera);
+    }
+  }
+
+  setActive(active) {
     if (this.isDestroyed) return;
+    this.isActive = Boolean(active);
+
+    if (this.isActive) {
+      if (this.renderer) {
+        this.renderer.shadowMap.enabled = false;
+        this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        this.renderer.toneMappingExposure = 1.25;
+      }
+      if (this.controls) {
+        this.controls.connect();
+        this.controls.enabled = true;
+        this.controls.update();
+      }
+      if (this.audioCtx && this.audioCtx.state === 'suspended') {
+        this.audioCtx.resume().catch(() => {});
+      }
+      this.onWindowResize();
+      this.evaluateSimulationState();
+      this.updateHUD();
+      this.lastTimestamp = performance.now();
+      if (!this.rafId) {
+        this.rafId = requestAnimationFrame((t) => this.renderLoop(t));
+      }
+    } else {
+      if (this.rafId) {
+        cancelAnimationFrame(this.rafId);
+        this.rafId = null;
+      }
+      this.keys = { forward: false, backward: false, left: false, right: false, up: false, down: false };
+      if (this.controls) {
+        this.controls.enabled = false;
+        this.controls.disconnect();
+      }
+      if (this.audioCtx && this.audioCtx.state === 'running') {
+        this.audioCtx.suspend().catch(() => {});
+      }
+    }
+  }
+
+  renderLoop(timestamp) {
+    if (this.isDestroyed || !this.isActive) {
+      this.rafId = null;
+      return;
+    }
     this.rafId = requestAnimationFrame((t) => this.renderLoop(t));
 
     const dt = this.lastTimestamp ? Math.min(0.1, (timestamp - this.lastTimestamp) / 1000) : 0.016;
@@ -1083,14 +1175,24 @@ export class RoverApp {
 
   destroy() {
     this.isDestroyed = true;
+    this.isActive = false;
     if (this.rafId) cancelAnimationFrame(this.rafId);
     if (this._onResize) window.removeEventListener('resize', this._onResize);
     if (this._onKeyDown) window.removeEventListener('keydown', this._onKeyDown);
     if (this._onKeyUp) window.removeEventListener('keyup', this._onKeyUp);
+    if (this._onWindowAudioClick) window.removeEventListener('click', this._onWindowAudioClick);
+    if (this._onCanvasClick && this.canvas) this.canvas.removeEventListener('click', this._onCanvasClick);
+    const btnResetCam = document.getElementById('btn-reset-cam');
+    if (btnResetCam && this._onResetCamClick) btnResetCam.removeEventListener('click', this._onResetCamClick);
+    const btnFullscreen = document.getElementById('btn-fullscreen');
+    if (btnFullscreen && this._onFullscreenClick) btnFullscreen.removeEventListener('click', this._onFullscreenClick);
+    if (this.auditModal && typeof this.auditModal.destroy === 'function') {
+      try { this.auditModal.destroy(); } catch (e) {}
+    }
     if (this.audioCtx) {
       try { this.audioCtx.close(); } catch (e) {}
     }
-    if (this.renderer) {
+    if (this.ownsRenderer && this.renderer) {
       try { this.renderer.dispose(); } catch (e) {}
     }
     if (this.controls) {
