@@ -15,9 +15,12 @@ import {
   analyzeEvidenceConditionsLocal,
   atmToKpa,
   atmToPsi,
+  buildReproducibleReportObjectLocal,
   computeFilteredCoverageAnalytics,
   formatPressureValue,
   generateEvidenceCsvReport,
+  generateReproducibleJsonReport,
+  generateReproducibleMarkdownReport,
   getSnapshotEvidencePayload,
   matchesEvidenceFilters,
   pressureFromAtm,
@@ -25,13 +28,16 @@ import {
 } from '@/lib/oxygenEvidenceMap';
 import {
   HabitatScenarioTarget,
-  SIMULATOR_LABELS,
   SimulatorSlug,
   createEvidenceSimulatorHandoff,
 } from '@/lib/evidenceSimulationBridge';
 import { OxygenScatterPlot } from './OxygenScatterPlot';
 import { EvidenceInspectorDrawer } from './EvidenceInspectorDrawer';
 import { EvidenceCoverageAnalytics } from './EvidenceCoverageAnalytics';
+import { ExperimentalSimulationComparison } from './ExperimentalSimulationComparison';
+import { PhysicsModelPanel } from './PhysicsModelPanel';
+import { ParameterSensitivityPanel } from './ParameterSensitivityPanel';
+import { ResearchGapWorkbench } from './ResearchGapWorkbench';
 import EvidenceAIAssistant from './EvidenceAIAssistant';
 import './oxygen-map.css';
 
@@ -47,12 +53,15 @@ export default function OxygenMapView({ fontClassName = '' }: OxygenMapViewProps
   const router = useRouter();
   const dataServiceRef = useRef<any>(null);
   const inspectorRef = useRef<HTMLDivElement | null>(null);
+  const analyzeReqSeqRef = useRef<number>(0);
 
   // Synchronous hydration from compiled Scientific Data Engine snapshot — never 0 / 0
   const [payloadMeta, setPayloadMeta] = useState<EvidenceMapPointsPayload>(INITIAL_SNAPSHOT);
   const [points, setPoints] = useState<EvidenceRecord[]>(INITIAL_SNAPSHOT.points);
   const [isOnline, setIsOnline] = useState<boolean>(false);
   const [syncState, setSyncState] = useState<'syncing' | 'live' | 'offline'>('syncing');
+  const [apiError, setApiError] = useState<string | null>(null);
+  const [syncNonce, setSyncNonce] = useState<number>(0);
 
   // Target scenario state (default: Artemis Moon Base reference)
   const initialPreset = HABITAT_PRESETS.find((p) => p.id === 'moon_base') || HABITAT_PRESETS[2];
@@ -79,11 +88,18 @@ export default function OxygenMapView({ fontClassName = '' }: OxygenMapViewProps
   const [recordKindFilter, setRecordKindFilter] = useState<string>('ALL');
   const [sourceFilter, setSourceFilter] = useState<string>('ALL');
   const [outcomeFilter, setOutcomeFilter] = useState<string>('ALL');
+  const [geometryQuery, setGeometryQuery] = useState<string>('');
+  const [airflowMinText, setAirflowMinText] = useState<string>('');
+  const [airflowMaxText, setAirflowMaxText] = useState<string>('');
+  const [ignitionQuery, setIgnitionQuery] = useState<string>('');
+  const [temperatureQuery, setTemperatureQuery] = useState<string>('');
+  const [showAdvancedFilters, setShowAdvancedFilters] = useState<boolean>(false);
   const [showMatrixConditions, setShowMatrixConditions] = useState<boolean>(true);
   const [showPlannedMarkers, setShowPlannedMarkers] = useState<boolean>(true);
 
-  // UI inspection state
+  // UI inspection & multi-run pinning state
   const [selectedPoint, setSelectedPoint] = useState<EvidenceRecord | null>(null);
+  const [pinnedRecords, setPinnedRecords] = useState<EvidenceRecord[]>([]);
   const [hoveredPoint, setHoveredPoint] = useState<EvidenceRecord | null>(null);
   const [activeResultTab, setActiveResultTab] = useState<ResultTab>('runs');
   const [explorerOpen, setExplorerOpen] = useState<boolean>(false);
@@ -115,16 +131,17 @@ export default function OxygenMapView({ fontClassName = '' }: OxygenMapViewProps
     };
   }, []);
 
-  // Sync live backend engine non-blockingly in the background
+  // Sync live backend engine non-blockingly with AbortController & schema verification
   useEffect(() => {
-    let cancelled = false;
+    const controller = new AbortController();
     const service = new NASADataService();
     dataServiceRef.current = service;
 
     async function syncLiveDataset() {
+      setSyncState('syncing');
       try {
-        const res = await service.getEvidenceMapPoints();
-        if (cancelled) return;
+        const res = await service.getEvidenceMapPoints(controller.signal);
+        if (controller.signal.aborted) return;
         const hasUnifiedSchema = Boolean(
           res &&
             res.coverage_analytics &&
@@ -139,23 +156,28 @@ export default function OxygenMapView({ fontClassName = '' }: OxygenMapViewProps
           const live = Boolean(res.isOnline);
           setIsOnline(live);
           setSyncState(live ? 'live' : 'offline');
+          setApiError(live ? null : res.apiError || 'API sync unavailable — verified offline snapshot active');
         } else {
           setIsOnline(false);
           setSyncState('offline');
+          setApiError('API payload failed schema verification — verified offline snapshot active');
         }
-      } catch {
-        if (!cancelled) {
-          setIsOnline(false);
-          setSyncState('offline');
-        }
+      } catch (err: any) {
+        if (err?.name === 'AbortError' || controller.signal.aborted) return;
+        setIsOnline(false);
+        setSyncState('offline');
+        setApiError('API sync unavailable — verified offline snapshot active');
       }
     }
 
     syncLiveDataset();
     return () => {
-      cancelled = true;
+      controller.abort();
     };
-  }, []);
+  }, [syncNonce]);
+
+  const parsedAirflowMin = airflowMinText.trim() !== '' && !Number.isNaN(Number(airflowMinText)) ? Number(airflowMinText) : null;
+  const parsedAirflowMax = airflowMaxText.trim() !== '' && !Number.isNaN(Number(airflowMaxText)) ? Number(airflowMaxText) : null;
 
   const analyzeOptions = useMemo(
     () => ({
@@ -173,6 +195,11 @@ export default function OxygenMapView({ fontClassName = '' }: OxygenMapViewProps
       record_kind_filter: recordKindFilter === 'ALL' ? null : recordKindFilter,
       source_filter: sourceFilter === 'ALL' ? null : sourceFilter,
       outcome_filter: outcomeFilter === 'ALL' ? null : outcomeFilter,
+      geometry_query: geometryQuery.trim() || null,
+      airflow_min: parsedAirflowMin,
+      airflow_max: parsedAirflowMax,
+      ignition_query: ignitionQuery.trim() || null,
+      temperature_query: temperatureQuery.trim() || null,
       preset_id: activePresetId,
       target_gravity_g: targetGravityG,
       target_material: targetMaterial.trim() || null,
@@ -193,6 +220,11 @@ export default function OxygenMapView({ fontClassName = '' }: OxygenMapViewProps
       recordKindFilter,
       sourceFilter,
       outcomeFilter,
+      geometryQuery,
+      parsedAirflowMin,
+      parsedAirflowMax,
+      ignitionQuery,
+      temperatureQuery,
       activePresetId,
       targetGravityG,
       targetMaterial,
@@ -222,7 +254,12 @@ export default function OxygenMapView({ fontClassName = '' }: OxygenMapViewProps
       gravityFilter !== 'ALL' ||
       recordKindFilter !== 'ALL' ||
       sourceFilter !== 'ALL' ||
-      outcomeFilter !== 'ALL',
+      outcomeFilter !== 'ALL' ||
+      geometryQuery.trim() ||
+      parsedAirflowMin !== null ||
+      parsedAirflowMax !== null ||
+      ignitionQuery.trim() ||
+      temperatureQuery.trim(),
   );
 
   const filteredCoverage = useMemo(
@@ -230,13 +267,14 @@ export default function OxygenMapView({ fontClassName = '' }: OxygenMapViewProps
     [filteredPoints, payloadMeta.coverage_analytics],
   );
 
-  // Reconcile with live FastAPI endpoint when backend is online
+  // Reconcile with live FastAPI endpoint using AbortController + request sequence guard
   useEffect(() => {
     if (!isOnline || !dataServiceRef.current) {
       setBackendAnalysis(null);
       return;
     }
-    let cancelled = false;
+    const seqId = ++analyzeReqSeqRef.current;
+    const controller = new AbortController();
     const timer = setTimeout(async () => {
       try {
         const res = await dataServiceRef.current.analyzeEvidenceConditions(
@@ -246,18 +284,23 @@ export default function OxygenMapView({ fontClassName = '' }: OxygenMapViewProps
             ...analyzeOptions,
           },
           points,
+          controller.signal,
         );
-        if (!cancelled && res?.verdict) {
+        if (controller.signal.aborted || seqId !== analyzeReqSeqRef.current) return;
+        if (res?.verdict) {
           setBackendAnalysis(res);
-          setIsOnline(Boolean(res.isOnline));
+          const live = Boolean(res.isOnline);
+          setIsOnline(live);
+          if (!live && res.apiError) setApiError(res.apiError);
         }
-      } catch {
-        // Keep local parity analysis seamlessly
+      } catch (err: any) {
+        if (err?.name === 'AbortError' || controller.signal.aborted || seqId !== analyzeReqSeqRef.current) return;
+        setApiError('API sync unavailable — verified offline snapshot active');
       }
     }, 90);
 
     return () => {
-      cancelled = true;
+      controller.abort();
       clearTimeout(timer);
     };
   }, [isOnline, o2Pct, pressureAtm, analyzeOptions, points]);
@@ -319,6 +362,18 @@ export default function OxygenMapView({ fontClassName = '' }: OxygenMapViewProps
     inspectorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   };
 
+  const handleToggleComparePin = useCallback((pt: EvidenceRecord) => {
+    setPinnedRecords((prev) => {
+      if (prev.some((x) => x.point_id === pt.point_id)) {
+        return prev.filter((x) => x.point_id !== pt.point_id);
+      }
+      if (prev.length >= 4) {
+        return [...prev.slice(1), pt];
+      }
+      return [...prev, pt];
+    });
+  }, []);
+
   const handleResetFilters = () => {
     setCategoryFilter('ALL');
     setSolidOnly(false);
@@ -330,22 +385,68 @@ export default function OxygenMapView({ fontClassName = '' }: OxygenMapViewProps
     setRecordKindFilter('ALL');
     setSourceFilter('ALL');
     setOutcomeFilter('ALL');
+    setGeometryQuery('');
+    setAirflowMinText('');
+    setAirflowMaxText('');
+    setIgnitionQuery('');
+    setTemperatureQuery('');
   };
 
-  const handleDownloadCsv = (mode: 'matched' | 'all_filtered') => {
-    const csv = generateEvidenceCsvReport(analysis, mode, filteredPoints);
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const reportManifestObj = useMemo(
+    () =>
+      buildReproducibleReportObjectLocal(
+        analysis,
+        payloadMeta.coverage_analytics,
+        isOnline ? 'live_scientific_data_engine' : 'offline_snapshot',
+      ),
+    [analysis, payloadMeta.coverage_analytics, isOnline],
+  );
+
+  const triggerDownload = (content: string, mime: string, filename: string) => {
+    const blob = new Blob([content], { type: mime });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.setAttribute(
-      'download',
-      `pyros-evidence-${mode}-${o2Pct.toFixed(0)}o2-${pressureAtm.toFixed(2)}atm.csv`,
-    );
+    link.setAttribute('download', filename);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
+  };
+
+  const handleDownloadCsv = (mode: 'matched' | 'all_filtered') => {
+    const csv = generateEvidenceCsvReport(analysis, mode, filteredPoints, payloadMeta.coverage_analytics);
+    triggerDownload(
+      csv,
+      'text/csv;charset=utf-8;',
+      `pyros-evidence-${mode}-${o2Pct.toFixed(0)}o2-${pressureAtm.toFixed(2)}atm.csv`,
+    );
+  };
+
+  const handleDownloadJsonReport = () => {
+    const jsonText = generateReproducibleJsonReport(
+      analysis,
+      payloadMeta.coverage_analytics,
+      isOnline ? 'live_scientific_data_engine' : 'offline_snapshot',
+    );
+    triggerDownload(
+      jsonText,
+      'application/json;charset=utf-8;',
+      `pyros-reproducible-report-${o2Pct.toFixed(0)}o2-${pressureAtm.toFixed(2)}atm.json`,
+    );
+  };
+
+  const handleDownloadMarkdownReport = () => {
+    const mdText = generateReproducibleMarkdownReport(
+      analysis,
+      payloadMeta.coverage_analytics,
+      isOnline ? 'live_scientific_data_engine' : 'offline_snapshot',
+    );
+    triggerDownload(
+      mdText,
+      'text/markdown;charset=utf-8;',
+      `pyros-reproducible-report-${o2Pct.toFixed(0)}o2-${pressureAtm.toFixed(2)}atm.md`,
+    );
   };
 
   const handleLaunchHabitatSim = (slug: SimulatorSlug) => {
@@ -411,14 +512,31 @@ export default function OxygenMapView({ fontClassName = '' }: OxygenMapViewProps
           <div className="oxmap-hero-copy">
             <div className="oxmap-kicker-row">
               <span className="oxmap-kicker">UNIFIED NASA PSI + UPLOADED EXPERIMENTAL DATASET + NTRS ARCHIVE</span>
-              <span className={`oxmap-sync-pill is-${syncState}`}>
+              <span className={`oxmap-sync-pill is-${syncState}`} aria-live="polite">
                 {syncState === 'live'
                   ? `LIVE SCIENTIFIC DATA ENGINE · ${baseCov.total_individual_runs.toLocaleString()} RUNS`
                   : syncState === 'syncing'
                     ? `SNAPSHOT LOADED (${baseCov.total_individual_runs.toLocaleString()} RUNS) · SYNCING API…`
-                    : `OFFLINE SCIENTIFIC SNAPSHOT · ${baseCov.total_individual_runs.toLocaleString()} RUNS`}
+                    : `API SYNC UNAVAILABLE · VERIFIED OFFLINE SNAPSHOT (${baseCov.total_individual_runs.toLocaleString()} RUNS)`}
+              </span>
+              <span className="oxmap-mono-muted" title={`Manifest ${reportManifestObj.report_manifest_id} · Schema v3.0`}>
+                {reportManifestObj.report_manifest_id}
               </span>
             </div>
+            {apiError && !isOnline && (
+              <div className="oxmap-api-error-banner" role="status" aria-live="polite">
+                <span>
+                  API sync unavailable — verified offline snapshot active ({apiError})
+                </span>
+                <button
+                  type="button"
+                  className="oxmap-btn-secondary"
+                  onClick={() => setSyncNonce((n) => n + 1)}
+                >
+                  Retry API Sync
+                </button>
+              </div>
+            )}
             <div className="oxmap-hero-title-row">
               <h1>Project Pyros Oxygen &amp; Pressure Evidence Map</h1>
               <div className="oxmap-topbar-actions">
@@ -426,11 +544,17 @@ export default function OxygenMapView({ fontClassName = '' }: OxygenMapViewProps
                   NASA-STD-6001 Audit
                 </button>
                 <button type="button" className="oxmap-topbar-btn" onClick={() => handleDownloadCsv('matched')}>
-                  Export Matched CSV
+                  Export CSV
+                </button>
+                <button type="button" className="oxmap-topbar-btn" onClick={handleDownloadJsonReport}>
+                  Report JSON
+                </button>
+                <button type="button" className="oxmap-topbar-btn" onClick={handleDownloadMarkdownReport}>
+                  Report MD
                 </button>
                 {hasActiveFilters && (
                   <button type="button" className="oxmap-topbar-btn" onClick={() => handleDownloadCsv('all_filtered')}>
-                    Export Filtered Pool ({filteredPoints.length})
+                    Filtered Pool ({filteredPoints.length})
                   </button>
                 )}
                 <button
@@ -464,10 +588,10 @@ export default function OxygenMapView({ fontClassName = '' }: OxygenMapViewProps
             <div className="oxmap-tele-card">
               <span className="oxmap-tele-label">Matching Experimental Runs</span>
               <strong className="oxmap-tele-val">
-                {analysis.verdict.executed_in_box_count.toLocaleString()} / {displayedHeroPoolTotal.toLocaleString()} Runs
+                {analysis.verdict.reconciliation.matched_total_count.toLocaleString()} / {analysis.verdict.reconciliation.total_pool_runs.toLocaleString()} Runs
               </strong>
               <span className="oxmap-tele-sub">
-                Exact: {analysis.verdict.exact_matches_count} · Close: {analysis.verdict.close_matches_count} · Matrix Cond: {analysis.verdict.test_conditions_in_box_count}
+                Exact: {analysis.verdict.reconciliation.exact_matches_count} · Close: {analysis.verdict.reconciliation.close_matches_count} · Outside: {analysis.verdict.reconciliation.outside_window_count.toLocaleString()} · Missing-both: {analysis.verdict.reconciliation.missing_both_axes_count}
               </span>
             </div>
 
@@ -477,7 +601,7 @@ export default function OxygenMapView({ fontClassName = '' }: OxygenMapViewProps
                 {analysis.verdict.classification}
               </strong>
               <span className="oxmap-tele-sub">
-                O₂-only: {analysis.verdict.o2_only_matches_count} · P-only: {analysis.verdict.pressure_only_matches_count} · Planned: {analysis.verdict.planned_in_box_count}
+                O₂-only: {analysis.verdict.reconciliation.o2_only_matches_count} · P-only: {analysis.verdict.reconciliation.pressure_only_matches_count} · Missing-axis: {analysis.verdict.reconciliation.total_missing_any_axis_count} · Planned: {analysis.verdict.planned_in_box_count}
               </span>
             </div>
           </div>
@@ -850,6 +974,75 @@ export default function OxygenMapView({ fontClassName = '' }: OxygenMapViewProps
                   </button>
                 ))}
               </div>
+
+              <div style={{ marginTop: 8 }}>
+                <button
+                  type="button"
+                  className="oxmap-btn-secondary"
+                  aria-expanded={showAdvancedFilters}
+                  onClick={() => setShowAdvancedFilters((v) => !v)}
+                >
+                  {showAdvancedFilters ? 'Hide Advanced Filters' : 'More Filters (Geometry / Airflow / Ignition / Temp)'}
+                </button>
+                {showAdvancedFilters && (
+                  <div className="oxmap-adv-filter-grid">
+                    <label>
+                      <span>Geometry Search</span>
+                      <input
+                        type="text"
+                        placeholder="sheet, rod, wire..."
+                        value={geometryQuery}
+                        onChange={(e) => setGeometryQuery(e.target.value)}
+                        className="oxmap-input"
+                      />
+                    </label>
+                    <label>
+                      <span>Airflow Min (cm/s)</span>
+                      <input
+                        type="number"
+                        step="0.5"
+                        min={0}
+                        placeholder="e.g. 0"
+                        value={airflowMinText}
+                        onChange={(e) => setAirflowMinText(e.target.value)}
+                        className="oxmap-input"
+                      />
+                    </label>
+                    <label>
+                      <span>Airflow Max (cm/s)</span>
+                      <input
+                        type="number"
+                        step="0.5"
+                        min={0}
+                        placeholder="e.g. 30"
+                        value={airflowMaxText}
+                        onChange={(e) => setAirflowMaxText(e.target.value)}
+                        className="oxmap-input"
+                      />
+                    </label>
+                    <label>
+                      <span>Ignition Search</span>
+                      <input
+                        type="text"
+                        placeholder="hot wire, spark..."
+                        value={ignitionQuery}
+                        onChange={(e) => setIgnitionQuery(e.target.value)}
+                        className="oxmap-input"
+                      />
+                    </label>
+                    <label>
+                      <span>Temp / Sensor Query</span>
+                      <input
+                        type="text"
+                        placeholder="295, radiometer..."
+                        value={temperatureQuery}
+                        onChange={(e) => setTemperatureQuery(e.target.value)}
+                        className="oxmap-input"
+                      />
+                    </label>
+                  </div>
+                )}
+              </div>
             </div>
           </aside>
 
@@ -859,6 +1052,9 @@ export default function OxygenMapView({ fontClassName = '' }: OxygenMapViewProps
               points={filteredPoints}
               matchedPointIds={matchedPointIds}
               exactPointIds={exactPointIds}
+              reconciliation={analysis.verdict.reconciliation}
+              matrixCount={analysis.filtered_pool_counts.test_matrix_conditions}
+              plannedCount={analysis.filtered_pool_counts.planned_investigations}
               incidents={payloadMeta.historical_incidents}
               targetO2={o2Pct}
               targetAtm={pressureAtm}
@@ -910,39 +1106,14 @@ export default function OxygenMapView({ fontClassName = '' }: OxygenMapViewProps
             </ul>
           </div>
 
-          <div className="oxmap-derived-box">
-            <span className="oxmap-derived-badge">DERIVED PHYSICS ESTIMATE · SIMULATION ONLY</span>
-            <dl className="oxmap-derived-grid">
-              <div>
-                <dt>O₂ Partial Pressure (P_O2)</dt>
-                <dd>{analysis.derived_physics_estimate.po2_psi.toFixed(2)} psi ({analysis.derived_physics_estimate.po2_kpa.toFixed(1)} kPa)</dd>
-              </div>
-              <div>
-                <dt>Dalton Flammability Index</dt>
-                <dd>{analysis.derived_physics_estimate.oxygen_enhancement_factor.toFixed(2)}× vs Earth air</dd>
-              </div>
-              <div>
-                <dt>Roper Flame Height ({targetGravityG.toFixed(3)}g)</dt>
-                <dd>{analysis.derived_physics_estimate.estimated_flame_height_mm.toFixed(1)} mm</dd>
-              </div>
-            </dl>
-            <p className="oxmap-mono-muted">{analysis.derived_physics_estimate.note}</p>
-            <div className="oxmap-sim-quick-links">
-              {(['moon', 'station', 'combustion', 'mars', 'rover'] as SimulatorSlug[]).map((slug) => (
-                <button
-                  key={slug}
-                  type="button"
-                  className="oxmap-btn-secondary"
-                  onClick={() => handleLaunchHabitatSim(slug)}
-                >
-                  Open {SIMULATOR_LABELS[slug].route} ↗
-                </button>
-              ))}
-            </div>
-          </div>
+          <PhysicsModelPanel
+            spec={analysis.physics_models}
+            gravityG={targetGravityG}
+            onLaunchSimulator={handleLaunchHabitatSim}
+          />
         </section>
 
-        {/* Multi-Parameter Scientific Evidence Gap Analyzer (Section 11.6) */}
+        {/* Multi-Parameter Scientific Evidence Gap Analyzer & Hypothetical Proposals (Sections 11.6 & 6) */}
         <section className="oxmap-gap-panel oxmap-card" aria-label="Scientific Evidence Gap Analyzer">
           <div className="hud-terminal-notch" aria-hidden="true" />
           <div className="oxmap-gap-head">
@@ -976,17 +1147,50 @@ export default function OxygenMapView({ fontClassName = '' }: OxygenMapViewProps
             ))}
           </div>
 
-          <div className="oxmap-gap-recs">
-            <strong>Recommended Next Experiments to Close Gaps:</strong>
-            <ul>
-              {analysis.gap_analysis.recommended_experiments.map((rec) => (
-                <li key={rec}>{rec}</li>
-              ))}
-            </ul>
-          </div>
+          {analysis.gap_analysis.hypothetical_proposals?.length > 0 && (
+            <div className="oxmap-proposals-block">
+              <div className="oxmap-block-head" style={{ marginTop: 14, marginBottom: 8 }}>
+                <span className="oxmap-panel-eyebrow">
+                  HYPOTHETICAL RESEARCH PROPOSALS TO CLOSE GAPS (NOT APPROVED NASA EXPERIMENTS)
+                </span>
+              </div>
+              <div className="oxmap-proposals-grid">
+                {analysis.gap_analysis.hypothetical_proposals.map((prop) => (
+                  <article key={prop.proposal_id} className="oxmap-proposal-card">
+                    <div className="oxmap-proposal-head">
+                      <span className="oxmap-hypothetical-badge">{prop.proposal_badge}</span>
+                      <h4>{prop.title || prop.research_gap}</h4>
+                    </div>
+                    {prop.identified_gap && prop.identified_gap.length > 0 && (
+                      <p><strong>Identified Gaps ({prop.proposal_id}):</strong> {prop.identified_gap.join(' · ')}</p>
+                    )}
+                    <div className="oxmap-proposal-params">
+                      <strong>Target Regime:</strong>{' '}
+                      {prop.proposed_parameters.o2_pct.toFixed(1)}% O₂ · {prop.proposed_parameters.pressure_psi} psi ({prop.proposed_parameters.pressure_atm} atm) ·{' '}
+                      {prop.proposed_parameters.gravity_g.toFixed(3)}g · Material: {prop.proposed_parameters.material} · Airflow: {prop.proposed_parameters.airflow_cm_s} cm/s
+                    </div>
+                    <p><strong>Scientific Rationale:</strong> {prop.scientific_rationale || prop.scientific_justification}</p>
+                    <p><strong>Supporting Proxies:</strong> {prop.supporting_background_evidence || prop.existing_supporting_evidence}</p>
+                    {prop.primary_independent_variables && (
+                      <p><strong>Primary Independent Variables:</strong> {prop.primary_independent_variables.join(', ')}</p>
+                    )}
+                    <p><strong>Required Measurements:</strong> {(prop.required_measurements || prop.missing_measurements).join(', ')}</p>
+                    {prop.validation_criteria && (
+                      <p><strong>Validation Criteria:</strong> {prop.validation_criteria}</p>
+                    )}
+                    <p><strong>Research Value:</strong> {prop.expected_research_value}</p>
+                    <p className="oxmap-mono-muted">
+                      <strong>Limitations:</strong> {prop.limitations}
+                      {prop.feasibility_note ? ` · Feasibility: ${prop.feasibility_note}` : ''}
+                    </p>
+                  </article>
+                ))}
+              </div>
+            </div>
+          )}
         </section>
 
-        {/* Contextual 25-Field Evidence Inspector Drawer */}
+        {/* Contextual Multi-Representation Evidence Inspector Drawer */}
         <div ref={inspectorRef}>
           <EvidenceInspectorDrawer
             record={selectedPoint}
@@ -994,17 +1198,56 @@ export default function OxygenMapView({ fontClassName = '' }: OxygenMapViewProps
             toleranceO2={toleranceO2}
             toleranceAtm={toleranceAtm}
             pressureUnit={pressureUnit}
+            citationsRegistry={payloadMeta.citations_registry}
+            isComparePinned={Boolean(selectedPoint && pinnedRecords.some((p) => p.point_id === selectedPoint.point_id))}
+            pinnedCount={pinnedRecords.length}
+            onToggleComparePin={handleToggleComparePin}
             onClose={() => setSelectedPoint(null)}
             onOpenInvestigationExplorer={() => setExplorerOpen(true)}
           />
         </div>
 
-        {/* Dynamic Dataset Coverage & Counting Rules Card */}
+        {/* Integrated Experimental vs Simulation Comparison View */}
+        <ExperimentalSimulationComparison
+          selectedRecord={selectedPoint}
+          candidateRecords={
+            analysis.matching_executed.length > 0
+              ? analysis.matching_executed
+              : analysis.nearest_executed
+          }
+          habitatScenario={habitatScenario}
+          onSelectRecord={handleSelectPoint}
+        />
+
+        {/* Interactive Parameter Sensitivity & Empirical Bounds Explorer */}
+        <ParameterSensitivityPanel
+          sensitivity={analysis.parameter_sensitivity}
+          targetO2={o2Pct}
+          targetAtm={pressureAtm}
+          targetGravityG={targetGravityG}
+          onJumpO2={(nextO2) => handleManualTarget(nextO2, pressureAtm)}
+          onJumpPressureAtm={(nextAtm) => handleManualTarget(o2Pct, nextAtm)}
+          onJumpGravity={(nextG) => setTargetGravityG(nextG)}
+        />
+
+        {/* Dynamic Dataset Coverage & Canonical 6-Bucket Reconciliation Card */}
         <EvidenceCoverageAnalytics
           baseCoverage={payloadMeta.coverage_analytics}
           filteredCoverage={filteredCoverage}
+          reconciliation={analysis.verdict.reconciliation}
+          datasetIdentity={payloadMeta.dataset_identity}
           pressureUnit={pressureUnit}
           hasActiveFilters={hasActiveFilters}
+        />
+
+        {/* Multi-Run Comparison Queue & 10-Regime Coverage Matrix */}
+        <ResearchGapWorkbench
+          coverageMatrix={analysis.coverage_matrix || analysis.gap_analysis.coverage_matrix}
+          pinnedRecords={pinnedRecords}
+          pressureUnit={pressureUnit}
+          onSelectRecord={handleInspectFromTable}
+          onUnpinRecord={(pid) => setPinnedRecords((prev) => prev.filter((p) => p.point_id !== pid))}
+          onClearPins={() => setPinnedRecords([])}
         />
 
         {/* Separated Tabbed Record Tables (Individual Runs vs Partial Proxies vs Matrix/Planned) */}
@@ -1017,14 +1260,14 @@ export default function OxygenMapView({ fontClassName = '' }: OxygenMapViewProps
                 className={activeResultTab === 'runs' ? 'is-active' : ''}
                 onClick={() => setActiveResultTab('runs')}
               >
-                Matched Individual Runs ({analysis.matching_executed.length})
+                Matched Individual Runs ({analysis.verdict.reconciliation.matched_total_count} / {analysis.verdict.reconciliation.total_pool_runs})
               </button>
               <button
                 type="button"
                 className={activeResultTab === 'partial' ? 'is-active' : ''}
                 onClick={() => setActiveResultTab('partial')}
               >
-                Partial Axis &amp; Nearest ({analysis.verdict.o2_only_matches_count} O₂-only · {analysis.verdict.pressure_only_matches_count} P-only · {analysis.verdict.missing_axis_runs_count} missing-axis)
+                Partial &amp; Missing ({analysis.verdict.reconciliation.o2_only_matches_count} O₂-only · {analysis.verdict.reconciliation.pressure_only_matches_count} P-only · {analysis.verdict.reconciliation.missing_both_axes_count} missing-both · {analysis.verdict.reconciliation.total_missing_any_axis_count} total missing-axis)
               </button>
               <button
                 type="button"
@@ -1060,8 +1303,15 @@ export default function OxygenMapView({ fontClassName = '' }: OxygenMapViewProps
                   {analysis.matching_executed.slice(0, 120).map((r) => (
                     <tr
                       key={r.point_id}
+                      tabIndex={0}
                       className={selectedPoint?.point_id === r.point_id ? 'is-selected' : ''}
                       onClick={() => handleInspectFromTable(r)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          handleInspectFromTable(r);
+                        }
+                      }}
                     >
                       <td>
                         <span className={`oxmap-tier-pill is-${r.match_tier}`}>{r.match_tier?.toUpperCase()}</span>
@@ -1111,14 +1361,22 @@ export default function OxygenMapView({ fontClassName = '' }: OxygenMapViewProps
                 </thead>
                 <tbody>
                   {[
+                    ...analysis.matching_missing_both,
                     ...analysis.matching_o2_only.slice(0, 40),
                     ...analysis.matching_pressure_only.slice(0, 40),
                     ...(analysis.matching_executed.length === 0 ? analysis.nearest_executed : []),
                   ].map((r) => (
                     <tr
                       key={r.point_id}
+                      tabIndex={0}
                       className={selectedPoint?.point_id === r.point_id ? 'is-selected' : ''}
                       onClick={() => handleInspectFromTable(r)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          handleInspectFromTable(r);
+                        }
+                      }}
                     >
                       <td>
                         <span className={`oxmap-tier-pill is-${r.match_tier || 'outside'}`}>
@@ -1156,8 +1414,15 @@ export default function OxygenMapView({ fontClassName = '' }: OxygenMapViewProps
                   {[...analysis.matching_planned, ...analysis.matching_matrix_conditions].map((r) => (
                     <tr
                       key={r.point_id}
+                      tabIndex={0}
                       className={selectedPoint?.point_id === r.point_id ? 'is-selected' : ''}
                       onClick={() => handleInspectFromTable(r)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          handleInspectFromTable(r);
+                        }
+                      }}
                     >
                       <td>
                         <span className="oxmap-kind-pill">

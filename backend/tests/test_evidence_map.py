@@ -295,6 +295,90 @@ class TestScientificDataEngineAndEvidenceMap(unittest.TestCase):
         self.assertEqual(snap["investigations_count"], pts["investigations_count"])
         self.assertEqual(snap["coverage_analytics"]["csv_sha256"], pts["coverage_analytics"]["csv_sha256"])
 
+    def test_canonical_reconciliation_physics_sensitivity_and_reports(self) -> None:
+        # 1. Verify exact 6-bucket mutual exclusivity across every preset
+        for preset_key, preset in HABITAT_PRESETS.items():
+            res = analyze_conditions(
+                self.points,
+                preset["o2_pct"],
+                preset["pressure_atm"],
+                preset_id=preset_key,
+                target_gravity_g=preset["gravity_g"],
+                target_material=preset["default_material"],
+            )
+            rec = res["verdict"]["reconciliation"]
+            self.assertEqual(rec["total_pool_runs"], 2055)
+            summed = (
+                rec["exact_matches_count"]
+                + rec["close_matches_count"]
+                + rec["o2_only_matches_count"]
+                + rec["pressure_only_matches_count"]
+                + rec["missing_both_axes_count"]
+                + rec["outside_window_count"]
+            )
+            self.assertEqual(summed, 2055, f"Reconciliation mismatch for {preset_key}")
+            self.assertEqual(rec["primary_sum_check"], 2055)
+            self.assertEqual(rec["both_axes_runs_count"], 1853)
+            self.assertEqual(rec["plottable_missing_pressure_count"], 192)
+            self.assertEqual(rec["missing_pressure_runs_count"], 193)
+            self.assertEqual(rec["plottable_missing_oxygen_count"], 9)
+            self.assertEqual(rec["missing_oxygen_runs_count"], 10)
+            self.assertEqual(rec["missing_both_axes_count"], 1)
+
+            if preset_key == "moon_base":
+                self.assertEqual(rec["exact_matches_count"], 0)
+                self.assertEqual(rec["close_matches_count"], 41)
+                self.assertEqual(rec["o2_only_matches_count"], 190)
+                self.assertEqual(rec["o2_only_p_outside_count"] + rec["o2_only_p_missing_count"], 190)
+                self.assertEqual(rec["pressure_only_matches_count"], 145)
+                self.assertEqual(rec["p_only_o2_outside_count"] + rec["p_only_o2_missing_count"], 145)
+                self.assertEqual(rec["outside_window_count"], 1678)
+
+        # 2. Verify gravity & fuel field provenance keys exist
+        sample_run = next(p for p in self.points if p["record_kind"] == "experimental_run")
+        self.assertIn("gravity", sample_run["field_provenance"])
+        self.assertIn("fuel", sample_run["field_provenance"])
+
+        # 3. Verify physics_models, sensitivity excursions, and hypothetical proposals
+        moon_res = analyze_conditions(
+            self.points, 34.0, 0.558, preset_id="moon_base", target_gravity_g=0.165, target_material="PMMA"
+        )
+        self.assertEqual(len(moon_res["physics_models"]["models"]), 6)
+        self.assertTrue(len(moon_res["parameter_sensitivity"]["excursion_alerts"]) >= 1)
+        proposals = moon_res["gap_analysis"]["hypothetical_proposals"]
+        self.assertGreater(len(proposals), 0)
+        for prop in proposals:
+            self.assertTrue(prop["is_hypothetical"])
+            self.assertIn("HYPOTHETICAL", prop["proposal_badge"])
+
+        # 4. Verify compare-simulation & reproducible report endpoints
+        missing_p_run = next(
+            p for p in self.points if p["record_kind"] == "experimental_run" and p["pressure_atm"] is None and p["oxygen_pct"] is not None
+        )
+        cmp_resp = self.client.post(
+            "/evidence-map/compare-simulation",
+            json={"record_id": missing_p_run["record_id"], "sim_o2_pct": 34.0, "sim_pressure_atm": 0.558, "sim_gravity_g": 0.165},
+        )
+        self.assertEqual(cmp_resp.status_code, 200)
+        cmp_rows = cmp_resp.json()["rows"]
+        o2_row = next(r for r in cmp_rows if "Oxygen Concentration" in r["parameter"])
+        p_row = next(r for r in cmp_rows if "Total Atmospheric Pressure" in r["parameter"])
+        obs_row = next(r for r in cmp_rows if "Combustion Response" in r["parameter"])
+        self.assertTrue(o2_row["comparable"])
+        self.assertFalse(p_row["comparable"])
+        self.assertFalse(obs_row["comparable"])
+
+        rep_resp = self.client.post(
+            "/evidence-map/report",
+            json={"o2_pct": 34.0, "pressure_atm": 0.558, "preset_id": "moon_base", "target_gravity_g": 0.165, "target_material": "PMMA"},
+        )
+        self.assertEqual(rep_resp.status_code, 200)
+        rep = rep_resp.json()
+        self.assertEqual(rep["reconciliation_summary"]["primary_sum_check"], 2055)
+        self.assertIn("csv_sha256", rep)
+        self.assertIn("generated_at_utc", rep)
+        self.assertTrue(len(rep["source_citations"]) > 0)
+
 
 if __name__ == "__main__":
     unittest.main()

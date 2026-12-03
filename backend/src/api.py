@@ -16,7 +16,7 @@ from typing import Any, Optional
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, PlainTextResponse
 from pydantic import BaseModel, Field
 
 from src.config import Config, get_config
@@ -28,9 +28,15 @@ from src.data.evidence_map import (
     HABITAT_PRESETS,
     analyze_conditions,
     build_evidence_points,
+    build_experiment_vs_simulation_comparison,
     build_llm_evidence_prompt,
+    build_physics_models_spec,
+    build_reproducible_report_payload,
+    render_reproducible_csv_report,
+    render_reproducible_markdown_report,
     synthesize_grounded_evidence_answer,
 )
+from src.data.physics_registry import PHYSICS_ENGINE_VERSION
 from src.data.psi_knowledge_base import PSIKnowledgeBase
 from src.data.psi_connector import PSIConnector
 from src.data.scientific_data_engine import ScientificDataEngine, get_scientific_data_engine
@@ -172,10 +178,23 @@ class EvidenceMapAnalyzeRequest(BaseModel):
     target_material: Optional[str] = Field(default=None, description="Target habitat material for multi-parameter gap check")
     target_geometry: Optional[str] = Field(default=None, description="Target specimen geometry")
     target_airflow_cm_s: Optional[float] = Field(default=None, ge=0.0, le=200.0, description="Target forced ventilation velocity (cm/s)")
+    report_format: Optional[str] = Field(default=None, description="Optional report serialization format: json, markdown, csv")
 
 
 class EvidenceMapAskRequest(EvidenceMapAnalyzeRequest):
     question: str = Field(..., min_length=2, description="Scientific question grounded in selected conditions")
+
+
+class EvidenceCompareSimRequest(BaseModel):
+    record_id: str = Field(..., min_length=1, description="Experimental or matrix record_id / point_id")
+    sim_label: str = Field(default="Pyros Target Habitat Simulation")
+    sim_o2_pct: float = Field(default=34.0, ge=0.0, le=100.0)
+    sim_pressure_atm: float = Field(default=0.558, ge=0.01, le=5.5)
+    sim_gravity_g: float = Field(default=0.165, ge=0.0, le=5.0)
+    sim_material: Optional[str] = Field(default="PMMA")
+    sim_geometry: Optional[str] = Field(default=None)
+    sim_airflow_cm_s: Optional[float] = Field(default=10.0, ge=0.0, le=200.0)
+    sim_boundary_conditions: Optional[str] = Field(default="Open cabin quiescent/forced flow screening proxy")
 
 
 # ── Data-only endpoints (no API key required) ────────────────────────────
@@ -285,14 +304,14 @@ async def get_investigation(investigation_id: str):
 
     if "atmosphere" in data and isinstance(data["atmosphere"], list):
         for at in data["atmosphere"]:
-            if at.get("flow_velocity_cm_s") is None:
-                at["flow_velocity_cm_s"] = 0.0
+            # Preserve explicit None (null) for unreported values; never coerce to 0.0, 14.7, or N2.
             if at.get("oxygen_pct") is not None and not isinstance(at["oxygen_pct"], str):
                 at["oxygen_pct"] = f"{at['oxygen_pct']}%"
-            if at.get("pressure_psi") is None:
-                at["pressure_psi"] = 14.7
-            if at.get("diluent") is None:
-                at["diluent"] = "N2"
+            at["missing_fields"] = [
+                field
+                for field in ("oxygen_pct", "pressure_psi", "diluent", "flow_velocity_cm_s")
+                if at.get(field) is None
+            ]
 
     if "fuels" in data and isinstance(data["fuels"], list):
         for f in data["fuels"]:
@@ -734,9 +753,15 @@ def _deterministic_scenario_analysis(scenario_text: str) -> dict:
         f"• **Deterministic Model Compliance:** Roper Buoyancy ($L_f \\propto g^{{-0.25}}$), Dalton Partial Pressure ($P_{{O_2}} = P \\cdot X_{{O_2}}$), Grashof Convection ($Gr \\propto g$)"
     )
 
+    if g > 0.0 and g < 0.95:
+        confidence_text = "EXTRAPOLATED (0 direct partial-g flight measurements; grounded in 0g NASA PSI data & reduced-order bounds)"
+    else:
+        confidence_text = "MODERATE TO HIGH (Microgravity PSI precedent; check material/geometry applicability)"
+
     return {
         "scenario": scenario_text,
         "environment": env,
+        "preset_pressure_note": "Note: /scenario defaults Lunar Base to 10.2 psi (Gateway/transit benchmark), whereas /oxygen-map Moon Base defaults to 8.2 psi / 34% O2 (Artemis EAWG surface habitat standard); neither represents partial-g flight combustion validation.",
         "bounds": {
             "gravity_g": g,
             "o2_pct": o2_val,
@@ -751,7 +776,7 @@ def _deterministic_scenario_analysis(scenario_text: str) -> dict:
         "ranked_investigations": ranked_invs,
         "answer": answer,
         "sources": [inv.id for _, inv in top_5],
-        "confidence": "HIGH (NASA PSI Verified)",
+        "confidence": confidence_text,
     }
 
 
@@ -961,8 +986,89 @@ def _run_evidence_analysis(req: EvidenceMapAnalyzeRequest) -> dict[str, Any]:
 
 @app.post("/evidence-map/analyze", tags=["evidence-map"])
 def analyze_evidence_map(req: EvidenceMapAnalyzeRequest):
-    """Compute matching experiments, gap analysis, and evidence verdict for target (O2%, atm)."""
+    """Compute matching experiments, canonical reconciliation, sensitivity, physics models, and proposals."""
     return _run_evidence_analysis(req)
+
+
+@app.get("/evidence-map/models", tags=["evidence-map"])
+def get_evidence_map_models(
+    o2_pct: float = Query(34.0, ge=0.0, le=100.0),
+    pressure_atm: float = Query(0.558, ge=0.05, le=5.5),
+    gravity_g: float = Query(0.165, ge=0.0, le=5.0),
+    airflow_cm_s: Optional[float] = Query(None, ge=0.0, le=200.0),
+    tolerance_o2: float = Query(5.0, ge=0.25, le=50.0),
+    tolerance_atm: float = Query(0.15, ge=0.01, le=2.5),
+):
+    """Return canonical derived physics model registry specifications, equations, applicability, and uncertainty."""
+    return build_physics_models_spec(
+        o2_pct=o2_pct,
+        pressure_atm=pressure_atm,
+        gravity_g=gravity_g,
+        airflow_cm_s=airflow_cm_s,
+        tolerance_o2=tolerance_o2,
+        tolerance_atm=tolerance_atm,
+    )
+
+
+@app.post("/evidence-map/sensitivity", tags=["evidence-map"])
+def get_evidence_map_sensitivity(req: EvidenceMapAnalyzeRequest):
+    """Compute OAT sensitivity sweeps & empirical density across 7 parameters without causal overclaiming."""
+    analysis = _run_evidence_analysis(req)
+    return {
+        **analysis["parameter_sensitivity"],
+        "dataset_identity": _engine.dataset_identity,
+        "physics_engine_version": PHYSICS_ENGINE_VERSION,
+        "scenario_configuration": analysis["target"],
+    }
+
+
+@app.post("/evidence-map/compare-simulation", tags=["evidence-map"])
+def compare_evidence_with_simulation(req: EvidenceCompareSimRequest):
+    """Compare one selected NASA record against deterministic simulation values & strict 8-check gate."""
+    rec = next(
+        (p for p in _evidence_points if p.get("record_id") == req.record_id or p.get("point_id") == req.record_id),
+        None,
+    )
+    if rec is None:
+        raise HTTPException(status_code=404, detail=f"Record '{req.record_id}' not found")
+    return build_experiment_vs_simulation_comparison(
+        rec,
+        sim_label=req.sim_label,
+        sim_o2_pct=req.sim_o2_pct,
+        sim_pressure_atm=req.sim_pressure_atm,
+        sim_gravity_g=req.sim_gravity_g,
+        sim_material=req.sim_material,
+        sim_geometry=req.sim_geometry,
+        sim_airflow_cm_s=req.sim_airflow_cm_s,
+        sim_boundary_conditions=req.sim_boundary_conditions,
+    )
+
+
+@app.post("/evidence-map/report", tags=["evidence-map"])
+def export_reproducible_evidence_report(
+    req: EvidenceMapAnalyzeRequest,
+    format: str = Query("json", pattern="^(json|markdown|md|csv)$"),
+):
+    """Build a complete self-contained reproducible Evidence Map v3.0 scientific report (JSON, Markdown, or CSV)."""
+    analysis = _run_evidence_analysis(req)
+    filters_applied = {
+        k: v
+        for k, v in req.model_dump(exclude={"report_format"}).items()
+        if v is not None and v is not False
+    }
+    report = build_reproducible_report_payload(
+        analysis,
+        _engine.coverage_analytics,
+        filters_applied=filters_applied,
+        dataset_identity=_engine.dataset_identity,
+        data_source_status="live_scientific_data_engine",
+    )
+    fmt = (req.report_format or format or "json").strip().lower()
+    if fmt in ("markdown", "md"):
+        return PlainTextResponse(content=render_reproducible_markdown_report(report), media_type="text/markdown")
+    if fmt == "csv":
+        return PlainTextResponse(content=render_reproducible_csv_report(report), media_type="text/csv")
+    return report
 
 
 @app.post("/evidence-map/ask", tags=["evidence-map"])

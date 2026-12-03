@@ -579,8 +579,13 @@ export class NASADataService {
           data.relevance = typeof data.relevance === 'number' ? data.relevance : (data.relevance_to_crew_habitat ?? 0.85);
           if (Array.isArray(data.atmosphere)) {
             data.atmosphere.forEach(at => {
-              if (at && (at.flow_velocity_cm_s == null || isNaN(Number(at.flow_velocity_cm_s)))) {
-                at.flow_velocity_cm_s = 0.0;
+              if (at) {
+                if (at.flow_velocity_cm_s === undefined || Number.isNaN(Number(at.flow_velocity_cm_s))) {
+                  at.flow_velocity_cm_s = null;
+                }
+                if (at.pressure_psi === undefined) at.pressure_psi = null;
+                if (at.diluent === undefined) at.diluent = null;
+                at.missing_fields = ['oxygen_pct', 'pressure_psi', 'diluent', 'flow_velocity_cm_s'].filter(k => at[k] == null);
               }
             });
           }
@@ -2247,7 +2252,7 @@ export class NASADataService {
       {
         "oxygen_pct": "21.0%",
         "pressure_psi": 14.7,
-        "flow_velocity_cm_s": 0.0,
+        "flow_velocity_cm_s": null,
         "diluent": "N2"
       }
     ],
@@ -2301,7 +2306,7 @@ export class NASADataService {
       ],
       "held_constant": [
         "Nominal oxygen concentration held constant at 21.0% O2.",
-        "Chamber airflow velocity: maintained at 0.0 cm/s (quiescent still atmosphere).",
+        "Chamber airflow velocity: UNREPORTED in PSI summary table (never coerced to 0.0 cm/s).",
         "Combustion facility: MSG modular hardware suite and sealed chamber geometry.",
         "Gravitational environment: MICROGRAVITY conditions."
       ]
@@ -2350,7 +2355,7 @@ export class NASADataService {
       {
         "oxygen_pct": "21.0%",
         "pressure_psi": 14.7,
-        "flow_velocity_cm_s": 0.0,
+        "flow_velocity_cm_s": null,
         "diluent": "N2"
       }
     ],
@@ -2399,7 +2404,7 @@ export class NASADataService {
       ],
       "held_constant": [
         "Nominal oxygen concentration held constant at 21.0% O2.",
-        "Chamber airflow velocity: maintained at 0.0 cm/s (quiescent still atmosphere).",
+        "Chamber airflow velocity: UNREPORTED in PSI summary table (never coerced to 0.0 cm/s).",
         "Combustion facility: MSG modular hardware suite and sealed chamber geometry.",
         "Gravitational environment: MICROGRAVITY conditions."
       ]
@@ -2423,7 +2428,7 @@ export class NASADataService {
       {
         "oxygen_pct": "21.0%",
         "pressure_psi": 14.7,
-        "flow_velocity_cm_s": 0.0,
+        "flow_velocity_cm_s": null,
         "diluent": "N2"
       }
     ],
@@ -2465,7 +2470,7 @@ export class NASADataService {
       "differed": [],
       "held_constant": [
         "Nominal oxygen concentration held constant at 21.0% O2.",
-        "Chamber airflow velocity: maintained at 0.0 cm/s (quiescent still atmosphere).",
+        "Chamber airflow velocity: UNREPORTED in PSI summary table (never coerced to 0.0 cm/s).",
         "Combustion facility: MSG modular hardware suite and sealed chamber geometry.",
         "Gravitational environment: MICROGRAVITY conditions."
       ]
@@ -2489,7 +2494,7 @@ export class NASADataService {
       {
         "oxygen_pct": "21.0%",
         "pressure_psi": 14.7,
-        "flow_velocity_cm_s": 0.0,
+        "flow_velocity_cm_s": null,
         "diluent": "N2"
       }
     ],
@@ -2531,7 +2536,7 @@ export class NASADataService {
       "differed": [],
       "held_constant": [
         "Nominal oxygen concentration held constant at 21.0% O2.",
-        "Chamber airflow velocity: maintained at 0.0 cm/s (quiescent still atmosphere).",
+        "Chamber airflow velocity: UNREPORTED in PSI summary table (never coerced to 0.0 cm/s).",
         "Combustion facility: MSG modular hardware suite and sealed chamber geometry.",
         "Gravitational environment: MICROGRAVITY conditions."
       ]
@@ -2568,13 +2573,13 @@ export class NASADataService {
       {
         "oxygen_pct": "21.0%",
         "pressure_psi": 14.7,
-        "flow_velocity_cm_s": 0.0,
+        "flow_velocity_cm_s": null,
         "diluent": "N2"
       },
       {
         "oxygen_pct": "34.0%",
         "pressure_psi": 8.2,
-        "flow_velocity_cm_s": 0.0,
+        "flow_velocity_cm_s": null,
         "diluent": "N2"
       }
     ],
@@ -2600,7 +2605,7 @@ export class NASADataService {
         "Fuel specimens: evaluated multiple materials (2 types: spacecraft materials (TBD), methane (TBD))."
       ],
       "held_constant": [
-        "Chamber airflow velocity: maintained at 0.0 cm/s (quiescent still atmosphere).",
+        "Chamber airflow velocity: UNREPORTED / TBD (not assumed 0.0 cm/s).",
         "Combustion facility: Gateway / Lunar surface (planned) modular hardware suite and sealed chamber geometry.",
         "Gravitational environment: PARTIAL_LUNAR conditions."
       ]
@@ -2631,7 +2636,7 @@ export class NASADataService {
       {
         "oxygen_pct": "34.0%",
         "pressure_psi": 8.2,
-        "flow_velocity_cm_s": 0.0,
+        "flow_velocity_cm_s": null,
         "diluent": "N2"
       }
     ],
@@ -2656,7 +2661,7 @@ export class NASADataService {
       "differed": [],
       "held_constant": [
         "Nominal oxygen concentration held constant at 34.0% O2.",
-        "Chamber airflow velocity: maintained at 0.0 cm/s (quiescent still atmosphere).",
+        "Chamber airflow velocity: UNREPORTED / TBD (not assumed 0.0 cm/s).",
         "Standardized fuel sample: standardized spacecraft materials (TBD) (flat samples (TBD)).",
         "Combustion facility: Lunar surface (planned) modular hardware suite and sealed chamber geometry.",
         "Gravitational environment: PARTIAL_LUNAR conditions."
@@ -2705,13 +2710,32 @@ export class NASADataService {
   }
 
   /**
-   * GET /evidence-map/points
-   * Returns unified Scientific Data Engine records with synchronous offline snapshot fallback.
+   * Validate backend Scientific Data Engine payload schema & 64-char SHA-256 integrity.
    */
-  async getEvidenceMapPoints() {
+  validateEvidencePayloadSchema(data) {
+    if (!data || typeof data !== 'object') return { valid: false, reason: 'Empty payload' };
+    if (!Array.isArray(data.points) || data.points.length === 0) return { valid: false, reason: 'Missing points array' };
+    if (!Array.isArray(data.investigations) || !data.coverage_analytics) return { valid: false, reason: 'Missing investigations or coverage_analytics' };
+    const sha = data.dataset_identity?.sha256_full || data.coverage_analytics?.csv_sha256 || '';
+    if (typeof sha !== 'string' || !/^[a-fA-F0-9]{64}$/.test(sha)) {
+      return { valid: false, reason: 'Invalid or missing 64-char CSV SHA-256' };
+    }
+    return { valid: true, sha256: sha };
+  }
+
+  /**
+   * GET /evidence-map/points
+   * Returns unified Scientific Data Engine records with verified offline snapshot fallback and error disclosure.
+   */
+  async getEvidenceMapPoints(userAbortSignal = null) {
+    let apiError = null;
     try {
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 3500);
+      const timeoutId = setTimeout(() => controller.abort(), 4000);
+      if (userAbortSignal) {
+        if (userAbortSignal.aborted) controller.abort();
+        else userAbortSignal.addEventListener('abort', () => controller.abort(), { once: true });
+      }
       const res = await fetch(`${this.baseUrl}/evidence-map/points`, {
         signal: controller.signal
       });
@@ -2719,36 +2743,48 @@ export class NASADataService {
 
       if (res.ok) {
         const data = await res.json();
-        if (
-          data &&
-          data.coverage_analytics &&
-          Array.isArray(data.investigations) &&
-          Array.isArray(data.points) &&
-          data.points.length > 0
-        ) {
+        const check = this.validateEvidencePayloadSchema(data);
+        if (check.valid) {
           this.isOnline = true;
           return {
             ...data,
             data_source_status: data.data_source_status || 'live_scientific_data_engine',
-            isOnline: true
+            isOnline: true,
+            apiError: null
           };
         }
+        apiError = `Schema validation failed (${check.reason})`;
+      } else {
+        apiError = `HTTP ${res.status} loading /evidence-map/points`;
       }
-    } catch {
-      // Fallback seamlessly to verified offline Scientific Data Engine snapshot
+    } catch (err) {
+      if (err?.name === 'AbortError' && userAbortSignal?.aborted) throw err;
+      apiError = err?.message || 'Backend connection unavailable';
     }
 
-    return getSnapshotEvidencePayload();
+    this.isOnline = false;
+    const snap = getSnapshotEvidencePayload();
+    return {
+      ...snap,
+      data_source_status: 'offline_snapshot',
+      isOnline: false,
+      apiError: apiError || 'API sync unavailable — verified offline snapshot active'
+    };
   }
 
   /**
    * POST /evidence-map/analyze
    * Computes deterministic multi-parameter box matching, gap analysis, and evidence verdict.
    */
-  async analyzeEvidenceConditions(params, cachedPoints = null) {
+  async analyzeEvidenceConditions(params, cachedPoints = null, userAbortSignal = null) {
+    let apiError = null;
     try {
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 3500);
+      const timeoutId = setTimeout(() => controller.abort(), 4500);
+      if (userAbortSignal) {
+        if (userAbortSignal.aborted) controller.abort();
+        else userAbortSignal.addEventListener('abort', () => controller.abort(), { once: true });
+      }
       const res = await fetch(`${this.baseUrl}/evidence-map/analyze`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -2759,16 +2795,29 @@ export class NASADataService {
 
       if (res.ok) {
         const data = await res.json();
-        if (data && data.verdict?.classification && data.gap_analysis && Array.isArray(data.matching_executed)) {
+        if (
+          data &&
+          data.verdict?.classification &&
+          data.verdict?.reconciliation &&
+          data.physics_models &&
+          data.parameter_sensitivity &&
+          data.gap_analysis &&
+          Array.isArray(data.matching_executed)
+        ) {
           this.isOnline = true;
           return {
             ...data,
-            isOnline: true
+            isOnline: true,
+            apiError: null
           };
         }
+        apiError = 'Incomplete analysis payload returned by backend';
+      } else {
+        apiError = `HTTP ${res.status} evaluating /evidence-map/analyze`;
       }
-    } catch {
-      // Fall through to deterministic local Scientific Data Engine parity analyzer
+    } catch (err) {
+      if (err?.name === 'AbortError' && userAbortSignal?.aborted) throw err;
+      apiError = err?.message || 'Analysis API request failed';
     }
 
     const pts = Array.isArray(cachedPoints) && cachedPoints.length > 0
@@ -2777,8 +2826,56 @@ export class NASADataService {
     const local = analyzeEvidenceConditionsLocal(pts, params.o2_pct, params.pressure_atm, params);
     return {
       ...local,
-      isOnline: false
+      isOnline: false,
+      apiError: apiError || 'API sync unavailable — verified offline snapshot active'
     };
+  }
+
+  /**
+   * POST /evidence-map/compare-simulation
+   */
+  async compareEvidenceWithSimulation(payload, userAbortSignal = null) {
+    try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 4000);
+      if (userAbortSignal) {
+        userAbortSignal.addEventListener('abort', () => controller.abort(), { once: true });
+      }
+      const res = await fetch(`${this.baseUrl}/evidence-map/compare-simulation`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        signal: controller.signal
+      });
+      clearTimeout(timeoutId);
+      if (res.ok) return await res.json();
+    } catch {
+      // Fallback handled cleanly by caller using compareExperimentToSimulationLocal
+    }
+    return null;
+  }
+
+  /**
+   * POST /evidence-map/report
+   */
+  async exportEvidenceMapReport(params, format = 'json') {
+    try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 5000);
+      const res = await fetch(`${this.baseUrl}/evidence-map/report?format=${encodeURIComponent(format)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(params),
+        signal: controller.signal
+      });
+      clearTimeout(timeoutId);
+      if (res.ok) {
+        return format === 'json' ? await res.json() : await res.text();
+      }
+    } catch {
+      // Fallback handled cleanly by local generators
+    }
+    return null;
   }
 
   /**
@@ -2803,7 +2900,15 @@ export class NASADataService {
 
       if (res.ok) {
         const data = await res.json();
-        if (data && data.verdict?.classification && data.gap_analysis && Array.isArray(data.matching_executed)) {
+        if (
+          data &&
+          data.verdict?.classification &&
+          data.verdict?.reconciliation &&
+          data.physics_models &&
+          data.parameter_sensitivity &&
+          data.gap_analysis &&
+          Array.isArray(data.matching_executed)
+        ) {
           this.isOnline = true;
           return {
             ...data,

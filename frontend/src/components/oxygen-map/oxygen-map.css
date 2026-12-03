@@ -3375,3 +3375,695 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+
+/* ============================================================================
+   PHYSICS EQUATIONS, SENSITIVITY SWEEP, PROPOSALS & EXP-SIM COMPARISON
+   ============================================================================ */
+
+.oxmap-derived-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.oxmap-equation-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.oxmap-equation-tabs button {
+  padding: 5px 9px;
+  border-radius: 4px;
+  border: 1px solid var(--ox-border-subtle);
+  background: rgba(16, 18, 14, 0.8);
+  color: var(--ox-cream-dim);
+  font-family: var(--ox-font-mono);
+  font-size: 10.5px;
+  cursor: pointer;
+}
+
+.oxmap-equation-tabs button.is-active {
+  border-color: var(--ox-cyan);
+  background: var(--ox-cyan-soft);
+  color: var(--ox-cyan);
+  font-weight: 600;
+}
+
+.oxmap-equation-detail {
+  background: rgba(12, 14, 10, 0.88);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  border-radius: 4px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.oxmap-equation-formula code {
+  font-family: var(--ox-font-mono);
+  font-size: 12px;
+  color: var(--ox-cyan);
+  font-weight: 600;
+}
+
+.oxmap-eq-meta-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--ox-cream-dim);
+}
+
+.oxmap-proposals-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.oxmap-proposal-card {
+  background: rgba(16, 18, 14, 0.78);
+  border: 1px dashed rgba(229, 160, 59, 0.45);
+  border-radius: 5px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 1.48;
+  color: var(--ox-cream-dim);
+}
+
+.oxmap-proposal-card h4 {
+  margin: 5px 0 0;
+  font-family: var(--ox-font-display);
+  font-size: 16px;
+  color: var(--ox-cream);
+}
+
+.oxmap-proposal-card p {
+  margin: 0;
+}
+
+.oxmap-hypothetical-badge {
+  display: inline-block;
+  font-family: var(--ox-font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  padding: 2px 7px;
+  border-radius: 3px;
+  background: var(--ox-warning-soft);
+  color: #f4be6a;
+  border: 1px solid rgba(229, 160, 59, 0.45);
+}
+
+.oxmap-proposal-params {
+  font-family: var(--ox-font-mono);
+  font-size: 11px;
+  color: var(--ox-lime);
+  background: rgba(12, 14, 10, 0.8);
+  padding: 6px 8px;
+  border-radius: 4px;
+}
+
+/* Integrated Experimental vs Simulation Comparison */
+.oxmap-exp-sim-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 14px;
+}
+
+.oxmap-exp-sim-head h3,
+.oxmap-sens-head h3 {
+  margin: 4px 0 0;
+  font-family: var(--ox-font-display);
+  font-size: 19px;
+}
+
+.oxmap-exp-sim-selectors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.oxmap-exp-sim-selectors label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--ox-tech-muted);
+  min-width: 240px;
+}
+
+.ox-col-exp {
+  color: var(--ox-cream);
+  font-weight: 600;
+  margin-bottom: 3px;
+}
+
+.ox-col-sim {
+  color: #98d8f8;
+  font-weight: 600;
+  margin-bottom: 3px;
+}
+
+.oxmap-residual-pill {
+  display: inline-block;
+  font-family: var(--ox-font-mono);
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 4px;
+}
+
+.oxmap-residual-pill.is-comparable {
+  background: rgba(196, 209, 139, 0.16);
+  color: var(--ox-lime);
+  border: 1px solid var(--ox-border);
+}
+
+.oxmap-residual-pill.is-na {
+  background: rgba(167, 165, 143, 0.12);
+  color: var(--ox-tech-muted);
+  border: 1px solid var(--ox-border-subtle);
+}
+
+.oxmap-muted-cell {
+  font-size: 11.5px;
+  color: var(--ox-cream-dim);
+  max-width: 320px;
+}
+
+/* Parameter Sensitivity Explorer */
+.oxmap-sens-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.oxmap-excursion-alerts {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 4px;
+  border: 1px solid rgba(229, 72, 77, 0.45);
+  background: var(--ox-critical-soft);
+  color: #f9b0b2;
+  font-size: 12px;
+}
+
+.oxmap-excursion-alerts ul {
+  margin: 5px 0 0;
+  padding-left: 18px;
+}
+
+.oxmap-excursion-ok {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: 4px;
+  border: 1px solid rgba(77, 184, 130, 0.4);
+  background: var(--ox-nominal-soft);
+  color: #82e0b0;
+  font-size: 12px;
+}
+
+.oxmap-sens-bounds-row {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  font-family: var(--ox-font-mono);
+  font-size: 11px;
+  color: var(--ox-cream-dim);
+}
+
+.oxmap-sens-bars {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.oxmap-sens-row {
+  width: 100%;
+  text-align: left;
+  display: grid;
+  grid-template-columns: 165px minmax(120px, 1fr) 260px;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 4px;
+  border: 1px solid var(--ox-border-subtle);
+  background: rgba(16, 18, 14, 0.72);
+  color: var(--ox-cream);
+  font-family: var(--ox-font-mono);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.oxmap-sens-row.is-current {
+  border-color: var(--ox-lime);
+  background: rgba(196, 209, 139, 0.12);
+}
+
+.oxmap-sens-track {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(12, 14, 10, 0.9);
+  border: 1px solid var(--ox-border-subtle);
+  overflow: hidden;
+}
+
+.oxmap-sens-fill {
+  height: 100%;
+}
+
+.oxmap-sens-fill.is-supported {
+  background: var(--ox-nominal);
+}
+
+.oxmap-sens-fill.is-partial {
+  background: var(--ox-warning);
+}
+
+.oxmap-sens-fill.is-extrapolated_unsupported {
+  background: var(--ox-critical);
+}
+
+.oxmap-sens-val {
+  text-align: right;
+  font-size: 10.5px;
+  color: var(--ox-cream-dim);
+}
+
+.oxmap-sens-val em {
+  font-style: normal;
+  font-weight: 600;
+}
+
+/* Reconciled 6-Bucket Coverage Strip */
+.oxmap-reconcile-strip {
+  margin-top: 12px;
+  padding: 10px 13px;
+  border-radius: 5px;
+  background: rgba(12, 14, 10, 0.78);
+  border: 1px solid var(--ox-border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.oxmap-reconcile-title {
+  font-family: var(--ox-font-mono);
+  font-size: 11px;
+  color: var(--ox-lime);
+}
+
+.oxmap-reconcile-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-family: var(--ox-font-mono);
+  font-size: 11px;
+  color: var(--ox-cream-dim);
+}
+
+.oxmap-reconcile-pills span {
+  padding: 3px 8px;
+  border-radius: 3px;
+  background: rgba(32, 34, 27, 0.9);
+  border: 1px solid var(--ox-border-subtle);
+}
+
+@media (max-width: 960px) {
+  .oxmap-proposals-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .oxmap-sens-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .oxmap-sens-val {
+    text-align: left;
+  }
+}
+
+/* Phase 3 Scientific Credibility, Gates & Research Workbench Styles */
+.oxmap-api-error-banner {
+  margin-top: 8px;
+  padding: 7px 11px;
+  border-radius: 4px;
+  background: rgba(212, 162, 76, 0.14);
+  border: 1px solid rgba(212, 162, 76, 0.55);
+  font-family: var(--ox-font-mono);
+  font-size: 11px;
+  color: var(--ox-cream);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.oxmap-identity-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 14px;
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  border-radius: 4px;
+  background: rgba(12, 14, 10, 0.85);
+  border: 1px solid var(--ox-border);
+  font-family: var(--ox-font-mono);
+  font-size: 10.5px;
+  color: var(--ox-cream-dim);
+}
+
+.oxmap-sha-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.oxmap-sha-box code {
+  word-break: break-all;
+  color: var(--ox-lime);
+}
+
+.oxmap-app-pill {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 3px;
+  font-family: var(--ox-font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  border: 1px solid var(--ox-border);
+}
+
+.oxmap-app-pill.is-validated {
+  background: rgba(111, 207, 151, 0.16);
+  color: #8fe3b2;
+  border-color: rgba(111, 207, 151, 0.5);
+}
+
+.oxmap-app-pill.is-reduced,
+.oxmap-app-pill.is-semi {
+  background: rgba(196, 209, 139, 0.14);
+  color: var(--ox-lime);
+  border-color: rgba(196, 209, 139, 0.45);
+}
+
+.oxmap-app-pill.is-extrap,
+.oxmap-app-pill.is-review {
+  background: rgba(212, 162, 76, 0.16);
+  color: #f3c878;
+  border-color: rgba(212, 162, 76, 0.55);
+}
+
+.oxmap-app-pill.is-blocked {
+  background: rgba(224, 93, 93, 0.16);
+  color: #f59c9c;
+  border-color: rgba(224, 93, 93, 0.55);
+}
+
+.oxmap-equation-head-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.oxmap-substitution-trace {
+  margin: 6px 0 8px;
+  padding: 6px 9px;
+  border-radius: 3px;
+  background: rgba(12, 14, 10, 0.72);
+  border-left: 2px solid var(--ox-lime);
+  font-family: var(--ox-font-mono);
+  font-size: 11px;
+  color: var(--ox-cream);
+}
+
+.oxmap-app-warning {
+  padding: 6px 9px;
+  border-radius: 4px;
+  background: rgba(212, 162, 76, 0.12);
+  border: 1px solid rgba(212, 162, 76, 0.45);
+  color: #f3c878;
+}
+
+.oxmap-uncertainty-grid {
+  margin-top: 10px;
+  padding: 10px;
+  border-radius: 4px;
+  background: rgba(14, 16, 12, 0.82);
+  border: 1px solid var(--ox-border);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 8px 12px;
+  font-size: 11px;
+  color: var(--ox-cream-dim);
+}
+
+.oxmap-split-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.oxmap-split-card {
+  padding: 12px;
+  border-radius: 5px;
+  border: 1px solid var(--ox-border);
+  background: rgba(14, 16, 12, 0.85);
+}
+
+.oxmap-split-card.is-exp {
+  border-color: rgba(111, 207, 151, 0.45);
+}
+
+.oxmap-split-card.is-sim {
+  border-color: rgba(212, 162, 76, 0.5);
+}
+
+.oxmap-split-badge {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 3px;
+  font-family: var(--ox-font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  background: rgba(111, 207, 151, 0.16);
+  color: #8fe3b2;
+  margin-bottom: 6px;
+}
+
+.oxmap-split-badge.is-sim {
+  background: rgba(212, 162, 76, 0.18);
+  color: #f3c878;
+}
+
+.oxmap-split-kv {
+  margin-top: 8px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 10px;
+  font-family: var(--ox-font-mono);
+  font-size: 11px;
+  color: var(--ox-cream);
+}
+
+.oxmap-gate-banner {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 5px;
+  background: rgba(224, 93, 93, 0.12);
+  border: 1px solid rgba(224, 93, 93, 0.5);
+}
+
+.oxmap-gate-banner-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  color: #ffb8b8;
+  font-family: var(--ox-font-mono);
+  font-size: 11.5px;
+}
+
+.oxmap-gate-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.oxmap-gate-pill {
+  padding: 2px 8px;
+  border-radius: 3px;
+  font-family: var(--ox-font-mono);
+  font-size: 10px;
+}
+
+.oxmap-gate-pill.is-pass {
+  background: rgba(111, 207, 151, 0.15);
+  color: #8fe3b2;
+  border: 1px solid rgba(111, 207, 151, 0.4);
+}
+
+.oxmap-gate-pill.is-fail {
+  background: rgba(224, 93, 93, 0.15);
+  color: #f7abab;
+  border: 1px solid rgba(224, 93, 93, 0.45);
+}
+
+.oxmap-expl-grid {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 5px;
+  background: rgba(14, 16, 12, 0.82);
+  border: 1px solid var(--ox-border);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 8px 14px;
+  font-size: 11.5px;
+  color: var(--ox-cream-dim);
+}
+
+.oxmap-noncausal-banner {
+  margin-bottom: 10px;
+  padding: 8px 11px;
+  border-radius: 4px;
+  background: rgba(196, 209, 139, 0.1);
+  border: 1px solid rgba(196, 209, 139, 0.35);
+  font-family: var(--ox-font-mono);
+  font-size: 11px;
+  color: var(--ox-lime);
+}
+
+.oxmap-oat-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.oxmap-oat-pills button {
+  padding: 5px 10px;
+  border-radius: 4px;
+  border: 1px solid var(--ox-border);
+  background: rgba(20, 22, 18, 0.9);
+  color: var(--ox-cream-dim);
+  font-family: var(--ox-font-mono);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.oxmap-oat-pills button.is-active {
+  border-color: var(--ox-lime);
+  color: var(--ox-lime);
+  background: rgba(196, 209, 139, 0.14);
+}
+
+.oxmap-transform-list {
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--ox-cream-dim);
+}
+
+.oxmap-transform-list ul {
+  margin: 4px 0 0 18px;
+  padding: 0;
+}
+
+.oxmap-citations-row {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+}
+
+.oxmap-citation-pill {
+  padding: 3px 8px;
+  border-radius: 3px;
+  border: 1px solid rgba(196, 209, 139, 0.4);
+  background: rgba(196, 209, 139, 0.1);
+  color: var(--ox-lime);
+  font-family: var(--ox-font-mono);
+  font-size: 10.5px;
+  text-decoration: none;
+}
+
+.oxmap-cov-status-pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 3px;
+  font-family: var(--ox-font-mono);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.oxmap-cov-status-pill.is-direct_experimental_coverage {
+  background: rgba(111, 207, 151, 0.18);
+  color: #8fe3b2;
+}
+
+.oxmap-cov-status-pill.is-partial_coverage,
+.oxmap-cov-status-pill.is-proxy_evidence {
+  background: rgba(212, 162, 76, 0.18);
+  color: #f3c878;
+}
+
+.oxmap-cov-status-pill.is-simulation_only_coverage,
+.oxmap-cov-status-pill.is-no_evidence {
+  background: rgba(224, 93, 93, 0.18);
+  color: #f7abab;
+}
+
+.oxmap-adv-filter-grid {
+  margin-top: 8px;
+  padding: 10px;
+  border-radius: 4px;
+  background: rgba(12, 14, 10, 0.72);
+  border: 1px solid var(--ox-border-subtle);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+}
+
+.oxmap-table tbody tr:focus-visible,
+.oxmap-topbar-btn:focus-visible,
+.oxmap-btn-secondary:focus-visible,
+.oxmap-btn-primary:focus-visible {
+  outline: 2px solid var(--ox-lime);
+  outline-offset: 2px;
+}
+
+@media (max-width: 960px) {
+  .oxmap-split-cards,
+  .oxmap-split-kv {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

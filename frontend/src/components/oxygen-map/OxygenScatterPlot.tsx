@@ -8,6 +8,7 @@ import {
   HABITAT_PRESETS,
   HistoricalIncidentPoint,
   PressureUnit,
+  ReconciliationCounts,
   atmToKpa,
   atmToPsi,
   formatPressureValue,
@@ -18,6 +19,9 @@ interface OxygenScatterPlotProps {
   points: EvidenceRecord[];
   matchedPointIds: Set<string>;
   exactPointIds: Set<string>;
+  reconciliation: ReconciliationCounts;
+  matrixCount: number;
+  plannedCount: number;
   incidents: HistoricalIncidentPoint[];
   targetO2: number;
   targetAtm: number;
@@ -217,6 +221,9 @@ export function OxygenScatterPlot({
   points,
   matchedPointIds,
   exactPointIds,
+  reconciliation,
+  matrixCount,
+  plannedCount,
   incidents,
   targetO2,
   targetAtm,
@@ -744,9 +751,9 @@ export function OxygenScatterPlot({
                 strokeDasharray="3 3"
               />
               <text x={MARGIN.left + 8} y={MARGIN.top + PLOT_H + 36} className="oxmap-missing-lane-label">
-                P = NOT REPORTED ({missingPPoints.length} O₂-only runs — never plotted as 0 atm; click any amber marker)
+                P NOT REPORTED LANE: {missingPPoints.length} runs w/ O₂ plotted ({reconciliation.missing_pressure_runs_count} missing P incl. {reconciliation.missing_both_axes_count} missing both)
               </text>
-              {missingPPoints.slice(0, 200).map((pt) => {
+              {missingPPoints.map((pt) => {
                 if (pt.oxygen_pct === null) return null;
                 const mx = o2ToX(pt.oxygen_pct);
                 const my = MARGIN.top + PLOT_H + 49;
@@ -832,28 +839,31 @@ export function OxygenScatterPlot({
         </svg>
       </div>
 
-      {/* Category & Marker Shape Legend */}
+      {/* Category & Marker Shape Legend (Reconciled Primary + Matrix/Planned) */}
       <div className="oxmap-legend-bar">
         <span className="oxmap-legend-item">
-          <i className="ox-dot ox-dot-exact" /> Exact Run
+          <i className="ox-dot ox-dot-exact" /> Exact ({reconciliation.exact_matches_count})
         </span>
         <span className="oxmap-legend-item">
-          <i className="ox-dot ox-dot-close" /> Close Run
+          <i className="ox-dot ox-dot-close" /> Close ({reconciliation.close_matches_count})
         </span>
         <span className="oxmap-legend-item">
-          <i className="ox-dot ox-dot-ntrs" /> NTRS Report-Derived
+          <i className="ox-dot ox-dot-ntrs" /> NTRS &amp; Partial (O₂-only {reconciliation.o2_only_matches_count} · P-only {reconciliation.pressure_only_matches_count})
         </span>
         <span className="oxmap-legend-item">
-          <i className="ox-dot ox-dot-outside" /> Outside Box ({plottablePoints.length})
+          <i className="ox-dot ox-dot-outside" /> Outside Window ({reconciliation.outside_window_count} / {reconciliation.total_pool_runs})
         </span>
         <span className="oxmap-legend-item">
-          <i className="ox-square" /> Matrix Summary Condition
+          <i className="ox-square" /> Matrix Summary ({matrixCount})
         </span>
         <span className="oxmap-legend-item">
-          <i className="ox-diamond" /> Planned (0 Flight Data)
+          <i className="ox-diamond" /> Planned — 0 Flight Data ({plannedCount})
         </span>
         <span className="oxmap-legend-item">
           <i className="ox-ref-pin" /> Habitat Reference
+        </span>
+        <span className="oxmap-mono-muted">
+          2D plotted: {plottablePoints.length} · 1D missing-axis: {missingPPoints.length} P-null + {missingO2Points.length} O₂-null
         </span>
         {missingBothPoints.length > 0 && (
           <button
@@ -862,7 +872,7 @@ export function OxygenScatterPlot({
             onClick={() => onSelectPoint(missingBothPoints[0])}
             title="Inspect record(s) missing both O2 and Pressure"
           >
-            {missingBothPoints.length} Missing Both Axes ({missingBothPoints[0].record_id})
+            Missing Both Axes ({missingBothPoints.length}: {missingBothPoints[0].record_id})
           </button>
         )}
       </div>

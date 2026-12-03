@@ -1,11 +1,19 @@
 'use client';
 
 import React, { useState } from 'react';
-import { CoverageAnalytics, PressureUnit, formatPressureValue } from '@/lib/oxygenEvidenceMap';
+import {
+  CoverageAnalytics,
+  DatasetIdentity,
+  PressureUnit,
+  ReconciliationCounts,
+  formatPressureValue,
+} from '@/lib/oxygenEvidenceMap';
 
 interface EvidenceCoverageAnalyticsProps {
   baseCoverage: CoverageAnalytics;
   filteredCoverage: CoverageAnalytics;
+  reconciliation: ReconciliationCounts;
+  datasetIdentity?: DatasetIdentity;
   pressureUnit: PressureUnit;
   hasActiveFilters: boolean;
 }
@@ -13,14 +21,29 @@ interface EvidenceCoverageAnalyticsProps {
 export function EvidenceCoverageAnalytics({
   baseCoverage,
   filteredCoverage,
+  reconciliation,
+  datasetIdentity,
   pressureUnit,
   hasActiveFilters,
 }: EvidenceCoverageAnalyticsProps) {
   const [expandedRules, setExpandedRules] = useState(false);
-  const active = hasActiveFilters ? filteredCoverage : baseCoverage;
-  const totalRuns = Math.max(1, active.total_individual_runs);
+  const [copiedSha, setCopiedSha] = useState(false);
 
-  const pct = (count: number) => `${Math.round((count / totalRuns) * 100)}%`;
+  const active = hasActiveFilters ? filteredCoverage : baseCoverage;
+  const totalRuns = active.total_individual_runs;
+
+  const pctNum = (count: number) => (totalRuns > 0 ? Math.round((count / totalRuns) * 100) : 0);
+  const pctLabel = (count: number) => (totalRuns > 0 ? `${Math.round((count / totalRuns) * 100)}%` : '0% (N/A)');
+
+  const fullSha = datasetIdentity?.sha256_full || baseCoverage.csv_sha256 || 'unknown';
+  const handleCopySha = () => {
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(fullSha).then(() => {
+        setCopiedSha(true);
+        setTimeout(() => setCopiedSha(false), 1800);
+      }).catch(() => {});
+    }
+  };
 
   return (
     <section className="oxmap-coverage-card oxmap-card" aria-label="Dataset Coverage Analytics">
@@ -31,7 +54,7 @@ export function EvidenceCoverageAnalytics({
             SCIENTIFIC DATA ENGINE COVERAGE {hasActiveFilters ? '· FILTERED VIEW' : '· FULL DATABASE'}
           </span>
           <h3 className="oxmap-panel-title">
-            Distinct Record Tiers &amp; Telemetry Completeness
+            Distinct Record Tiers, Dataset Identity &amp; Telemetry Completeness
           </h3>
         </div>
         <button
@@ -41,6 +64,22 @@ export function EvidenceCoverageAnalytics({
         >
           {expandedRules ? 'Hide Counting Rules' : 'How Counts Are Calculated'}
         </button>
+      </div>
+
+      {/* Canonical Dataset Identity & Checksum Strip */}
+      <div className="oxmap-identity-strip">
+        <div>
+          <strong>Source:</strong> <code>{datasetIdentity?.original_filename || 'test_data.csv'}</code> ·{' '}
+          <strong>Version:</strong> <code>{datasetIdentity?.dataset_version || baseCoverage.dataset_version}</code> ·{' '}
+          <strong>Schema:</strong> <code>{datasetIdentity?.engine_schema_version || baseCoverage.engine_schema_version || '3.0.0'}</code> ·{' '}
+          <strong>Normalization:</strong> <code>{datasetIdentity?.normalization_version || baseCoverage.normalization_version || 'norm-3.0.0'}</code>
+        </div>
+        <div className="oxmap-sha-box">
+          <strong>SHA-256:</strong> <code title={fullSha}>{fullSha}</code>
+          <button type="button" className="oxmap-btn-secondary" onClick={handleCopySha}>
+            {copiedSha ? 'Copied ✓' : 'Copy SHA-256'}
+          </button>
+        </div>
       </div>
 
       <div className="oxmap-coverage-kpis">
@@ -59,7 +98,7 @@ export function EvidenceCoverageAnalytics({
           <span className="oxmap-cov-label">Test-Matrix Conditions</span>
           <strong className="oxmap-cov-val">{active.executed_test_matrix_conditions}</strong>
           <span className="oxmap-cov-sub">
-            + {active.planned_test_matrix_conditions} planned ({active.total_test_matrix_conditions} KB summary points)
+            + {active.planned_test_matrix_conditions} planned · {baseCoverage.simulation_only_conditions_count ?? 5} sim-only excluded
           </span>
         </div>
 
@@ -67,7 +106,8 @@ export function EvidenceCoverageAnalytics({
           <span className="oxmap-cov-label">Individual Experimental Runs</span>
           <strong className="oxmap-cov-val">{active.total_individual_runs.toLocaleString()}</strong>
           <span className="oxmap-cov-sub">
-            {active.psi_csv_runs_count.toLocaleString()} PSI CSV + {active.ntrs_report_runs_count} NTRS reports
+            {active.psi_csv_runs_count.toLocaleString()} PSI CSV + {active.ntrs_report_runs_count} NTRS ·{' '}
+            {baseCoverage.individual_measurements_count?.toLocaleString() || '7,163'} parsed observables
           </span>
         </div>
 
@@ -89,30 +129,36 @@ export function EvidenceCoverageAnalytics({
         <div className="oxmap-bar-item">
           <div className="oxmap-bar-meta">
             <span>Runs with O₂ Concentration ({active.runs_missing_oxygen} missing)</span>
-            <strong>{active.runs_with_oxygen.toLocaleString()} ({pct(active.runs_with_oxygen)})</strong>
+            <strong>
+              {active.runs_with_oxygen.toLocaleString()} / {totalRuns.toLocaleString()} ({pctLabel(active.runs_with_oxygen)})
+            </strong>
           </div>
           <div className="oxmap-bar-track">
-            <div className="oxmap-bar-fill" style={{ width: pct(active.runs_with_oxygen) }} />
+            <div className="oxmap-bar-fill" style={{ width: `${pctNum(active.runs_with_oxygen)}%` }} />
           </div>
         </div>
 
         <div className="oxmap-bar-item">
           <div className="oxmap-bar-meta">
             <span>Runs with Pressure ({active.runs_missing_pressure} missing / p n/a)</span>
-            <strong>{active.runs_with_pressure.toLocaleString()} ({pct(active.runs_with_pressure)})</strong>
+            <strong>
+              {active.runs_with_pressure.toLocaleString()} / {totalRuns.toLocaleString()} ({pctLabel(active.runs_with_pressure)})
+            </strong>
           </div>
           <div className="oxmap-bar-track">
-            <div className="oxmap-bar-fill" style={{ width: pct(active.runs_with_pressure) }} />
+            <div className="oxmap-bar-fill" style={{ width: `${pctNum(active.runs_with_pressure)}%` }} />
           </div>
         </div>
 
         <div className="oxmap-bar-item">
           <div className="oxmap-bar-meta">
             <span>Runs with Usable Outcomes</span>
-            <strong>{active.runs_with_measurable_outcomes.toLocaleString()} ({pct(active.runs_with_measurable_outcomes)})</strong>
+            <strong>
+              {active.runs_with_measurable_outcomes.toLocaleString()} / {totalRuns.toLocaleString()} ({pctLabel(active.runs_with_measurable_outcomes)})
+            </strong>
           </div>
           <div className="oxmap-bar-track">
-            <div className="oxmap-bar-fill" style={{ width: pct(active.runs_with_measurable_outcomes) }} />
+            <div className="oxmap-bar-fill" style={{ width: `${pctNum(active.runs_with_measurable_outcomes)}%` }} />
           </div>
         </div>
 
@@ -124,8 +170,25 @@ export function EvidenceCoverageAnalytics({
             </strong>
           </div>
           <div className="oxmap-bar-track">
-            <div className="oxmap-bar-fill is-secondary" style={{ width: pct(active.runs_with_burn_time) }} />
+            <div className="oxmap-bar-fill is-secondary" style={{ width: `${pctNum(active.runs_with_burn_time)}%` }} />
           </div>
+        </div>
+      </div>
+
+      <div className="oxmap-reconcile-strip">
+        <div className="oxmap-reconcile-title">
+          <strong>Canonical 6-Bucket Partition (Mutually Exclusive — Sum Check = {reconciliation.primary_sum_check.toLocaleString()} / {reconciliation.total_pool_runs.toLocaleString()} Runs)</strong>
+        </div>
+        <div className="oxmap-reconcile-pills">
+          <span>1. Exact: <strong>{reconciliation.exact_matches_count}</strong></span>
+          <span>2. Close: <strong>{reconciliation.close_matches_count}</strong></span>
+          <span>3. O₂-only: <strong>{reconciliation.o2_only_matches_count}</strong> ({reconciliation.o2_only_p_outside_count} P-out + {reconciliation.o2_only_p_missing_count} P-null)</span>
+          <span>4. Pressure-only: <strong>{reconciliation.pressure_only_matches_count}</strong> ({reconciliation.p_only_o2_outside_count} O₂-out + {reconciliation.p_only_o2_missing_count} O₂-null)</span>
+          <span>5. Missing both: <strong>{reconciliation.missing_both_axes_count}</strong></span>
+          <span>6. Outside window: <strong>{reconciliation.outside_window_count.toLocaleString()}</strong></span>
+        </div>
+        <div className="oxmap-mono-muted">
+          Axis Completeness (secondary): {reconciliation.both_axes_runs_count.toLocaleString()} both axes · {reconciliation.plottable_missing_pressure_count} plotted P-null + {reconciliation.missing_both_axes_count} both-null = {reconciliation.missing_pressure_runs_count} missing P · {reconciliation.plottable_missing_oxygen_count} plotted O₂-null + {reconciliation.missing_both_axes_count} both-null = {reconciliation.missing_oxygen_runs_count} missing O₂
         </div>
       </div>
 
@@ -137,7 +200,7 @@ export function EvidenceCoverageAnalytics({
             ))}
           </ul>
           <p className="oxmap-mono-muted">
-            Replicate rows in CSV: {baseCoverage.replicate_runs_count.toLocaleString()} · Records with incomplete provenance: {baseCoverage.records_with_incomplete_provenance.toLocaleString()} · Dataset SHA256: {baseCoverage.csv_sha256.slice(0, 16)}…
+            Replicate rows in CSV: {baseCoverage.replicate_runs_count.toLocaleString()} · Records with incomplete provenance: {baseCoverage.records_with_incomplete_provenance.toLocaleString()} · Dataset SHA256: {fullSha}
           </p>
         </div>
       )}

@@ -3,8 +3,10 @@
 import React, { useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import {
+  CitationRegistryEntry,
   EvidenceRecord,
   PressureUnit,
+  classifyEvidenceRecord,
   compareRecordToScenarioLocal,
   formatPressureValue,
 } from '@/lib/oxygenEvidenceMap';
@@ -22,24 +24,27 @@ interface EvidenceInspectorDrawerProps {
   toleranceO2: number;
   toleranceAtm: number;
   pressureUnit: PressureUnit;
+  citationsRegistry?: Record<string, CitationRegistryEntry>;
+  isComparePinned?: boolean;
+  pinnedCount?: number;
+  onToggleComparePin?: (record: EvidenceRecord) => void;
   onClose: () => void;
   onOpenInvestigationExplorer?: (investigationId: string) => void;
 }
 
 function ProvenanceBadge({ status }: { status?: string }) {
-  const s = status || 'Unknown';
-  const cls =
-    s === 'Measured'
-      ? 'is-measured'
-      : s === 'Extracted from report'
-        ? 'is-extracted'
-        : s === 'Calculated'
-          ? 'is-calculated'
-          : s === 'Reported'
-            ? 'is-reported'
-            : s === 'Not applicable'
-              ? 'is-na'
-              : 'is-missing';
+  const s = status || 'Not reported';
+  const cls = s.startsWith('Measured')
+    ? 'is-measured'
+    : s.startsWith('Extracted')
+      ? 'is-extracted'
+      : s.startsWith('Calculated')
+        ? 'is-calculated'
+        : s.startsWith('Reported')
+          ? 'is-reported'
+          : s.startsWith('Not applicable')
+            ? 'is-na'
+            : 'is-missing';
   return <span className={`oxmap-prov-tag ${cls}`}>{s}</span>;
 }
 
@@ -48,12 +53,41 @@ function formatNullableNum(val: number | null | undefined, unit: string, decimal
   return `${Number(val).toFixed(decimals)} ${unit}`.trim();
 }
 
+function formatSensorsList(
+  sensors?: Array<string | { sensor_type?: string; measurement_type?: string; units?: string }>,
+): string {
+  if (!Array.isArray(sensors) || sensors.length === 0) return 'Not reported';
+  return sensors
+    .map((s) => {
+      if (typeof s === 'string') return s;
+      const st = s?.sensor_type || 'Sensor';
+      const mt = s?.measurement_type ? ` (${s.measurement_type}` : '';
+      const un = s?.units ? `, ${s.units})` : mt ? ')' : '';
+      return `${st}${mt}${un}`;
+    })
+    .join(' · ');
+}
+
+function formatMeasurementField(val: string | Record<string, any> | null | undefined, fallback = 'Not reported'): string {
+  if (val === null || val === undefined) return fallback;
+  if (typeof val === 'string') return val.trim() || fallback;
+  if (typeof val === 'object') {
+    const entries = Object.entries(val);
+    return entries.length > 0 ? entries.map(([k, v]) => `${k}: ${v}`).join(' · ') : fallback;
+  }
+  return String(val);
+}
+
 export function EvidenceInspectorDrawer({
   record,
   habitatScenario,
   toleranceO2,
   toleranceAtm,
   pressureUnit,
+  citationsRegistry = {},
+  isComparePinned = false,
+  pinnedCount = 0,
+  onToggleComparePin,
   onClose,
   onOpenInvestigationExplorer,
 }: EvidenceInspectorDrawerProps) {
@@ -95,6 +129,20 @@ export function EvidenceInspectorDrawer({
 
   const fp = record.field_provenance || {};
   const completenessPct = Math.round((record.data_completeness ?? 0) * 100);
+  const liveClass = classifyEvidenceRecord(
+    record,
+    habitatScenario.o2_pct,
+    habitatScenario.pressure_atm,
+    toleranceO2,
+    toleranceAtm,
+    0.5,
+    0.02,
+  );
+  const primaryCatLabel = (record.primary_category || liveClass.primary_category).replace(/_/g, ' ').toUpperCase();
+  const availEntries = Object.entries(fp);
+  const availableFieldCount = availEntries.filter(
+    ([, st]) => !String(st).startsWith('Not reported') && !String(st).startsWith('Not applicable') && !String(st).startsWith('Unknown'),
+  ).length;
 
   const handleLaunchSim = (slug: SimulatorSlug, mode: 'experimental' | 'habitat') => {
     const handoff = createEvidenceSimulatorHandoff({
@@ -113,11 +161,14 @@ export function EvidenceInspectorDrawer({
         <div>
           <div className="oxmap-inspector-badges">
             <span className="oxmap-kind-pill">{record.record_kind.replace(/_/g, ' ').toUpperCase()}</span>
+            {record.record_kind === 'experimental_run' && (
+              <span className="oxmap-tier-pill is-close">{primaryCatLabel}</span>
+            )}
             <span className={`oxmap-valid-pill is-${record.validation_status}`}>
               {record.evidence_status}
             </span>
             <span className="oxmap-mono-muted">
-              {record.record_id} · Completeness {completenessPct}%
+              {record.record_id} · Available Fields: {availableFieldCount}/{availEntries.length || 15} ({completenessPct}%)
             </span>
           </div>
           <h3 className="oxmap-inspector-title">
@@ -131,9 +182,22 @@ export function EvidenceInspectorDrawer({
               <span>· Replicate run (group n={record.replicate_group_size})</span>
             )}
           </div>
+          <div className="oxmap-mono-muted" style={{ marginTop: 4 }}>
+            Classification Reason: {record.classification_reason || liveClass.reason}
+          </div>
         </div>
 
         <div className="oxmap-inspector-actions">
+          {onToggleComparePin && (
+            <button
+              type="button"
+              className={isComparePinned ? 'oxmap-btn-primary' : 'oxmap-btn-secondary'}
+              onClick={() => onToggleComparePin(record)}
+              title="Pin up to 4 records for side-by-side multi-run comparison"
+            >
+              {isComparePinned ? `Pinned (${pinnedCount}/4) ✓` : `Pin Compare (${pinnedCount}/4)`}
+            </button>
+          )}
           {onOpenInvestigationExplorer && (
             <button
               type="button"
@@ -176,7 +240,7 @@ export function EvidenceInspectorDrawer({
           <h4>Atmospheric &amp; Environmental Telemetry</h4>
           <dl className="oxmap-kv-list">
             <div>
-              <dt>Oxygen (% O₂) <ProvenanceBadge status={fp.oxygen_pct} /></dt>
+              <dt>Oxygen (% O₂) <ProvenanceBadge status={fp.oxygen ?? fp.oxygen_pct} /></dt>
               <dd>{record.oxygen_pct !== null ? `${record.oxygen_pct.toFixed(2)}% (X_O2=${record.o2_mole_fraction ?? 'N/A'})` : 'Not reported'}</dd>
             </div>
             <div>
@@ -188,7 +252,7 @@ export function EvidenceInspectorDrawer({
               </dd>
             </div>
             <div>
-              <dt>Total Pressure <ProvenanceBadge status={fp.pressure_atm} /></dt>
+              <dt>Total Pressure <ProvenanceBadge status={fp.pressure ?? fp.pressure_atm} /></dt>
               <dd>
                 {record.pressure_atm !== null
                   ? `${record.pressure_atm.toFixed(3)} atm · ${record.pressure_psi?.toFixed(2)} psi · ${record.pressure_kpa?.toFixed(1)} kPa (view: ${formatPressureValue(record.pressure_atm, pressureUnit)})`
@@ -200,14 +264,14 @@ export function EvidenceInspectorDrawer({
               <dd>{record.diluent || 'Not reported'}</dd>
             </div>
             <div>
-              <dt>Gravity Condition <ProvenanceBadge status={fp.gravity} /></dt>
+              <dt>Gravity Condition <ProvenanceBadge status={fp.gravity || (record.gravity_g !== null ? 'Reported' : 'Reported (simulated)')} /></dt>
               <dd>
                 {record.gravity}{' '}
                 {record.gravity_g !== null ? `(${record.gravity_g.toFixed(3)}g)` : '(simulated partial-g)'}
               </dd>
             </div>
             <div>
-              <dt>Forced Airflow <ProvenanceBadge status={fp.airflow_cm_s} /></dt>
+              <dt>Forced Airflow <ProvenanceBadge status={fp.airflow ?? fp.airflow_cm_s} /></dt>
               <dd>{formatNullableNum(record.airflow_cm_s, 'cm/s', 2)}</dd>
             </div>
             <div>
@@ -230,7 +294,7 @@ export function EvidenceInspectorDrawer({
           <h4>Experimental Outcomes, Measurements &amp; Provenance</h4>
           <dl className="oxmap-kv-list">
             <div>
-              <dt>Fuel / Material &amp; State <ProvenanceBadge status={fp.fuel} /></dt>
+              <dt>Fuel / Material &amp; State <ProvenanceBadge status={fp.fuel || (record.fuel ? 'Reported' : 'Not reported')} /></dt>
               <dd>{record.fuel || 'Not reported'} ({record.fuel_state || 'Unknown'})</dd>
             </div>
             <div>
@@ -248,28 +312,16 @@ export function EvidenceInspectorDrawer({
               <dd>{formatNullableNum(record.heat_release_w, 'W', 0)}</dd>
             </div>
             <div>
-              <dt>Flame Measurements <ProvenanceBadge status={fp.flame_measurements || 'Reported'} /></dt>
-              <dd>
-                {record.flame_measurements
-                  ? Object.entries(record.flame_measurements)
-                      .map(([k, v]) => `${k}: ${v}`)
-                      .join(' · ')
-                  : 'Not reported at run level'}
-              </dd>
+              <dt>Flame Measurements <ProvenanceBadge status={fp.flame_measurements || 'Not reported'} /></dt>
+              <dd>{formatMeasurementField(record.flame_measurements, 'Not reported at run level')}</dd>
             </div>
             <div>
-              <dt>Smoke / Gas Products <ProvenanceBadge status={fp.gas_measurements || 'Reported'} /></dt>
-              <dd>
-                {record.gas_measurements
-                  ? Object.entries(record.gas_measurements)
-                      .map(([k, v]) => `${k}: ${v}`)
-                      .join(' · ')
-                  : 'Not reported'}
-              </dd>
+              <dt>Smoke / Gas Products <ProvenanceBadge status={fp.gas_measurements || 'Not reported'} /></dt>
+              <dd>{formatMeasurementField(record.gas_measurements, 'Not reported')}</dd>
             </div>
             <div>
               <dt>Diagnostic Sensors</dt>
-              <dd>{record.sensors?.length ? record.sensors.join(', ') : 'Not reported'}</dd>
+              <dd>{formatSensorsList(record.sensors)}</dd>
             </div>
             <div>
               <dt>Source &amp; Reference <ProvenanceBadge status={record.source === 'ntrs' ? 'Extracted from report' : 'Reported'} /></dt>
@@ -279,7 +331,7 @@ export function EvidenceInspectorDrawer({
               </dd>
             </div>
             <div>
-              <dt>Missing / Unreported Fields</dt>
+              <dt>Missing / Unreported Fields ({record.missing_fields?.length || 0})</dt>
               <dd className="ox-val-muted">
                 {record.missing_fields?.length ? record.missing_fields.join(', ') : 'None (complete)'}
               </dd>
@@ -329,6 +381,81 @@ export function EvidenceInspectorDrawer({
           </table>
         </div>
       </div>
+
+      {/* Field-Level Value Representations, Transformation Audit Trail & Citations */}
+      {(record.value_representations || record.transformation_history?.length || record.citation_ids?.length) && (
+        <div className="oxmap-comparison-box">
+          <div className="oxmap-comparison-head">
+            <h4>Scientific Value Provenance, Transformation Audit &amp; Citations</h4>
+            <span className="oxmap-mono-muted">
+              Parent Investigation: {record.parent_investigation_id || record.investigation_id}
+              {record.psi47_shared_group ? ' · PSI-47 Shared Group (non-duplicated)' : ''}
+            </span>
+          </div>
+
+          {record.value_representations && (
+            <div className="oxmap-comparison-table-wrap" style={{ marginBottom: 10 }}>
+              <table className="oxmap-comparison-table">
+                <thead>
+                  <tr>
+                    <th>Field</th>
+                    <th>Raw Source Value</th>
+                    <th>Normalized Value</th>
+                    <th>Calculated Value</th>
+                    <th>Availability Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {Object.entries(record.value_representations).map(([fld, rep]) => (
+                    <tr key={fld}>
+                      <td><strong>{fld}</strong></td>
+                      <td>{rep.raw_value !== null && rep.raw_value !== undefined ? `${rep.raw_value} ${rep.raw_unit || ''}` : 'NOT_REPORTED'}</td>
+                      <td>{rep.normalized_value !== null && rep.normalized_value !== undefined ? `${rep.normalized_value} ${rep.normalized_unit || ''}` : '—'}</td>
+                      <td>{rep.calculated_value !== null && rep.calculated_value !== undefined ? `${rep.calculated_value} ${rep.calculated_unit || ''}` : '—'}</td>
+                      <td><span className="oxmap-prov-tag is-reported">{rep.availability_status}</span></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {record.transformation_history && record.transformation_history.length > 0 && (
+            <div className="oxmap-transform-list">
+              <strong>Transformation Audit Trail ({record.transformation_history.length} steps):</strong>
+              <ul>
+                {record.transformation_history.map((step, i) => (
+                  <li key={`${step.field}-${i}`}>
+                    <code>{step.field}</code>: <em>{step.operation}</em> ({step.unit_conversion}) · raw={String(step.raw_input)} → output={String(step.output_value)} [<code>{step.rule_version}</code>]
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {record.citation_ids && record.citation_ids.length > 0 && (
+            <div className="oxmap-citations-row">
+              <strong>Structured Citations:</strong>
+              {record.citation_ids.map((cid) => {
+                const cit = citationsRegistry[cid];
+                if (!cit) return <span key={cid} className="oxmap-citation-pill">{cid}</span>;
+                return (
+                  <a
+                    key={cid}
+                    href={cit.canonical_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="oxmap-citation-pill"
+                    title={`${cit.title} (${cit.source_tier}, ${cit.verification_status})`}
+                  >
+                    {cit.document_identifier} [{cit.source_tier}] ↗
+                  </a>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Non-Destructive Launch Into Pyros 3D Simulators */}
       <div className="oxmap-sim-handoff-strip">

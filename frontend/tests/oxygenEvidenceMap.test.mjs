@@ -148,9 +148,79 @@ test('dynamic filtered coverage, 10-row comparison, CSV export, and non-destruct
   });
   assert.equal(cmpRows.length, 10);
 
-  const csv = ev.generateEvidenceCsvReport(moon, 'matched');
+  const csv = ev.generateEvidenceCsvReport(moon, 'matched', [], payload.coverage_analytics);
   assert.ok(csv.includes('NOT_REPORTED'));
   assert.ok(!csv.includes('psi.nasa.gov/investigations/'));
+  assert.ok(csv.includes('reconciliation_bucket'));
+  assert.ok(csv.includes('dataset_version'));
+  assert.ok(csv.includes('report_manifest_id'));
+
+  // Reproducible JSON & Markdown v3.0 report validation
+  const repJson = JSON.parse(ev.generateReproducibleJsonReport(moon, payload.coverage_analytics));
+  assert.equal(repJson.report_schema, 'pyros-evidence-report-v3.0');
+  assert.ok(repJson.report_manifest_id.startsWith('MANIFEST-'));
+  assert.equal(repJson.reconciliation_summary.primary_sum_check, 2055);
+  assert.ok(repJson.csv_sha256);
+  assert.ok(repJson.generated_at_utc);
+  assert.equal(repJson.model_equations_and_assumptions.models.length, 6);
+  const repMd = ev.generateReproducibleMarkdownReport(moon, payload.coverage_analytics);
+  assert.ok(repMd.includes('sum=2055'));
+  assert.ok(repMd.includes('HYPOTHETICAL RESEARCH PROPOSAL — NOT AN APPROVED NASA EXPERIMENT'));
+  assert.ok(!repMd.includes('(undefined)'));
+  assert.ok(repMd.includes('https://psi.nasa.gov/'));
+
+  // Experiment vs Simulation Comparison strict residual rules
+  const missingPRun = payload.points.find(
+    (p) => p.record_kind === 'experimental_run' && p.pressure_atm === null && p.oxygen_pct !== null,
+  );
+  const simCmp = ev.compareExperimentToSimulationLocal(missingPRun, {
+    sim_label: 'Moon Base 0.165g',
+    sim_o2_pct: 34.0,
+    sim_pressure_atm: 0.558,
+    sim_gravity_g: 0.165,
+    sim_material: 'PMMA',
+    sim_airflow_cm_s: 10.0,
+  });
+  const o2Row = simCmp.rows.find((r) => r.parameter.includes('Oxygen Concentration'));
+  const pRow = simCmp.rows.find((r) => r.parameter.includes('Total Atmospheric Pressure'));
+  const obsRow = simCmp.rows.find((r) => r.parameter.includes('Combustion Response'));
+  assert.equal(o2Row.comparable, true);
+  assert.equal(pRow.comparable, false);
+  assert.equal(obsRow.comparable, false);
+
+  // Canonical 6-bucket mutual exclusivity across all 4 habitat presets + custom 5.0 atm
+  for (const preset of payload.presets) {
+    const res = ev.analyzeEvidenceConditionsLocal(payload.points, preset.o2_pct, preset.pressure_atm, {
+      preset_id: preset.id,
+      target_gravity_g: preset.gravity_g,
+      target_material: preset.default_material,
+    });
+    const rec = res.verdict.reconciliation;
+    assert.equal(rec.total_pool_runs, 2055);
+    assert.equal(
+      rec.exact_matches_count +
+        rec.close_matches_count +
+        rec.o2_only_matches_count +
+        rec.pressure_only_matches_count +
+        rec.missing_both_axes_count +
+        rec.outside_window_count,
+      2055,
+      `Primary sum check failed for ${preset.id}`,
+    );
+    assert.equal(rec.both_axes_runs_count, 1853);
+    assert.equal(rec.plottable_missing_pressure_count, 192);
+    assert.equal(rec.missing_pressure_runs_count, 193);
+    assert.equal(rec.plottable_missing_oxygen_count, 9);
+    assert.equal(rec.missing_oxygen_runs_count, 10);
+    assert.equal(rec.missing_both_axes_count, 1);
+  }
+  assert.equal(moon.verdict.reconciliation.outside_window_count, 1678);
+  assert.equal(moon.parameter_sensitivity.excursion_alerts.length > 0, true);
+  assert.equal(moon.gap_analysis.hypothetical_proposals.length > 0, true);
+  for (const prop of moon.gap_analysis.hypothetical_proposals) {
+    assert.equal(prop.is_hypothetical, true);
+    assert.ok(prop.proposal_badge.includes('HYPOTHETICAL'));
+  }
 
   // Mock browser sessionStorage for handoff bridge verification
   const store = new Map();
@@ -186,4 +256,77 @@ test('dynamic filtered coverage, 10-row comparison, CSV export, and non-destruct
   bridge.clearEvidenceSimulatorHandoff();
   assert.equal(bridge.readEvidenceSimulatorHandoff('moon'), null);
   delete globalThis.window;
+});
+
+test('Phase 3 integrity: 6-model applicability, filter parity, dynamic analytics zero-denom, 8-check gate, 10-dim gaps & OAT sensitivity', () => {
+  const payload = ev.getSnapshotEvidencePayload();
+
+  // 1. Canonical Dataset Identity & Citations Registry
+  assert.equal(payload.dataset_identity?.sha256_full?.length, 64);
+  assert.equal(payload.dataset_identity?.engine_schema_version, '3.0.0');
+  assert.equal(payload.dataset_identity?.normalization_version, 'norm-3.0.0');
+  assert.ok(Object.keys(payload.citations_registry || {}).length >= 25);
+
+  // 2. Filter parity: psi_kb, planned, aerosol, TERRESTRIAL, empty zero denominator
+  const kbOnly = payload.points.filter((p) => ev.matchesEvidenceFilters(p, { source_filter: 'psi_kb' }));
+  const plannedOnly = payload.points.filter((p) => ev.matchesEvidenceFilters(p, { source_filter: 'planned' }));
+  const aerosolOnly = payload.points.filter((p) => ev.matchesEvidenceFilters(p, { fuel_state_filter: 'aerosol' }));
+  const emptyFiltered = payload.points.filter((p) => ev.matchesEvidenceFilters(p, { gravity_filter: 'TERRESTRIAL' }));
+  assert.equal(kbOnly.length, 52);
+  assert.equal(plannedOnly.length, 3);
+  assert.ok(aerosolOnly.length > 0);
+  assert.equal(emptyFiltered.length, 0);
+
+  const emptyCov = ev.computeFilteredCoverageAnalytics(emptyFiltered, payload.coverage_analytics);
+  assert.equal(emptyCov.total_individual_runs, 0);
+  assert.equal(emptyCov.kb_investigations_count, 0);
+  assert.equal(emptyCov.unique_run_signatures_count, 0);
+
+  // 3. Moon Base physics models: review flag + blocked quiescent extinction when airflow is null
+  const nullAfModels = ev.buildPhysicsModelsSpecLocal({
+    o2_pct: 34.0,
+    pressure_atm: 8.2 / 14.696,
+    gravity_g: 0.165,
+    airflow_cm_s: null,
+  });
+  assert.equal(nullAfModels.models.length, 6);
+  const enh = nullAfModels.models.find((m) => m.id === 'oxygen_enhancement');
+  const qExt = nullAfModels.models.find((m) => m.id === 'quiescent_extinction');
+  assert.equal(enh.applicability_classification, 'requires_scientific_review');
+  assert.equal(qExt.applicability_classification, 'not_validated');
+  assert.equal(qExt.output.value, null);
+
+  // 4. 10-dim gaps, 10-regime coverage matrix, 7-param non-causal OAT sensitivity
+  const moon = ev.analyzeEvidenceConditionsLocal(payload.points, 34.0, 0.558, {
+    preset_id: 'moon_base',
+    target_gravity_g: 0.165,
+    target_material: 'PMMA',
+  });
+  assert.equal(moon.gap_analysis.dimensions.length, 10);
+  assert.equal(moon.coverage_matrix?.cells.length, 10);
+  assert.equal(moon.parameter_sensitivity.oat_sensitivity?.parameters_count, 7);
+  assert.equal(moon.parameter_sensitivity.oat_sensitivity?.is_non_causal_sensitivity_only, true);
+  assert.equal(typeof moon.derived_physics_estimate.roper_confidence, 'number');
+
+  // Zero-baseline airflow OAT relative diff stays null (no /0 Infinity/NaN)
+  const zeroAfAnalysis = ev.analyzeEvidenceConditionsLocal(payload.points, 21.0, 1.0, {
+    target_gravity_g: 0.5,
+    target_airflow_cm_s: 0.0,
+  });
+  const afRows = zeroAfAnalysis.parameter_sensitivity.oat_sensitivity?.parameters.find((p) => p.id === 'airflow_cm_s')?.rows || [];
+  assert.ok(afRows.length > 0 && afRows.every((r) => r.relative_difference_pct === null));
+
+  // 5. 8-check gate for SIMULATED_PARTIAL ACME E-FIELD record
+  const efieldRun = payload.points.find((p) => p.gravity === 'SIMULATED_PARTIAL' && p.record_kind === 'experimental_run');
+  const cmpEf = ev.compareExperimentToSimulationLocal(efieldRun, {
+    sim_label: 'Moon Base',
+    sim_o2_pct: 34.0,
+    sim_pressure_atm: 0.558,
+    sim_gravity_g: 0.165,
+  });
+  assert.equal(cmpEf.residual_gate?.status_banner, 'NOT DIRECTLY COMPARABLE — RESIDUAL NOT CALCULATED');
+  assert.equal(Object.keys(cmpEf.residual_gate?.checks || {}).length, 8);
+  const gRow = cmpEf.rows.find((r) => r.parameter.includes('Gravitational'));
+  assert.equal(gRow.comparable, false);
+  assert.equal(gRow.residual_numeric, null);
 });

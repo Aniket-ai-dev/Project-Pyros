@@ -36,12 +36,39 @@ export default function InvestigationExplorerModal({ isOpen, onClose, onSelectIn
 
   const categories = ['ALL', 'CANDLE', 'DROPLET', 'SOLID', 'SMOLDER', 'GASEOUS', 'CIR / FLEX'];
 
+  const formatFuelSummary = (inv: any) => {
+    if (inv?.fuel) return String(inv.fuel);
+    if (Array.isArray(inv?.fuels) && inv.fuels.length > 0) {
+      return inv.fuels
+        .map((f: any) => f?.material_name || f?.fuel_type)
+        .filter(Boolean)
+        .slice(0, 3)
+        .join(', ');
+    }
+    if (inv?.pillar === 'DETECTION' || inv?.fire_safety_pillar === 'DETECTION') {
+      return 'Aerosol / Smoke / Dust Diagnostics';
+    }
+    return 'Unreported';
+  };
+
+  const formatSummaryText = (inv: any) =>
+    inv?.description ||
+    inv?.objectives ||
+    inv?.summary ||
+    (Array.isArray(inv?.key_findings) ? inv.key_findings[0] : '') ||
+    'No summary text available.';
+
+  const formatKeyFindings = (kf: any) => {
+    if (Array.isArray(kf)) return kf.join(' • ');
+    return kf || '';
+  };
+
   const filtered = investigations.filter((inv) => {
     const title = (inv.title || inv.name || '').toLowerCase();
-    const desc = (inv.description || inv.summary || '').toLowerCase();
-    const app = (inv.apparatus || inv.hardware || '').toLowerCase();
+    const desc = formatSummaryText(inv).toLowerCase();
+    const app = (inv.apparatus || inv.hardware || inv.hardware_facility || '').toLowerCase();
     const q = searchQuery.toLowerCase();
-    const matchesSearch = !q || title.includes(q) || desc.includes(q) || app.includes(q);
+    const matchesSearch = !q || title.includes(q) || desc.includes(q) || app.includes(q) || (inv.acronym || '').toLowerCase().includes(q);
 
     if (!matchesSearch) return false;
     if (selectedCategory === 'ALL') return true;
@@ -175,19 +202,19 @@ export default function InvestigationExplorerModal({ isOpen, onClose, onSelectIn
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
                     <span style={{ fontSize: '10px', fontWeight: 700, color: '#0284c7', background: 'rgba(56, 189, 248, 0.15)', padding: '2px 6px', borderRadius: '4px' }}>
-                      {inv.apparatus || inv.hardware || 'NASA ISS / MSG'}
+                      {inv.apparatus || inv.hardware || inv.hardware_facility || 'NASA ISS / MSG'}
                     </span>
-                    <span style={{ fontSize: '10px', color: '#94a3b8' }}>{inv.id || `EXP-${idx + 1}`}</span>
+                    <span style={{ fontSize: '10px', color: '#94a3b8' }}>{inv.acronym || inv.id || `EXP-${idx + 1}`}</span>
                   </div>
                   <h4 style={{ fontSize: '13px', fontWeight: 700, margin: '0 0 6px', color: '#0f172a' }}>
                     {inv.title || inv.name}
                   </h4>
                   <p style={{ fontSize: '11.5px', color: '#64748b', margin: 0, lineHeight: 1.4, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
-                    {inv.description || inv.summary}
+                    {formatSummaryText(inv)}
                   </p>
                 </div>
                 <div style={{ marginTop: '10px', paddingTop: '8px', borderTop: '1px solid #f1f5f9', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontSize: '10.5px', color: '#64748b' }}>Fuel: {inv.fuel || 'Hydrocarbon / Wax'}</span>
+                  <span style={{ fontSize: '10.5px', color: '#64748b' }}>Fuel: {formatFuelSummary(inv)}</span>
                   <span style={{ fontSize: '11px', color: '#38bdf8', fontWeight: 600 }}>Inspect →</span>
                 </div>
               </div>
@@ -212,7 +239,7 @@ export default function InvestigationExplorerModal({ isOpen, onClose, onSelectIn
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span style={{ fontSize: '11px', fontWeight: 700, color: '#0284c7' }}>
-                    {selectedInv.apparatus || 'NASA ISS Facility'}
+                    {selectedInv.apparatus || selectedInv.hardware || selectedInv.hardware_facility || 'NASA ISS Facility'}
                   </span>
                   <button 
                     onClick={() => setSelectedInv(null)} 
@@ -240,14 +267,14 @@ export default function InvestigationExplorerModal({ isOpen, onClose, onSelectIn
                   {selectedInv.title || selectedInv.name}
                 </h3>
                 <div style={{ fontSize: '12px', color: '#475569', lineHeight: 1.6, margin: '10px 0' }}>
-                  {selectedInv.description || selectedInv.summary}
+                  {formatSummaryText(selectedInv)}
                 </div>
 
                 {selectedInv.key_findings && (
                   <div style={{ marginTop: '12px', background: '#f8fafc', padding: '10px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
                     <span style={{ fontSize: '11px', fontWeight: 700, color: '#0f172a' }}>KEY SCIENTIFIC FINDINGS:</span>
                     <p style={{ fontSize: '11.5px', color: '#475569', margin: '4px 0 0', lineHeight: 1.5 }}>
-                      {selectedInv.key_findings}
+                      {formatKeyFindings(selectedInv.key_findings)}
                     </p>
                   </div>
                 )}
