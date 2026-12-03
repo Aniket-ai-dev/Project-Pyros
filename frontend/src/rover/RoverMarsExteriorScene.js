@@ -11,9 +11,10 @@
 
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-
-const ROVER_GLB_URL = '/nasa_curiosity_clean.glb';
+import {
+  getCachedCuriosityInstance,
+  loadCuriosityModelCached,
+} from './roverModelCache.js';
 // In `Take 01` (0.03s..20.67s):
 // - 0.03s..1.40s: stowed sky-crane pose descends onto wheels
 // - 1.50s..10.00s: wheels grounded while arm, mast, covers & HGA deploy
@@ -108,6 +109,7 @@ export class RoverMarsExteriorScene {
    * @param {HTMLCanvasElement} options.canvas
    * @param {boolean} [options.lowPower]
    * @param {boolean} [options.reducedMotion]
+   * @param {boolean} [options.forceRetry]
    * @param {(progressPct: number) => void} [options.onModelProgress]
    * @param {(meta: Object) => void} [options.onModelLoaded]
    * @param {(err: Error) => void} [options.onModelError]
@@ -117,6 +119,7 @@ export class RoverMarsExteriorScene {
     this.canvas = options.canvas;
     this.lowPower = Boolean(options.lowPower);
     this.reducedMotion = Boolean(options.reducedMotion);
+    this.forceRetryModel = Boolean(options.forceRetry);
     this.onModelProgress = options.onModelProgress || null;
     this.onModelLoaded = options.onModelLoaded || null;
     this.onModelError = options.onModelError || null;
@@ -622,100 +625,109 @@ export class RoverMarsExteriorScene {
     this.scene.add(this.dustPoints);
   }
 
-  loadCuriosityModel() {
-    const loader = new GLTFLoader();
+  applyLoadedCuriosityGltf(gltf) {
     const maxAnisotropy = Math.min(4, this.renderer.capabilities.getMaxAnisotropy() || 1);
+    const model = gltf.scene;
+    this.roverModel = model;
 
-    loader.load(
-      ROVER_GLB_URL,
-      (gltf) => {
+    model.traverse((node) => {
+      if (node.isMesh) {
+        node.castShadow = true;
+        node.receiveShadow = true;
+        const mats = Array.isArray(node.material) ? node.material : [node.material];
+        mats.forEach((m) => {
+          if (!m) return;
+          if ('envMapIntensity' in m) m.envMapIntensity = 0.85;
+          if (m.map) m.map.anisotropy = maxAnisotropy;
+          if (m.normalMap) m.normalMap.anisotropy = maxAnisotropy;
+        });
+      }
+    });
+
+    // Configure `Take 01` animation from the GLB (deploy 1.5s->10s, then loop 10s->20.62s)
+    const clips = gltf.animations || [];
+    if (clips.length > 0) {
+      const clip = clips.find((c) => c.name === 'Take 01') || clips[0];
+      this.take01Clip = clip;
+      this.exploreLoopStartTime = Math.min(EXPLORE_LOOP_START_SEC, clip.duration * 0.45);
+      this.exploreEndTime = Math.min(EXPLORE_LOOP_END_SEC, Math.max(0.5, clip.duration - 0.04));
+
+      this.mixer = new THREE.AnimationMixer(model);
+      const action = this.mixer.clipAction(clip);
+      action.play();
+      action.time = this.reducedMotion ? DEPLOYED_STATIC_TIME_SEC : DEPLOY_START_TIME_SEC;
+      this.mixer.update(0);
+      this.take01Action = action;
+      model.updateMatrixWorld(true);
+    }
+
+    // Count wheel meshes from actual hierarchy
+    let wheelMeshCount = 0;
+    model.traverse((node) => {
+      if (node.isMesh && node.name && node.name.toLowerCase().includes('wheel')) {
+        wheelMeshCount++;
+      }
+    });
+
+    const groundY = this.getTerrainHeight(0, 0);
+    this.roverRig = new THREE.Group();
+    this.roverRig.position.set(0, groundY, 0);
+    this.roverRig.rotation.y = ROVER_HEADING_YAW;
+
+    // Wheels in `Take 01` (t >= 1.5s) sit flush at y ≈ 0.000; slight +1.2cm offset prevents turn dip clipping
+    model.position.y = 0.012;
+    this.roverRig.add(model);
+    this.scene.add(this.roverRig);
+    this.roverRig.updateMatrixWorld(true);
+
+    // Cache `body` node for live Warm Electronics Box approach tracking
+    this.bodyNode = model.getObjectByName('body') || model.getObjectByName('Chassis') || null;
+    this.updateLiveWebEntryTarget();
+
+    this.modelLoaded = true;
+    if (this.onModelLoaded) {
+      this.onModelLoaded({
+        clipCount: clips.length,
+        clipName: clips[0]?.name || null,
+        animated: !this.reducedMotion && clips.length > 0,
+        wheelCount: wheelMeshCount,
+      });
+    }
+  }
+
+  loadCuriosityModel() {
+    if (!this.forceRetryModel) {
+      const cached = getCachedCuriosityInstance();
+      if (cached) {
+        if (this.onModelProgress) {
+          this.onModelProgress(100);
+        }
+        this.applyLoadedCuriosityGltf(cached);
+        return;
+      }
+    }
+
+    loadCuriosityModelCached({
+      forceRetry: this.forceRetryModel,
+      onProgress: (pct) => {
+        if (this.isDisposed || !this.onModelProgress) return;
+        this.onModelProgress(pct);
+      },
+    })
+      .then((gltf) => {
         if (this.isDisposed) {
           this.disposeObjectTree(gltf.scene);
           return;
         }
-
-        const model = gltf.scene;
-        this.roverModel = model;
-
-        model.traverse((node) => {
-          if (node.isMesh) {
-            node.castShadow = true;
-            node.receiveShadow = true;
-            const mats = Array.isArray(node.material) ? node.material : [node.material];
-            mats.forEach((m) => {
-              if (!m) return;
-              if ('envMapIntensity' in m) m.envMapIntensity = 0.85;
-              if (m.map) m.map.anisotropy = maxAnisotropy;
-              if (m.normalMap) m.normalMap.anisotropy = maxAnisotropy;
-            });
-          }
-        });
-
-        // Configure `Take 01` animation from the GLB (deploy 1.5s->10s, then loop 10s->20.62s)
-        const clips = gltf.animations || [];
-        if (clips.length > 0) {
-          const clip = clips.find((c) => c.name === 'Take 01') || clips[0];
-          this.take01Clip = clip;
-          this.exploreLoopStartTime = Math.min(EXPLORE_LOOP_START_SEC, clip.duration * 0.45);
-          this.exploreEndTime = Math.min(EXPLORE_LOOP_END_SEC, Math.max(0.5, clip.duration - 0.04));
-
-          this.mixer = new THREE.AnimationMixer(model);
-          const action = this.mixer.clipAction(clip);
-          action.play();
-          action.time = this.reducedMotion ? DEPLOYED_STATIC_TIME_SEC : DEPLOY_START_TIME_SEC;
-          this.mixer.update(0);
-          this.take01Action = action;
-          model.updateMatrixWorld(true);
-        }
-
-        // Count wheel meshes from actual hierarchy
-        let wheelMeshCount = 0;
-        model.traverse((node) => {
-          if (node.isMesh && node.name && node.name.toLowerCase().includes('wheel')) {
-            wheelMeshCount++;
-          }
-        });
-
-        const groundY = this.getTerrainHeight(0, 0);
-        this.roverRig = new THREE.Group();
-        this.roverRig.position.set(0, groundY, 0);
-        this.roverRig.rotation.y = ROVER_HEADING_YAW;
-
-        // Wheels in `Take 01` (t >= 1.5s) sit flush at y ≈ 0.000; slight +1.2cm offset prevents turn dip clipping
-        model.position.y = 0.012;
-        this.roverRig.add(model);
-        this.scene.add(this.roverRig);
-        this.roverRig.updateMatrixWorld(true);
-
-        // Cache `body` node for live Warm Electronics Box approach tracking
-        this.bodyNode = model.getObjectByName('body') || model.getObjectByName('Chassis') || null;
-        this.updateLiveWebEntryTarget();
-
-        this.modelLoaded = true;
-        if (this.onModelLoaded) {
-          this.onModelLoaded({
-            clipCount: clips.length,
-            clipName: clips[0]?.name || null,
-            animated: !this.reducedMotion && clips.length > 0,
-            wheelCount: wheelMeshCount,
-          });
-        }
-      },
-      (progressEvent) => {
-        if (this.isDisposed || !this.onModelProgress) return;
-        if (progressEvent.lengthComputable && progressEvent.total > 0) {
-          const pct = Math.min(100, Math.round((progressEvent.loaded / progressEvent.total) * 100));
-          this.onModelProgress(pct);
-        }
-      },
-      (err) => {
+        this.applyLoadedCuriosityGltf(gltf);
+      })
+      .catch((err) => {
         if (this.isDisposed) return;
         this.modelLoadError = err instanceof Error ? err : new Error('Failed to load Curiosity GLB');
         if (this.onModelError) {
           this.onModelError(this.modelLoadError);
         }
-      },
-    );
+      });
   }
 
   /**

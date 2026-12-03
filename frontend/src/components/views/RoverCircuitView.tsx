@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import SimulationTopBar from '../layout/SimulationTopBar';
 import EvidenceHandoffBanner from '../layout/EvidenceHandoffBanner';
@@ -8,6 +8,7 @@ import RoverExteriorOverlay from '../rover/RoverExteriorOverlay';
 import type { EvidenceSimulationHandoff } from '@/lib/evidenceSimulationBridge';
 import { RoverApp } from '../../rover/roverMain.js';
 import { RoverMarsExteriorScene } from '../../rover/RoverMarsExteriorScene.js';
+import { getCuriosityCacheStatus } from '../../rover/roverModelCache.js';
 import '../rover/rover-terminal.css';
 
 interface RoverCircuitViewProps {
@@ -77,13 +78,26 @@ export default function RoverCircuitView({ fontClassName = '' }: RoverCircuitVie
   const timersRef = useRef<number[]>([]);
   const idlePreloadHandleRef = useRef<number | null>(null);
   const domSyncCleanupRef = useRef<(() => void) | null>(null);
+  const forceRetryRef = useRef(false);
 
   const [phase, setPhase] = useState<ExperiencePhase>('exterior');
   const [curtainVisible, setCurtainVisible] = useState(false);
   const [modelLoaded, setModelLoaded] = useState(false);
+  const [loaderVisible, setLoaderVisible] = useState(false);
   const [loadProgress, setLoadProgress] = useState(0);
   const [modelError, setModelError] = useState<string | null>(null);
   const [extMountKey, setExtMountKey] = useState(0);
+
+  useLayoutEffect(() => {
+    const cacheStatus = getCuriosityCacheStatus();
+    if (cacheStatus.status === 'ready') {
+      setLoadProgress(100);
+      setLoaderVisible(false);
+    } else if (cacheStatus.status === 'loading') {
+      setLoadProgress(cacheStatus.progressPct);
+      setLoaderVisible(true);
+    }
+  }, [extMountKey]);
 
   const [activeTab, setActiveTab] = useState<RoverTab>('timeline');
   const [busStatus, setBusStatus] = useState<MirroredBusStatus>({
@@ -282,17 +296,39 @@ export default function RoverCircuitView({ fontClassName = '' }: RoverCircuitVie
     renderer.toneMappingExposure = 1.08;
     sharedRendererRef.current = renderer;
 
+    const forceRetry = forceRetryRef.current;
+    forceRetryRef.current = false;
+    const initialCache = forceRetry ? { status: 'idle', progressPct: 0 } : getCuriosityCacheStatus();
+
     setModelLoaded(false);
     setModelError(null);
-    setLoadProgress(0);
+    setLoadProgress(initialCache.progressPct);
+    setLoaderVisible(initialCache.status === 'loading');
+
+    const loaderRevealTimer =
+      initialCache.status === 'ready'
+        ? null
+        : window.setTimeout(() => {
+            setLoaderVisible(true);
+          }, 120);
 
     const exterior = new RoverMarsExteriorScene({
       renderer,
       canvas,
       lowPower,
       reducedMotion,
-      onModelProgress: (pct) => setLoadProgress(pct),
+      forceRetry,
+      onModelProgress: (pct) => {
+        setLoadProgress(pct);
+        if (pct > 0 && pct < 100) {
+          setLoaderVisible(true);
+        }
+      },
       onModelLoaded: () => {
+        if (loaderRevealTimer !== null) {
+          window.clearTimeout(loaderRevealTimer);
+        }
+        setLoaderVisible(false);
         setLoadProgress(100);
         setModelLoaded(true);
 
@@ -309,6 +345,10 @@ export default function RoverCircuitView({ fontClassName = '' }: RoverCircuitVie
         });
       },
       onModelError: (err) => {
+        if (loaderRevealTimer !== null) {
+          window.clearTimeout(loaderRevealTimer);
+        }
+        setLoaderVisible(false);
         setModelError(err?.message || 'Unable to load nasa_curiosity_clean.glb');
       },
     });
@@ -339,6 +379,9 @@ export default function RoverCircuitView({ fontClassName = '' }: RoverCircuitVie
     btnFullscreen?.addEventListener('click', onExteriorFullscreen);
 
     return () => {
+      if (loaderRevealTimer !== null) {
+        window.clearTimeout(loaderRevealTimer);
+      }
       clearScheduledTimers();
       if (idlePreloadHandleRef.current !== null) {
         if (typeof (window as any).cancelIdleCallback === 'function') {
@@ -450,6 +493,7 @@ export default function RoverCircuitView({ fontClassName = '' }: RoverCircuitVie
 
   const handleRetryModel = useCallback(() => {
     if (transitionLockRef.current) return;
+    forceRetryRef.current = true;
     setPhaseSynced('exterior');
     setCurtainVisible(false);
     setExtMountKey((k) => k + 1);
@@ -488,6 +532,7 @@ export default function RoverCircuitView({ fontClassName = '' }: RoverCircuitVie
         visible={isExteriorUIVisible}
         isTransitioning={phase === 'approaching' || phase === 'blackout'}
         modelLoaded={modelLoaded}
+        showLoader={loaderVisible}
         loadProgress={loadProgress}
         modelError={modelError}
         onSimulate={handleSimulate}

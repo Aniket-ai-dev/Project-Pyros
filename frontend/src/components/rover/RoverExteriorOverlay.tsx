@@ -6,6 +6,7 @@ interface RoverExteriorOverlayProps {
   visible: boolean;
   isTransitioning: boolean;
   modelLoaded: boolean;
+  showLoader?: boolean;
   loadProgress: number;
   modelError: string | null;
   onSimulate: () => void;
@@ -17,6 +18,7 @@ export default function RoverExteriorOverlay({
   visible,
   isTransitioning,
   modelLoaded,
+  showLoader = true,
   loadProgress,
   modelError,
   onSimulate,
@@ -53,7 +55,7 @@ export default function RoverExteriorOverlay({
           Investigate electrical anomalies within the rover&apos;s Warm Electronics Box.
         </p>
 
-        {!modelLoaded && !modelError && (
+        {showLoader && !modelLoaded && !modelError && (
           <div className="rv-ext-loader" role="status" aria-live="polite">
             <div className="rv-ext-loader-meta">
               <span>LOADING CURIOSITY ROVER MODEL</span>
