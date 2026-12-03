@@ -5,11 +5,10 @@
  * Replaces the complex base with the iconic NASA Inflatable Ice Home Habitat ("Mars House")
  * placed in the Moon's environment:
  * - Lunar Environment:
- *   - Realistic grey lunar regolith terrain with impact craters
- *   - Deep pitch-black space vacuum with 4,000+ stars
- *   - Earth ("The Blue Marble") in the lunar sky with atmospheric limb halo
+ *   - Smooth, seamless grey lunar regolith terrain with impact craters
+ *   - Deep pitch-black space vacuum with stars
  *   - Directional sunlight with sharp lunar shadows
- *   - Instanced lunar breccia rocks & boulders
+ *   - Sparse instanced lunar breccia rocks & boulders for natural realism
  * - The Inflatable Ice Home Habitat ("Mars House"):
  *   - Scalloped foundation torus collar anchored into lunar regolith
  *   - Translucent frosted quilted ice membrane shell (bulbous lower belt + upper hemisphere)
@@ -26,7 +25,16 @@
 import * as THREE from 'three';
 import { createOfficialNASALogoTexture, createOfficialNASALogoMesh } from '../three/nasaLogoDecal.js';
 
-// Fast 2D Gradient Noise for Lunar Terrain
+function createSeededRandom(seed = 1969) {
+  let s = seed % 2147483647;
+  if (s <= 0) s += 2147483646;
+  return () => {
+    s = (s * 16807) % 2147483647;
+    return (s - 1) / 2147483646;
+  };
+}
+
+// Fast 2D Gradient Noise for Lunar Terrain (with true toroidal periodic sampling)
 class FastPerlin {
   constructor(seed = 1969) {
     this.p = new Uint8Array(512);
@@ -72,7 +80,32 @@ class FastPerlin {
     return this.lerp(
       v,
       this.lerp(u, this.grad(this.p[A], xf, yf), this.grad(this.p[B], xf - 1, yf)),
-      this.lerp(u, this.grad(this.p[A + 1], xf, yf - 1), this.grad(this.p[B - 1], xf - 1, yf - 1))
+      this.lerp(u, this.grad(this.p[A + 1], xf, yf - 1), this.grad(this.p[B + 1], xf - 1, yf - 1))
+    );
+  }
+
+  noise2DPeriodic(x, y, px, py) {
+    const fx = Math.floor(x);
+    const fy = Math.floor(y);
+    const X0 = ((fx % px) + px) % px;
+    const Y0 = ((fy % py) + py) % py;
+    const X1 = (X0 + 1) % px;
+    const Y1 = (Y0 + 1) % py;
+
+    const xf = x - fx;
+    const yf = y - fy;
+    const u = this.fade(xf);
+    const v = this.fade(yf);
+
+    const A0 = this.p[X0 & 255] + (Y0 & 255);
+    const A1 = this.p[X0 & 255] + (Y1 & 255);
+    const B0 = this.p[X1 & 255] + (Y0 & 255);
+    const B1 = this.p[X1 & 255] + (Y1 & 255);
+
+    return this.lerp(
+      v,
+      this.lerp(u, this.grad(this.p[A0], xf, yf), this.grad(this.p[B0], xf - 1, yf)),
+      this.lerp(u, this.grad(this.p[A1], xf, yf - 1), this.grad(this.p[B1], xf - 1, yf - 1))
     );
   }
 
@@ -90,6 +123,21 @@ class FastPerlin {
     }
     return sum / max;
   }
+
+  fbmPeriodic(u, v, basePeriod = 6, octaves = 4, gain = 0.48) {
+    let sum = 0.0;
+    let amp = 1.0;
+    let period = basePeriod;
+    let max = 0.0;
+
+    for (let i = 0; i < octaves; i++) {
+      sum += this.noise2DPeriodic(u * period, v * period, period, period) * amp;
+      max += amp;
+      period *= 2;
+      amp *= gain;
+    }
+    return sum / max;
+  }
 }
 
 export class MoonBaseScene {
@@ -103,6 +151,7 @@ export class MoonBaseScene {
     // Environment & Lighting
     this.sunLight = null;
     this.ambientLight = null;
+    this.hemiBounceLight = null;
     this.earthMesh = null;
     this.earthGroup = null;
 
@@ -130,6 +179,7 @@ export class MoonBaseScene {
 
     // Animated Active Elements
     this.starMesh = null;
+    this.brightStarMesh = null;
     this.apexBeaconMesh = null;
     this.apexBeaconLight = null;
     this.beaconMat = null;
@@ -150,6 +200,7 @@ export class MoonBaseScene {
     this.generateProceduralTextures();
     this.buildSpaceVacuumAndStars();
     this.buildLunarTerrain();
+    this.buildInstancedLunarBoulders();
     this.buildNASAInflatableIceHome();
     this.buildSurfaceCombustionExperiment();
   }
@@ -159,6 +210,8 @@ export class MoonBaseScene {
   // =========================================================================
   generateProceduralTextures() {
     this.textures.regolith = this.createLunarRegolithPBR();
+    this.textures.regolithDetail = this.createRegolithMicroDetailTexture();
+    this.textures.starSprite = this.createStarSpriteTexture();
     this.textures.iceDome = this.createIceDomeAlbedoTexture();
     this.textures.iceDomeNormal = this.createIceDomeNormalTexture();
     this.textures.moduleGauges = this.createModuleGaugesTexture();
@@ -172,23 +225,62 @@ export class MoonBaseScene {
     const W = 1024;
     const H = 1024;
     const heightBuffer = new Float32Array(W * H);
+    const rand = createSeededRandom(4207);
+
+    // Pre-generate dense multi-scale toroidal micrometeorite pockmarks for rough, cratered lunar soil
+    const microDimples = [];
+    for (let i = 0; i < 72; i++) {
+      const isTiny = i >= 24;
+      microDimples.push({
+        x: rand(),
+        y: rand(),
+        r: isTiny ? (0.005 + rand() * 0.011) : (0.014 + rand() * 0.024),
+        depth: isTiny ? (0.045 + rand() * 0.065) : (0.075 + rand() * 0.095)
+      });
+    }
 
     for (let y = 0; y < H; y++) {
       const ny = y / H;
       for (let x = 0; x < W; x++) {
         const nx = x / W;
-        // Toroidal periodic noise wrapping for 100% seamless tiling without grid artifacts
-        const s = nx;
-        const t = ny;
-        const v1 = this.perlin.fbm(s * 4.0, t * 4.0, 3, 2.0, 0.5);
-        const v2 = this.perlin.fbm((s - 1.0) * 4.0, t * 4.0, 3, 2.0, 0.5);
-        const v3 = this.perlin.fbm(s * 4.0, (t - 1.0) * 4.0, 3, 2.0, 0.5);
-        const v4 = this.perlin.fbm((s - 1.0) * 4.0, (t - 1.0) * 4.0, 3, 2.0, 0.5);
-        const wx = s * s * (3.0 - 2.0 * s);
-        const wy = t * t * (3.0 - 2.0 * t);
-        const macro = (1 - wx) * (1 - wy) * v1 + wx * (1 - wy) * v2 + (1 - wx) * wy * v3 + wx * wy * v4;
-        const micro = (Math.random() - 0.5) * 0.04;
-        heightBuffer[y * W + x] = macro * 0.65 + micro;
+
+        // Multi-scale seamless periodic regolith roughness: hummocks + soil clods + gritty dust
+        const hummocks = this.perlin.fbmPeriodic(nx, ny, 6, 3, 0.52) * 0.36;
+        const clods = this.perlin.fbmPeriodic(nx + 0.37, ny + 0.61, 36, 2, 0.55) * 0.22;
+        const grit = this.perlin.noise2DPeriodic((nx + 0.71) * 96, (ny + 0.17) * 96, 96, 96) * 0.11;
+        heightBuffer[y * W + x] = hummocks + clods + grit;
+      }
+    }
+
+    // Splat toroidal micrometeorite pockmarks over their exact bounded pixel windows (zero sqrt)
+    for (let c = 0; c < microDimples.length; c++) {
+      const d = microDimples[c];
+      const ix = Math.floor(d.x * W);
+      const iy = Math.floor(d.y * H);
+      const rInt = Math.ceil(d.r * W) + 1;
+      const rSq = d.r * d.r;
+
+      for (let oy = -rInt; oy <= rInt; oy++) {
+        const py = (((iy + oy) % H) + H) % H;
+        let dy = py / H - d.y;
+        if (dy > 0.5) dy -= 1.0;
+        else if (dy < -0.5) dy += 1.0;
+        const dySq = dy * dy;
+        if (dySq >= rSq) continue;
+
+        const rowOffset = py * W;
+        for (let ox = -rInt; ox <= rInt; ox++) {
+          const px = (((ix + ox) % W) + W) % W;
+          let dx = px / W - d.x;
+          if (dx > 0.5) dx -= 1.0;
+          else if (dx < -0.5) dx += 1.0;
+          const distSq = dx * dx + dySq;
+          if (distSq < rSq) {
+            const tSq = distSq / rSq;
+            const w = 1.0 - tSq;
+            heightBuffer[rowOffset + px] += d.depth * (w * w * (2.9 * tSq - 1.0));
+          }
+        }
       }
     }
 
@@ -204,7 +296,7 @@ export class MoonBaseScene {
     const rctx = rCanvas.getContext('2d');
     const rImg = rctx.createImageData(W, H);
 
-    const normalScale = 4.5;
+    const normalScale = 3.2;
 
     for (let y = 0; y < H; y++) {
       const ym1 = (y - 1 + H) % H;
@@ -238,21 +330,22 @@ export class MoonBaseScene {
         nImg.data[idx + 2] = Math.floor((nz * 0.5 + 0.5) * 255);
         nImg.data[idx + 3] = 255;
 
-        // Neutral lunar grey mineral coloration
+        // Dusty, gritty neutral lunar grey regolith coloration (world-space vertex colors add macro patches)
         const hVal = heightBuffer[y * W + x];
-        const baseGrey = 110 + Math.floor(hVal * 70);
-        const speckle = (Math.random() - 0.5) * 12;
-        const grey = Math.min(255, Math.max(0, baseGrey + speckle));
+        const baseGrey = 126 + hVal * 52;
+        const fineGrain = (rand() - 0.5) * 14.0;
+        const grey = Math.min(255, Math.max(0, Math.round(baseGrey + fineGrain)));
 
         aImg.data[idx] = grey;
         aImg.data[idx + 1] = grey;
         aImg.data[idx + 2] = Math.min(255, grey + 3);
         aImg.data[idx + 3] = 255;
 
-        // Roughness
-        rImg.data[idx] = 238;
-        rImg.data[idx + 1] = 238;
-        rImg.data[idx + 2] = 238;
+        // Ultra-matte powdery lunar dust roughness (0.93 - 0.99)
+        const roughVal = Math.min(254, Math.max(236, Math.round((0.96 - hVal * 0.08) * 255)));
+        rImg.data[idx] = roughVal;
+        rImg.data[idx + 1] = roughVal;
+        rImg.data[idx + 2] = roughVal;
         rImg.data[idx + 3] = 255;
       }
     }
@@ -263,17 +356,89 @@ export class MoonBaseScene {
 
     const albedoTex = new THREE.CanvasTexture(aCanvas);
     albedoTex.wrapS = albedoTex.wrapT = THREE.RepeatWrapping;
-    albedoTex.repeat.set(16, 16);
+    albedoTex.repeat.set(18, 18);
+    albedoTex.anisotropy = 16;
 
     const normalTex = new THREE.CanvasTexture(nCanvas);
     normalTex.wrapS = normalTex.wrapT = THREE.RepeatWrapping;
-    normalTex.repeat.set(16, 16);
+    normalTex.repeat.set(18, 18);
+    normalTex.anisotropy = 16;
 
     const roughTex = new THREE.CanvasTexture(rCanvas);
     roughTex.wrapS = roughTex.wrapT = THREE.RepeatWrapping;
-    roughTex.repeat.set(16, 16);
+    roughTex.repeat.set(18, 18);
+    roughTex.anisotropy = 16;
 
     return { albedo: albedoTex, normal: normalTex, roughness: roughTex };
+  }
+
+  createRegolithMicroDetailTexture() {
+    const size = 256;
+    const heightBuf = new Float32Array(size * size);
+    const grainBuf = new Float32Array(size * size);
+    const rand = createSeededRandom(8831);
+
+    for (let y = 0; y < size; y++) {
+      const ny = y / size;
+      for (let x = 0; x < size; x++) {
+        const nx = x / size;
+        const clumps = this.perlin.fbmPeriodic(nx + 0.19, ny + 0.43, 12, 3, 0.55) * 0.48;
+        const fine = this.perlin.fbmPeriodic(nx + 0.53, ny + 0.11, 32, 2, 0.52) * 0.26;
+        heightBuf[y * size + x] = clumps + fine;
+        grainBuf[y * size + x] = (rand() - 0.5) * 0.28;
+      }
+    }
+
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    const img = ctx.createImageData(size, size);
+    const data = img.data;
+
+    for (let y = 0; y < size; y++) {
+      const ym1 = (y - 1 + size) % size;
+      const yp1 = (y + 1) % size;
+      for (let x = 0; x < size; x++) {
+        const xm1 = (x - 1 + size) % size;
+        const xp1 = (x + 1) % size;
+        const idx = (y * size + x) * 4;
+
+        const hVal = heightBuf[y * size + x] + grainBuf[y * size + x];
+        const dX = heightBuf[y * size + xp1] - heightBuf[y * size + xm1];
+        const dY = heightBuf[yp1 * size + x] - heightBuf[ym1 * size + x];
+
+        data[idx] = Math.min(255, Math.max(0, Math.round(128 + hVal * 135)));
+        data[idx + 1] = Math.min(255, Math.max(0, Math.round(128 - dX * 210)));
+        data[idx + 2] = Math.min(255, Math.max(0, Math.round(128 - dY * 210)));
+        data[idx + 3] = 255;
+      }
+    }
+
+    ctx.putImageData(img, 0, 0);
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.anisotropy = 8;
+    return tex;
+  }
+
+  createStarSpriteTexture() {
+    const size = 64;
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    const half = size * 0.5;
+    const grad = ctx.createRadialGradient(half, half, 0, half, half, half);
+    grad.addColorStop(0.0, 'rgba(255, 255, 255, 1.0)');
+    grad.addColorStop(0.36, 'rgba(255, 255, 255, 0.94)');
+    grad.addColorStop(0.65, 'rgba(255, 255, 255, 0.34)');
+    grad.addColorStop(1.0, 'rgba(255, 255, 255, 0.0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, size, size);
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
   }
 
   createIceDomeAlbedoTexture() {
@@ -529,12 +694,12 @@ export class MoonBaseScene {
   buildSpaceVacuumAndStars() {
     this.scene.background = new THREE.Color(0x000003);
 
-    // Stark directional sunlight
-    this.sunLight = new THREE.DirectionalLight(0xfffaee, 3.4);
-    this.sunLight.position.set(-75, 45, 65);
+    // Stark directional sunlight (grazing Lunar South Pole illumination)
+    this.sunLight = new THREE.DirectionalLight(0xfffaf0, 3.4);
+    this.sunLight.position.set(-82, 36, 65);
     this.sunLight.castShadow = true;
-    this.sunLight.shadow.mapSize.width = 1024;
-    this.sunLight.shadow.mapSize.height = 1024;
+    this.sunLight.shadow.mapSize.width = 2048;
+    this.sunLight.shadow.mapSize.height = 2048;
     this.sunLight.shadow.camera.near = 1.0;
     this.sunLight.shadow.camera.far = 260;
     this.sunLight.shadow.camera.left = -55;
@@ -542,121 +707,247 @@ export class MoonBaseScene {
     this.sunLight.shadow.camera.top = 55;
     this.sunLight.shadow.camera.bottom = -55;
     this.sunLight.shadow.bias = -0.0003;
+    this.sunLight.shadow.normalBias = 0.025;
     this.rootGroup.add(this.sunLight);
 
-    // Dark space ambient bounce
-    this.ambientLight = new THREE.AmbientLight(0x1a2130, 0.38);
+    // Subtle neutral lunar regolith bounce illumination (replaces blue atmospheric ambient wash)
+    this.hemiBounceLight = new THREE.HemisphereLight(0x06070b, 0x3e4046, 0.28);
+    this.rootGroup.add(this.hemiBounceLight);
+
+    this.ambientLight = new THREE.AmbientLight(0x131418, 0.14);
     this.rootGroup.add(this.ambientLight);
 
-    // Balanced celestial starfield: 640 stars, with high density directly across the panoramic sky
-    const starCount = 640;
-    const starGeo = new THREE.BufferGeometry();
-    const starPos = new Float32Array(starCount * 3);
-    const starColors = new Float32Array(starCount * 3);
+    // Balanced celestial starfield distributed cleanly across the 360° lunar sky
+    const goldenAngle = 2.399963229728653;
+    const createStarLayer = (count, size, opacity, minBrightness, maxBrightness, rMin, rMax, seed) => {
+      const rand = createSeededRandom(seed);
+      const starGeo = new THREE.BufferGeometry();
+      const starPos = new Float32Array(count * 3);
+      const starColors = new Float32Array(count * 3);
 
-    for (let i = 0; i < starCount; i++) {
-      let x, y, z;
+      for (let i = 0; i < count; i++) {
+        // Jittered Fibonacci hemisphere down to -2° below horizon so stars meet the lunar horizon cleanly
+        const t = (i + 0.5) / count;
+        const sinElev = THREE.MathUtils.clamp(-0.035 + t * 1.03 + (rand() - 0.5) * 0.04, -0.035, 0.997);
+        const cosElev = Math.sqrt(Math.max(0.0, 1.0 - sinElev * sinElev));
+        const theta = i * goldenAngle + (rand() - 0.5) * 0.16;
+        const r = rMin + rand() * (rMax - rMin);
 
-      if (i < 380) {
-        // Direct panorama sky field: behind the base, directly in camera sightline
-        // Camera looks towards negative Z (around Z = -80 to -380), X in [-260, 260], Y in [14, 180]
-        x = (Math.random() - 0.5) * 520;
-        y = 12.0 + Math.random() * 190.0;
-        z = -70.0 - Math.random() * 320.0;
-        // Project onto distant celestial sphere r ~ 400
-        const len = Math.hypot(x, y, z);
-        const r = 390 + Math.random() * 30;
-        x = (x / len) * r;
-        y = Math.max(10.0, (y / len) * r);
-        z = (z / len) * r;
-      } else {
-        // Upper celestial dome for 360 surround
-        const theta = Math.random() * 2.0 * Math.PI;
-        const phi = Math.acos(0.04 + Math.random() * 0.96); // Elevation from 2.3° to 90°
-        const r = 410 + Math.random() * 25;
-        x = r * Math.sin(phi) * Math.cos(theta);
-        y = Math.max(10.0, r * Math.cos(phi));
-        z = r * Math.sin(phi) * Math.sin(theta);
+        starPos[i * 3] = r * cosElev * Math.cos(theta);
+        starPos[i * 3 + 1] = r * sinElev;
+        starPos[i * 3 + 2] = r * cosElev * Math.sin(theta);
+
+        // Realistic stellar magnitude and subtle spectral color temperature
+        const brightness = minBrightness + Math.pow(rand(), 1.3) * (maxBrightness - minBrightness);
+        const tint = rand();
+        if (tint < 0.22) {
+          // Cool blue-white (O/B/A)
+          starColors[i * 3] = brightness * 0.86;
+          starColors[i * 3 + 1] = brightness * 0.94;
+          starColors[i * 3 + 2] = brightness * 1.05;
+        } else if (tint < 0.40) {
+          // Warm cream-gold (G/K)
+          starColors[i * 3] = brightness * 1.04;
+          starColors[i * 3 + 1] = brightness * 0.95;
+          starColors[i * 3 + 2] = brightness * 0.82;
+        } else {
+          // Crisp white
+          starColors[i * 3] = brightness;
+          starColors[i * 3 + 1] = brightness;
+          starColors[i * 3 + 2] = brightness;
+        }
       }
 
-      starPos[i * 3] = x;
-      starPos[i * 3 + 1] = y;
-      starPos[i * 3 + 2] = z;
+      starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+      starGeo.setAttribute('color', new THREE.BufferAttribute(starColors, 3));
 
-      // Realistic stellar magnitude and subtle temperature variation
-      const brightness = 0.55 + Math.random() * 0.45;
-      const tint = Math.random();
-      if (tint < 0.25) {
-        // Pale blue (O/B type)
-        starColors[i * 3] = brightness * 0.88;
-        starColors[i * 3 + 1] = brightness * 0.95;
-        starColors[i * 3 + 2] = brightness * 1.05;
-      } else if (tint < 0.40) {
-        // Pale warm (G/K type)
-        starColors[i * 3] = brightness * 1.05;
-        starColors[i * 3 + 1] = brightness * 0.95;
-        starColors[i * 3 + 2] = brightness * 0.82;
-      } else {
-        // Crisp white
-        starColors[i * 3] = brightness;
-        starColors[i * 3 + 1] = brightness;
-        starColors[i * 3 + 2] = brightness;
-      }
-    }
+      const mat = new THREE.PointsMaterial({
+        size,
+        sizeAttenuation: false,
+        toneMapped: false,
+        map: this.textures.starSprite,
+        vertexColors: true,
+        transparent: true,
+        opacity,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
 
-    starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
-    starGeo.setAttribute('color', new THREE.BufferAttribute(starColors, 3));
+      const pts = new THREE.Points(starGeo, mat);
+      this.rootGroup.add(pts);
+      return pts;
+    };
 
-    this.starMesh = new THREE.Points(
-      starGeo,
-      new THREE.PointsMaterial({ size: 1.45, vertexColors: true, transparent: true, opacity: 0.88 })
-    );
-    this.rootGroup.add(this.starMesh);
+    this.starMesh = createStarLayer(840, 2.3, 0.94, 0.62, 0.94, 490, 550, 1969);
+    this.brightStarMesh = createStarLayer(140, 3.4, 0.98, 0.86, 1.0, 495, 555, 2024);
   }
 
   // =========================================================================
-  // 3. LUNAR TERRAIN & CRATERS
+  // 3. SMOOTH LUNAR TERRAIN & HORIZON PLAINS
   // =========================================================================
+  getLunarCraters() {
+    return [
+      { x: 46, z: -38, r: 28, d: 4.2 },
+      { x: -56, z: -50, r: 34, d: 4.8 },
+      { x: -34, z: 18, r: 13, d: 1.45 },
+      { x: 34, z: 22, r: 12, d: 1.25 },
+      { x: 10, z: -64, r: 22, d: 2.9 },
+      { x: -19, z: -24, r: 8.5, d: 0.95 },
+      { x: 22, z: -15, r: 7.0, d: 0.80 },
+      { x: -24, z: 34, r: 9.0, d: 1.05 }
+    ];
+  }
+
+  getTerrainHeight(x, z) {
+    // 1. Broad rolling lunar plains + rougher small-scale hummocks and broken regolith
+    const macro = this.perlin.fbm(x * 0.012, z * 0.012, 3, 2.0, 0.45) * 3.8;
+    const meso = this.perlin.fbm(x * 0.036 + 11.3, z * 0.036 - 7.1, 2, 2.0, 0.45) * 0.85;
+    const roughHummock = this.perlin.fbm(x * 0.12 - 5.4, z * 0.12 + 8.7, 2, 2.1, 0.50) * 0.34;
+    let h = macro + meso + roughHummock;
+
+    // 2. Smooth C1-continuous impact craters (soft bowl + gentle ejecta rim, zero sharp ring seams)
+    const craters = this.getLunarCraters();
+    for (let i = 0; i < craters.length; i++) {
+      const c = craters[i];
+      const dist = Math.hypot(x - c.x, z - c.z);
+      if (dist < c.r) {
+        const t = dist / c.r;
+        const w = 1.0 - t * t;
+        h += c.d * (w * w * (2.6 * t * t - 1.0));
+      }
+    }
+
+    // 3. Gentle planetary curvature beyond 165m so the horizon rolls away naturally without a mesh rim
+    const radialDist = Math.hypot(x, z);
+    if (radialDist > 165.0) {
+      const d = radialDist - 165.0;
+      h -= 0.00038 * d * d;
+    }
+
+    // 4. Smooth C2 quintic pad blend under the Ice Home, support modules, and LUCI rig
+    if (radialDist <= 11.6) {
+      return 0.0;
+    }
+    if (radialDist < 24.5) {
+      const t = (radialDist - 11.6) / (24.5 - 11.6);
+      const blend = t * t * t * (t * (t * 6.0 - 15.0) + 10.0);
+      return h * blend;
+    }
+
+    return h;
+  }
+
   buildLunarTerrain() {
-    const size = 260;
-    const segs = 140;
-    const geo = new THREE.PlaneGeometry(size, size, segs, segs);
+    const radius = 380;
+    const segs = 220;
+    const geo = new THREE.PlaneGeometry(2, 2, segs, segs);
     geo.rotateX(-Math.PI / 2);
 
     const pos = geo.attributes.position;
+    const uv = geo.attributes.uv;
+    const colors = new Float32Array(pos.count * 3);
+    const craters = this.getLunarCraters();
 
     for (let i = 0; i < pos.count; i++) {
-      const vx = pos.getX(i);
-      const vz = pos.getZ(i);
+      const gx = pos.getX(i);
+      const gz = pos.getZ(i);
 
-      let h = this.perlin.fbm(vx * 0.018, vz * 0.018, 4, 2.0, 0.45) * 5.5;
+      // Smooth squircle-to-disc mapping: crisp detail near base, seamless 360° circular horizon
+      const dx = gx * Math.sqrt(Math.max(0.0, 1.0 - 0.5 * gz * gz));
+      const dz = gz * Math.sqrt(Math.max(0.0, 1.0 - 0.5 * gx * gx));
+      const rUnit = Math.hypot(dx, dz);
+      const radialScale = radius * (0.28 + 0.72 * rUnit);
 
-      // Subtle impact crater to the north-east
-      const d1 = Math.hypot(vx - 45, vz + 35);
-      if (d1 < 30.0) {
-        const normD = d1 / 30.0;
-        h -= (1.0 - normD * normD) * 5.0;
+      const vx = dx * radialScale;
+      const vz = dz * radialScale;
+      const h = this.getTerrainHeight(vx, vz);
+
+      pos.setXYZ(i, vx, h, vz);
+      uv.setXY(i, vx / 320.0 + 0.5, -vz / 320.0 + 0.5);
+
+      // Non-repeating world-space mineral albedo variation (breaks up all surface tiling)
+      const mareNoise = this.perlin.fbm(vx * 0.015 + 31.7, vz * 0.015 - 19.4, 3, 2.0, 0.5);
+      let shade = 0.94 + mareNoise * 0.14;
+
+      // Subtle brighter anorthosite ejecta around crater rims
+      for (let c = 0; c < craters.length; c++) {
+        const cr = craters[c];
+        const dist = Math.hypot(vx - cr.x, vz - cr.z);
+        if (dist < cr.r * 1.15) {
+          const t = dist / (cr.r * 1.15);
+          const ejecta = Math.sin(t * Math.PI) * 0.055;
+          shade += ejecta;
+        }
       }
 
-      // Smooth foundation area under the Ice Home
+      // Subtle compacted dust darkening directly around the Ice Home foundation
       const baseDist = Math.hypot(vx, vz);
-      if (baseDist < 20.0) {
-        const blend = Math.max(0.0, (baseDist - 8.0) / 12.0);
-        h = h * blend + 0.12 * (1.0 - blend);
+      if (baseDist < 12.0) {
+        const padT = baseDist / 12.0;
+        shade -= (1.0 - padT * padT) * 0.045;
       }
 
-      pos.setY(i, h);
+      const cVal = Math.min(1.08, Math.max(0.76, shade));
+      colors[i * 3] = cVal;
+      colors[i * 3 + 1] = cVal;
+      colors[i * 3 + 2] = Math.min(1.10, cVal + 0.012);
     }
 
+    uv.needsUpdate = true;
+    geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     geo.computeVertexNormals();
+    geo.computeBoundingBox();
+    geo.computeBoundingSphere();
 
     const mat = new THREE.MeshStandardMaterial({
       map: this.textures.regolith.albedo,
       normalMap: this.textures.regolith.normal,
+      normalScale: new THREE.Vector2(0.85, 0.85),
       roughnessMap: this.textures.regolith.roughness,
-      roughness: 0.95,
-      metalness: 0.05
+      roughness: 0.98,
+      metalness: 0.0,
+      vertexColors: true
     });
+
+    const detailMap = this.textures.regolithDetail;
+    mat.customProgramCacheKey = () => 'lunar-regolith-detail-256-v1';
+    mat.onBeforeCompile = (shader) => {
+      shader.uniforms.uRegolithDetailMap = { value: detailMap };
+
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          '#include <map_pars_fragment>',
+          `#include <map_pars_fragment>
+          uniform sampler2D uRegolithDetailMap;`
+        )
+        .replace(
+          '#include <map_fragment>',
+          `#include <map_fragment>
+          float uRegDetailFade = 0.0;
+          vec3 uRegDetailSample = vec3(0.5);
+          #ifdef USE_MAP
+          uRegDetailFade = 1.0 - smoothstep(18.0, 56.0, length(vViewPosition));
+          if (uRegDetailFade > 0.005) {
+            vec2 rotDetailUv = vec2(
+              vMapUv.x * 3.1 - vMapUv.y * 1.9,
+              vMapUv.x * 1.9 + vMapUv.y * 3.1
+            );
+            uRegDetailSample = texture2D(uRegolithDetailMap, rotDetailUv).rgb;
+            diffuseColor.rgb *= (1.0 + (uRegDetailSample.r - 0.5) * 0.38 * uRegDetailFade);
+          }
+          #endif`
+        )
+        .replace(
+          '#include <normal_fragment_maps>',
+          `#include <normal_fragment_maps>
+          #ifdef USE_NORMALMAP_TANGENTSPACE
+          if (uRegDetailFade > 0.005) {
+            vec2 microSlope = (uRegDetailSample.gb - 0.5) * (0.85 * uRegDetailFade);
+            normal = normalize(normal + tbn[0] * microSlope.x + tbn[1] * microSlope.y);
+          }
+          #endif`
+        );
+    };
 
     const terrain = new THREE.Mesh(geo, mat);
     terrain.receiveShadow = true;
@@ -671,34 +962,297 @@ export class MoonBaseScene {
   }
 
   // =========================================================================
-  // 5. LUNAR ROCKS REMOVED (Smooth crater regolith terrain)
+  // 5. SPARSE REALISTIC LUNAR ROCKS & BOULDERS (Restrained for realism)
   // =========================================================================
+  weldGeometryVertices(srcGeo) {
+    const posAttr = srcGeo.attributes.position;
+    const uniquePositions = [];
+    const indexMap = new Map();
+    const indices = [];
+    const count = srcGeo.index ? srcGeo.index.count : posAttr.count;
+
+    for (let k = 0; k < count; k++) {
+      const i = srcGeo.index ? srcGeo.index.getX(k) : k;
+      const x = posAttr.getX(i);
+      const y = posAttr.getY(i);
+      const z = posAttr.getZ(i);
+      const key = `${Math.round(x * 1e4)}_${Math.round(y * 1e4)}_${Math.round(z * 1e4)}`;
+      let vertIdx = indexMap.get(key);
+      if (vertIdx === undefined) {
+        vertIdx = uniquePositions.length / 3;
+        indexMap.set(key, vertIdx);
+        uniquePositions.push(x, y, z);
+      }
+      indices.push(vertIdx);
+    }
+
+    const welded = new THREE.BufferGeometry();
+    welded.setAttribute('position', new THREE.Float32BufferAttribute(uniquePositions, 3));
+    welded.setIndex(indices);
+    return welded;
+  }
+
+  createSmoothLunarRockGeometry(variant = 0) {
+    const base = new THREE.IcosahedronGeometry(1.0, 3);
+    const geo = this.weldGeometryVertices(base);
+    base.dispose();
+
+    const pos = geo.attributes.position;
+    const colors = new Float32Array(pos.count * 3);
+
+    const configs = [
+      { seed: 3.1, ax: 1.18, ay: 0.66, az: 0.94 }, // Rounded sub-angular lunar boulder
+      { seed: 7.4, ax: 1.28, ay: 0.52, az: 1.02 }, // Low weathered basalt slab
+      { seed: 12.9, ax: 0.96, ay: 0.74, az: 1.12 } // Compact anorthosite cobble
+    ];
+    const cfg = configs[variant % configs.length];
+
+    for (let i = 0; i < pos.count; i++) {
+      const vx = pos.getX(i);
+      const vy = pos.getY(i);
+      const vz = pos.getZ(i);
+      const len = Math.hypot(vx, vy, vz) || 1.0;
+      const nx = vx / len;
+      const ny = vy / len;
+      const nz = vz / len;
+
+      // Seamless 3D directional sculpting with subtle mineral surface roughness (no UV seam)
+      const n1 = this.perlin.noise2D(nx * 1.7 + cfg.seed, nz * 1.7 - cfg.seed * 0.6);
+      const n2 = this.perlin.noise2D(ny * 2.2 - cfg.seed * 0.4, (nx + nz) * 1.5);
+      const mineralRough = this.perlin.noise2D(nx * 5.6 + cfg.seed, ny * 5.6 - nz * 4.2);
+      const lobe = Math.sin(nx * 2.9 + ny * 2.1 + cfg.seed) * Math.cos(nz * 2.6 - ny * 1.7);
+      const disp = 1.0 + n1 * 0.22 + n2 * 0.14 + lobe * 0.09 + mineralRough * 0.055;
+
+      let rx = nx * disp * cfg.ax;
+      let ry = ny * disp * cfg.ay;
+      let rz = nz * disp * cfg.az;
+
+      // Gently flatten underside so rocks sit bedded in lunar regolith
+      if (ry < -0.18) {
+        ry = -0.18 + (ry + 0.18) * 0.40;
+      }
+
+      pos.setXYZ(i, rx, ry, rz);
+
+      // Subtle regolith-dust shading on top surfaces and darker basalt base
+      const dustShade = 0.85 + Math.max(0.0, ny) * 0.14 + n2 * 0.06;
+      const c = Math.min(1.0, Math.max(0.68, dustShade));
+      colors[i * 3] = c;
+      colors[i * 3 + 1] = c;
+      colors[i * 3 + 2] = Math.min(1.0, c + 0.014);
+    }
+
+    geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    geo.computeVertexNormals();
+    geo.computeBoundingSphere();
+    return geo;
+  }
+
+  isClearForRock(x, z) {
+    // Keep Ice Home, modules, hoses, and combustion stand completely clear
+    if (Math.hypot(x, z) < 13.8) return false;
+    // Keep camera viewpoints and hero sightline unobstructed
+    if (Math.hypot(x + 2.8, z - 8.2) < 5.2) return false;   // LUCI combustion camera
+    if (Math.hypot(x + 6.2, z - 29.0) < 5.5) return false;  // Panorama camera
+    if (Math.hypot(x - 3.6, z - 14.0) < 4.5) return false;  // Habitat camera
+    if (Math.hypot(x - 14.5, z - 11.8) < 4.5) return false; // Power camera
+
+    // Clear sightline corridor from Panorama camera (-6.2, 29.0) to Habitat (0, 0)
+    const dx = 6.2;
+    const dz = -29.0;
+    const t = Math.max(0, Math.min(1, ((x + 6.2) * dx + (z - 29.0) * dz) / (dx * dx + dz * dz)));
+    const closestX = -6.2 + t * dx;
+    const closestZ = 29.0 + t * dz;
+    if (Math.hypot(x - closestX, z - closestZ) < 4.5) return false;
+
+    return true;
+  }
+
   buildInstancedLunarBoulders() {
-    // All rocks removed from moon surface per user specification
+    const rand = createSeededRandom(1972);
+    const geometries = [
+      this.createSmoothLunarRockGeometry(0),
+      this.createSmoothLunarRockGeometry(1),
+      this.createSmoothLunarRockGeometry(2)
+    ];
+
+    const rockMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      roughness: 0.97,
+      metalness: 0.01,
+      vertexColors: true
+    });
+
+    const buckets = [[], [], []];
+
+    const addRock = (x, z, scale, variantIdx, tiltLimit = 0.24) => {
+      if (!this.isClearForRock(x, z)) return;
+      const sx = scale * (0.85 + rand() * 0.35);
+      const sy = scale * (0.72 + rand() * 0.35);
+      const sz = scale * (0.85 + rand() * 0.35);
+      const y = this.getTerrainHeight(x, z) - sy * 0.28;
+      const tone = 0.50 + rand() * 0.20; // Realistic lunar grey basalt/anorthosite
+
+      buckets[variantIdx % 3].push({
+        pos: new THREE.Vector3(x, y, z),
+        rot: new THREE.Euler(
+          (rand() - 0.5) * tiltLimit,
+          rand() * Math.PI * 2,
+          (rand() - 0.5) * tiltLimit
+        ),
+        scale: new THREE.Vector3(sx, sy, sz),
+        color: new THREE.Color(tone, tone, Math.min(1.0, tone + 0.015))
+      });
+    };
+
+    // 1. Subtle curated peripheral boulders framing the Panorama & craters (not dense)
+    const anchorBoulders = [
+      { x: -16.2, z: 12.2, s: 0.52, v: 0 },
+      { x: 16.8, z: 13.6, s: 0.48, v: 1 },
+      { x: -19.5, z: 20.4, s: 0.42, v: 2 },
+      { x: 21.0, z: -11.5, s: 0.64, v: 0 },
+      { x: -23.5, z: -14.0, s: 0.58, v: 1 },
+      { x: 28.5, z: -20.0, s: 0.72, v: 0 },
+      { x: -30.0, z: -26.5, s: 0.78, v: 2 },
+      { x: 14.5, z: -24.0, s: 0.46, v: 1 }
+    ];
+
+    for (let i = 0; i < anchorBoulders.length; i++) {
+      const b = anchorBoulders[i];
+      addRock(b.x, b.z, b.s, b.v, 0.20);
+      // 1-2 smaller satellite stones settled near each anchor boulder
+      const satellites = 1 + (i % 2);
+      for (let k = 0; k < satellites; k++) {
+        const ang = rand() * Math.PI * 2;
+        const dist = b.s * 1.9 + rand() * 1.8;
+        addRock(
+          b.x + Math.cos(ang) * dist,
+          b.z + Math.sin(ang) * dist,
+          0.11 + rand() * 0.14,
+          (b.v + k + 1) % 3,
+          0.32
+        );
+      }
+    }
+
+    // 2. Sparse natural boulders along crater rims and outer rolling slopes (16m - 82m)
+    let placedMid = 0;
+    let guard = 0;
+    while (placedMid < 16 && guard < 120) {
+      guard++;
+      const angle = rand() * Math.PI * 2;
+      const dist = 19.0 + rand() * 58.0;
+      const rx = Math.cos(angle) * dist;
+      const rz = Math.sin(angle) * dist;
+      if (!this.isClearForRock(rx, rz)) continue;
+      addRock(rx, rz, 0.36 + rand() * 0.52, placedMid % 3, 0.28);
+      placedMid++;
+    }
+
+    // 3. Sparse medium field stones & small regolith pebbles for close-up scale (not cluttered)
+    let placedStones = 0;
+    guard = 0;
+    while (placedStones < 48 && guard < 240) {
+      guard++;
+      const angle = rand() * Math.PI * 2;
+      const dist = 14.2 + rand() * 34.0;
+      const rx = Math.cos(angle) * dist;
+      const rz = Math.sin(angle) * dist;
+      if (!this.isClearForRock(rx, rz)) continue;
+      const isPebble = placedStones >= 22;
+      const scale = isPebble ? (0.055 + rand() * 0.065) : (0.14 + rand() * 0.16);
+      addRock(rx, rz, scale, placedStones % 3, 0.38);
+      placedStones++;
+    }
+
+    const dummy = new THREE.Object3D();
+    for (let v = 0; v < 3; v++) {
+      const items = buckets[v];
+      if (items.length === 0) {
+        geometries[v].dispose();
+        continue;
+      }
+      const instMesh = new THREE.InstancedMesh(geometries[v], rockMat, items.length);
+      instMesh.castShadow = true;
+      instMesh.receiveShadow = true;
+      instMesh.frustumCulled = false;
+
+      for (let i = 0; i < items.length; i++) {
+        const it = items[i];
+        dummy.position.copy(it.pos);
+        dummy.rotation.copy(it.rot);
+        dummy.scale.copy(it.scale);
+        dummy.updateMatrix();
+        instMesh.setMatrixAt(i, dummy.matrix);
+        instMesh.setColorAt(i, it.color);
+      }
+      instMesh.instanceMatrix.needsUpdate = true;
+      if (instMesh.instanceColor) instMesh.instanceColor.needsUpdate = true;
+      this.rootGroup.add(instMesh);
+    }
   }
 
   // =========================================================================
   // 6. NASA MARS INFLATABLE ICE HOME HABITAT ("MARS HOUSE") ON THE MOON
   // =========================================================================
+  applyGroundDustWeathering(geo, yOffset, maxDustHeight, cleanHex, dustHex, dustStrength = 0.72) {
+    const pos = geo.attributes.position;
+    const colors = new Float32Array(pos.count * 3);
+    const cleanCol = new THREE.Color(cleanHex);
+    const dustCol = new THREE.Color(dustHex);
+    const tmpCol = new THREE.Color();
+
+    for (let i = 0; i < pos.count; i++) {
+      const vx = pos.getX(i);
+      const vy = pos.getY(i);
+      const vz = pos.getZ(i);
+      const worldY = Math.max(0.0, vy + yOffset);
+
+      let dustFactor = 0.0;
+      if (maxDustHeight > 0.0 && worldY < maxDustHeight) {
+        const t = worldY / maxDustHeight;
+        const smoothFalloff = 1.0 - t * t * (3.0 - 2.0 * t);
+        const mottling = 0.85 + 0.15 * this.perlin.noise2D(vx * 3.5 + 1.7, vz * 3.5 - 2.3);
+        dustFactor = Math.min(1.0, Math.max(0.0, smoothFalloff * dustStrength * mottling));
+      }
+
+      tmpCol.copy(cleanCol).lerp(dustCol, dustFactor);
+      colors[i * 3] = tmpCol.r;
+      colors[i * 3 + 1] = tmpCol.g;
+      colors[i * 3 + 2] = tmpCol.b;
+    }
+
+    geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    return geo;
+  }
+
   buildNASAInflatableIceHome() {
     this.habGroup = new THREE.Group();
     this.habGroup.position.set(0, 0, 0);
 
     const darkFrameMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4, metalness: 0.85 });
-    const legMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.35, metalness: 0.85 });
+    const legMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      roughness: 0.45,
+      metalness: 0.72,
+      vertexColors: true
+    });
 
     // --- A. CENTRAL INFLATABLE ICE HOME DOME ---
     const domeGroup = new THREE.Group();
     domeGroup.position.set(0, 0, 0);
 
-    // 1. Pillow Foundation Torus Collar (Anchored into regolith)
+    // 1. Pillow Foundation Torus Collar (Anchored into regolith with subtle dust weathering)
     const baseCollarMat = new THREE.MeshStandardMaterial({
-      color: 0x8892a0,
-      roughness: 0.70,
-      metalness: 0.25
+      color: 0xffffff,
+      roughnessMap: this.textures.regolith.roughness,
+      roughness: 0.86,
+      metalness: 0.18,
+      vertexColors: true
     });
     const collarGeo = new THREE.TorusGeometry(5.3, 0.42, 16, 48);
     collarGeo.rotateX(Math.PI / 2);
+    this.applyGroundDustWeathering(collarGeo, 0.35, 0.42, 0x8892a0, 0x676b73, 0.68);
     const collarMesh = new THREE.Mesh(collarGeo, baseCollarMat);
     collarMesh.position.y = 0.35;
     domeGroup.add(collarMesh);
@@ -825,8 +1379,16 @@ export class MoonBaseScene {
     airlockGroup.position.set(Math.sin(alAngle) * alDist, 0, Math.cos(alAngle) * alDist);
     airlockGroup.rotation.y = alAngle;
 
-    const alHousingMat = new THREE.MeshStandardMaterial({ color: 0x828c9a, roughness: 0.50, metalness: 0.65 });
-    const alHousing = new THREE.Mesh(new THREE.BoxGeometry(1.8, 2.2, 1.5), alHousingMat);
+    const alHousingMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      roughnessMap: this.textures.regolith.roughness,
+      roughness: 0.58,
+      metalness: 0.58,
+      vertexColors: true
+    });
+    const alHousingGeo = new THREE.BoxGeometry(1.8, 2.2, 1.5, 1, 6, 1);
+    this.applyGroundDustWeathering(alHousingGeo, 1.2, 0.45, 0x828c9a, 0x6b6f77, 0.60);
+    const alHousing = new THREE.Mesh(alHousingGeo, alHousingMat);
     alHousing.position.set(0, 1.2, 0.55);
     airlockGroup.add(alHousing);
 
@@ -922,21 +1484,27 @@ export class MoonBaseScene {
       leftModGroup.add(createOfficialNASALogoMesh(this.textures.nasaLogo));
     }
 
-    // 4 Telescoping Legs with Footpads
+    // 4 Telescoping Legs with Footpads (subtle lunar dust weathering at ground contact)
     [-1.3, 1.3].forEach(lx => {
       [-1.0, 1.0].forEach(lz => {
-        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.8, 12), legMat);
+        const legGeo = new THREE.CylinderGeometry(0.06, 0.06, 0.8, 12, 4);
+        this.applyGroundDustWeathering(legGeo, 0.4, 0.34, 0x334155, 0x6e727a, 0.65);
+        const leg = new THREE.Mesh(legGeo, legMat);
         leg.position.set(lx, 0.4, lz);
         leftModGroup.add(leg);
 
-        const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 0.08, 16), legMat);
+        const footGeo = new THREE.CylinderGeometry(0.24, 0.28, 0.08, 16);
+        this.applyGroundDustWeathering(footGeo, 0.04, 0.14, 0x334155, 0x6e727a, 0.78);
+        const foot = new THREE.Mesh(footGeo, legMat);
         foot.position.set(lx, 0.04, lz);
         leftModGroup.add(foot);
       });
     });
 
     // Work Floodlight on Outrigger Arm
-    const lampArm = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.8, 8), legMat);
+    const lampArmGeo = new THREE.CylinderGeometry(0.03, 0.03, 0.8, 8);
+    this.applyGroundDustWeathering(lampArmGeo, 1.55, 0.0, 0x334155, 0x334155, 0.0);
+    const lampArm = new THREE.Mesh(lampArmGeo, legMat);
     lampArm.rotation.z = Math.PI / 4;
     lampArm.position.set(1.7, 1.55, 1.1);
     leftModGroup.add(lampArm);
@@ -1008,11 +1576,15 @@ export class MoonBaseScene {
 
     [-1.75, 1.75].forEach(ox => {
       [-1.05, 1.05].forEach(oz => {
-        const jackBeam = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.16, 0.2), legMat);
+        const jackBeamGeo = new THREE.BoxGeometry(0.35, 0.16, 0.2);
+        this.applyGroundDustWeathering(jackBeamGeo, 0.4, 0.36, 0x334155, 0x6e727a, 0.32);
+        const jackBeam = new THREE.Mesh(jackBeamGeo, legMat);
         jackBeam.position.set(ox * 0.72, 0.4, oz);
         rightModGroup.add(jackBeam);
 
-        const jackFoot = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.30, 0.1, 16), legMat);
+        const jackFootGeo = new THREE.CylinderGeometry(0.26, 0.30, 0.1, 16);
+        this.applyGroundDustWeathering(jackFootGeo, 0.05, 0.15, 0x334155, 0x6e727a, 0.78);
+        const jackFoot = new THREE.Mesh(jackFootGeo, legMat);
         jackFoot.position.set(ox, 0.05, oz);
         rightModGroup.add(jackFoot);
       });
@@ -1063,13 +1635,17 @@ export class MoonBaseScene {
     const expGroup = new THREE.Group();
     expGroup.position.set(-2.8, 0.0, 6.8);
 
-    // 1. Heavy-duty Machined Base Stand (Dark Titanium Pedestal)
+    // 1. Heavy-duty Machined Base Stand (Dark Titanium Pedestal with base dust weathering)
     const standMat = new THREE.MeshStandardMaterial({
-      color: 0x1e293b,
-      roughness: 0.35,
-      metalness: 0.85
+      color: 0xffffff,
+      roughnessMap: this.textures.regolith.roughness,
+      roughness: 0.48,
+      metalness: 0.72,
+      vertexColors: true
     });
-    const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.70, 0.82, 0.95, 32), standMat);
+    const standGeo = new THREE.CylinderGeometry(0.70, 0.82, 0.95, 32, 6);
+    this.applyGroundDustWeathering(standGeo, 0.475, 0.34, 0x1e293b, 0x666a72, 0.68);
+    const stand = new THREE.Mesh(standGeo, standMat);
     stand.position.y = 0.475;
     stand.castShadow = true;
     stand.receiveShadow = true;
@@ -1361,11 +1937,7 @@ export class MoonBaseScene {
   // 9. ANIMATION LOOP
   // =========================================================================
   update(delta, elapsed) {
-    // 1. Dynamic Twinkling Celestial Starfield
-    if (this.starMesh) {
-      this.starMesh.material.size = 1.45 + Math.sin(elapsed * 2.5) * 0.28;
-      this.starMesh.material.opacity = 0.82 + Math.sin(elapsed * 3.2) * 0.12;
-    }
+    // 1. Celestial Starfield (static pinpoint stars in lunar vacuum — no atmospheric twinkle)
 
     // 2. Apex Warning Strobe Flash (Realistic aerospace cadence: double flash every 1.4s)
     if (this.beaconLight && this.beaconMat) {
@@ -1453,5 +2025,24 @@ export class MoonBaseScene {
       const strobe = Math.sin(this.emergencyTime * 8.0) > 0.0 ? 4.5 : 0.5;
       if (this.habIceGlow) this.habIceGlow.intensity = strobe;
     }
+  }
+
+  dispose() {
+    this.rootGroup.traverse((obj) => {
+      if (obj.geometry) obj.geometry.dispose();
+      if (obj.material) {
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        mats.forEach((m) => m && typeof m.dispose === 'function' && m.dispose());
+      }
+    });
+
+    Object.values(this.textures).forEach((entry) => {
+      if (!entry) return;
+      if (typeof entry.dispose === 'function') {
+        entry.dispose();
+      } else {
+        Object.values(entry).forEach((tex) => tex && typeof tex.dispose === 'function' && tex.dispose());
+      }
+    });
   }
 }

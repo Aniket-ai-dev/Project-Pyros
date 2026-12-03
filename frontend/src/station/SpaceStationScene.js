@@ -3600,5 +3600,44 @@ export class SpaceStationScene {
     // 9. Real Physics Interactive Daily Objects
     this.updatePhysicsObjects(clampedDt, time);
   }
+
+  dispose() {
+    if (this.rootGroup) {
+      this.rootGroup.traverse((obj) => {
+        if (obj.geometry) {
+          obj.geometry.dispose();
+        }
+        if (obj.material) {
+          const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+          mats.forEach((mat) => {
+            if (!mat) return;
+            for (const key of Object.keys(mat)) {
+              const val = mat[key];
+              if (val && typeof val === 'object' && val.isTexture) {
+                val.dispose();
+              }
+            }
+            mat.dispose();
+          });
+        }
+      });
+      if (this.scene) {
+        this.scene.remove(this.rootGroup);
+      }
+    }
+    if (this.ambientLight && this.scene) {
+      this.scene.remove(this.ambientLight);
+    }
+    if (this.textures) {
+      Object.values(this.textures).forEach((tex) => {
+        if (tex && typeof tex.dispose === 'function') {
+          tex.dispose();
+        }
+      });
+    }
+    if (this.laptopScreenTexture) {
+      this.laptopScreenTexture.dispose();
+    }
+  }
 }
 

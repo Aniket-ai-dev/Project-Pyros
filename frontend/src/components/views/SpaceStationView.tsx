@@ -1,10 +1,14 @@
 'use client';
 
-import React, { useCallback, useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import * as THREE from 'three';
 import SimulationTopBar from '../layout/SimulationTopBar';
 import EvidenceHandoffBanner from '../layout/EvidenceHandoffBanner';
+import StationExteriorOverlay from '../station/StationExteriorOverlay';
 import type { EvidenceSimulationHandoff } from '@/lib/evidenceSimulationBridge';
 import { SpaceStationApp } from '../../station/stationMain.js';
+import { SpaceStationExteriorScene } from '../../station/SpaceStationExteriorScene.js';
+import { getStationCacheStatus } from '../../station/stationModelCache.js';
 import '../station/station-terminal.css';
 
 interface SpaceStationViewProps {
@@ -27,6 +31,12 @@ const OBSERVED_READOUT_IDS = [
   'val-nasa-pressure',
 ] as const;
 
+const EXTERIOR_SHORTCUTS = [
+  { keys: ['Drag'], action: 'Orbit orbital station' },
+  { keys: ['Scroll'], action: 'Zoom exterior camera' },
+  { keys: ['Reset'], action: 'Restore three-quarter view' },
+];
+
 const STATION_SHORTCUTS = [
   { keys: ['W', 'A', 'S', 'D'], action: 'Translate through module' },
   { keys: ['Space', 'Shift'], action: 'Elevate / descend' },
@@ -34,6 +44,15 @@ const STATION_SHORTCUTS = [
   { keys: ['Scroll'], action: 'Zoom in / out' },
   { keys: ['Click'], action: 'Inspect flame / louver' },
 ];
+
+type ExperiencePhase = 'exterior' | 'approaching' | 'blackout' | 'interior' | 'returning';
+
+function detectLowPowerDevice(): boolean {
+  if (typeof window === 'undefined') return false;
+  const cores = typeof navigator !== 'undefined' ? navigator.hardwareConcurrency || 8 : 8;
+  const mem = typeof navigator !== 'undefined' ? (navigator as any).deviceMemory || 8 : 8;
+  return cores <= 4 || mem <= 4 || window.innerWidth < 768;
+}
 
 const CURATED_MISSIONS = [
   {
@@ -87,11 +106,65 @@ const O2_BAR_STEPS = [
 ];
 
 export default function SpaceStationView({ fontClassName = '' }: SpaceStationViewProps) {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const sharedRendererRef = useRef<THREE.WebGLRenderer | null>(null);
+  const exteriorRef = useRef<SpaceStationExteriorScene | null>(null);
   const appRef = useRef<SpaceStationApp | null>(null);
+
+  const phaseRef = useRef<ExperiencePhase>('exterior');
+  const transitionLockRef = useRef(false);
+  const timersRef = useRef<number[]>([]);
+  const idlePreloadHandleRef = useRef<number | null>(null);
+  const forceRetryRef = useRef(false);
+
+  const [phase, setPhase] = useState<ExperiencePhase>('exterior');
+  const [curtainVisible, setCurtainVisible] = useState(false);
+  const [modelLoaded, setModelLoaded] = useState(false);
+  const [loaderVisible, setLoaderVisible] = useState(false);
+  const [loadProgress, setLoadProgress] = useState(0);
+  const [modelError, setModelError] = useState<string | null>(null);
+  const [extMountKey, setExtMountKey] = useState(0);
+
+  useLayoutEffect(() => {
+    const cacheStatus = getStationCacheStatus();
+    if (cacheStatus.status === 'ready') {
+      setLoadProgress(100);
+      setLoaderVisible(false);
+    } else if (cacheStatus.status === 'loading') {
+      setLoadProgress(cacheStatus.progressPct);
+      setLoaderVisible(true);
+    }
+  }, [extMountKey]);
+
+  const setPhaseSynced = useCallback((next: ExperiencePhase) => {
+    phaseRef.current = next;
+    setPhase(next);
+  }, []);
+
+  const scheduleTimeout = useCallback((fn: () => void, ms: number) => {
+    const id = window.setTimeout(fn, ms);
+    timersRef.current.push(id);
+    return id;
+  }, []);
+
+  const clearScheduledTimers = useCallback(() => {
+    timersRef.current.forEach((id) => window.clearTimeout(id));
+    timersRef.current = [];
+  }, []);
+
+  const ensureInteriorInitialized = useCallback(() => {
+    if (appRef.current || !sharedRendererRef.current) return appRef.current;
+    const app = new SpaceStationApp({
+      renderer: sharedRendererRef.current,
+      startActive: false,
+    });
+    appRef.current = app;
+    return app;
+  }, []);
 
   const handleApplyHandoff = useCallback(
     (mode: 'experimental' | 'habitat', handoff: EvidenceSimulationHandoff) => {
-      const app = appRef.current as any;
+      const app = ensureInteriorInitialized() as any;
       if (!app?.applyAtmosphereFromInvestigation) return;
       const rec = handoff.source_record;
       const hab = handoff.habitat_scenario;
@@ -108,17 +181,231 @@ export default function SpaceStationView({ fontClassName = '' }: SpaceStationVie
         { autoFrameCandle: false },
       );
     },
-    [],
+    [ensureInteriorInitialized],
   );
 
+  // Initialize single shared WebGLRenderer + Orbital Exterior Scene (and idle-preload interior)
   useEffect(() => {
-    const app = new SpaceStationApp();
-    appRef.current = app;
-    return () => {
-      app.destroy();
-      appRef.current = null;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const lowPower = detectLowPowerDevice();
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: !lowPower,
+      powerPreference: 'high-performance',
+    });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lowPower ? 1.0 : 1.25));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = lowPower ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.06;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    sharedRendererRef.current = renderer;
+
+    const forceRetry = forceRetryRef.current;
+    forceRetryRef.current = false;
+    const initialCache = forceRetry ? { status: 'idle', progressPct: 0 } : getStationCacheStatus();
+
+    setModelLoaded(false);
+    setModelError(null);
+    setLoadProgress(initialCache.progressPct);
+    setLoaderVisible(initialCache.status === 'loading');
+
+    const loaderRevealTimer =
+      initialCache.status === 'ready'
+        ? null
+        : window.setTimeout(() => {
+            setLoaderVisible(true);
+          }, 120);
+
+    const exterior = new SpaceStationExteriorScene({
+      renderer,
+      canvas,
+      lowPower,
+      reducedMotion,
+      forceRetry,
+      onModelProgress: (pct) => {
+        setLoadProgress(pct);
+        if (pct > 0 && pct < 100) {
+          setLoaderVisible(true);
+        }
+      },
+      onModelLoaded: () => {
+        if (loaderRevealTimer !== null) {
+          window.clearTimeout(loaderRevealTimer);
+        }
+        setLoaderVisible(false);
+        setLoadProgress(100);
+        setModelLoaded(true);
+
+        // Preload existing interior laboratory cleanly in paused standby once exterior settles
+        const scheduleIdle =
+          typeof (window as any).requestIdleCallback === 'function'
+            ? (window as any).requestIdleCallback
+            : (cb: () => void) => window.setTimeout(cb, 350);
+
+        idlePreloadHandleRef.current = scheduleIdle(() => {
+          if (sharedRendererRef.current && !appRef.current) {
+            ensureInteriorInitialized();
+          }
+        });
+      },
+      onModelError: (err) => {
+        if (loaderRevealTimer !== null) {
+          window.clearTimeout(loaderRevealTimer);
+        }
+        setLoaderVisible(false);
+        setModelError(err?.message || 'Unable to load iss_international_space_station.glb');
+      },
+    });
+    exteriorRef.current = exterior;
+
+    const onResize = () => {
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      exterior.handleResize();
     };
-  }, []);
+    window.addEventListener('resize', onResize);
+
+    const btnResetCam = document.getElementById('btn-reset-cam');
+    const onExteriorResetCam = () => {
+      if (phaseRef.current !== 'exterior') return;
+      exterior.resetCamera(false);
+    };
+    btnResetCam?.addEventListener('click', onExteriorResetCam);
+
+    const btnFullscreen = document.getElementById('btn-fullscreen');
+    const onExteriorFullscreen = () => {
+      if (phaseRef.current === 'interior') return;
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    };
+    btnFullscreen?.addEventListener('click', onExteriorFullscreen);
+
+    return () => {
+      if (loaderRevealTimer !== null) {
+        window.clearTimeout(loaderRevealTimer);
+      }
+      clearScheduledTimers();
+      if (idlePreloadHandleRef.current !== null) {
+        if (typeof (window as any).cancelIdleCallback === 'function') {
+          (window as any).cancelIdleCallback(idlePreloadHandleRef.current);
+        } else {
+          window.clearTimeout(idlePreloadHandleRef.current);
+        }
+        idlePreloadHandleRef.current = null;
+      }
+
+      window.removeEventListener('resize', onResize);
+      btnResetCam?.removeEventListener('click', onExteriorResetCam);
+      btnFullscreen?.removeEventListener('click', onExteriorFullscreen);
+
+      exterior.dispose();
+      exteriorRef.current = null;
+
+      if (appRef.current) {
+        appRef.current.destroy();
+        appRef.current = null;
+      }
+
+      renderer.dispose();
+      sharedRendererRef.current = null;
+    };
+  }, [clearScheduledTimers, ensureInteriorInitialized, extMountKey]);
+
+  const revealInteriorNow = useCallback(() => {
+    exteriorRef.current?.setActive(false);
+
+    const app = ensureInteriorInitialized();
+    if (app) {
+      app.resetToOverviewImmediate();
+      app.compileScene();
+      app.setActive(true);
+    }
+
+    setPhaseSynced('interior');
+    setCurtainVisible(false);
+
+    scheduleTimeout(() => {
+      transitionLockRef.current = false;
+    }, 520);
+  }, [ensureInteriorInitialized, scheduleTimeout, setPhaseSynced]);
+
+  // SIMULATE -> camera approach toward Destiny/Columbus modules -> black screen -> interior reveal
+  const handleSimulate = useCallback(() => {
+    if (phaseRef.current !== 'exterior' || transitionLockRef.current) return;
+    const exterior = exteriorRef.current;
+    if (!exterior) return;
+
+    transitionLockRef.current = true;
+    setPhaseSynced('approaching');
+
+    ensureInteriorInitialized();
+
+    exterior.startApproachTransition({
+      onBlackoutStart: () => {
+        setCurtainVisible(true);
+      },
+      onComplete: () => {
+        setPhaseSynced('blackout');
+        setCurtainVisible(true);
+        scheduleTimeout(() => {
+          revealInteriorNow();
+        }, 220);
+      },
+    });
+  }, [ensureInteriorInitialized, revealInteriorNow, scheduleTimeout, setPhaseSynced]);
+
+  // Fallback entry if GLB fails to load
+  const handleFallbackEnter = useCallback(() => {
+    if (transitionLockRef.current) return;
+    transitionLockRef.current = true;
+    setPhaseSynced('blackout');
+    setCurtainVisible(true);
+    scheduleTimeout(() => {
+      revealInteriorNow();
+    }, 360);
+  }, [revealInteriorNow, scheduleTimeout, setPhaseSynced]);
+
+  // Return to Orbital Exterior from Laboratory Interior
+  const handleReturnToExterior = useCallback(() => {
+    if (phaseRef.current !== 'interior' || transitionLockRef.current) return;
+    transitionLockRef.current = true;
+    setPhaseSynced('returning');
+    setCurtainVisible(true);
+
+    scheduleTimeout(() => {
+      const app = appRef.current as any;
+      app?.explorer?.closeAll?.();
+      app?.auditModal?.close?.();
+      app?.setActive?.(false);
+
+      exteriorRef.current?.resetCamera(true);
+      exteriorRef.current?.setActive(true);
+      setPhaseSynced('exterior');
+
+      scheduleTimeout(() => {
+        setCurtainVisible(false);
+        scheduleTimeout(() => {
+          transitionLockRef.current = false;
+        }, 500);
+      }, 120);
+    }, 420);
+  }, [scheduleTimeout, setPhaseSynced]);
+
+  const handleRetryModel = useCallback(() => {
+    if (transitionLockRef.current) return;
+    forceRetryRef.current = true;
+    setPhaseSynced('exterior');
+    setCurtainVisible(false);
+    setExtMountKey((k) => k + 1);
+  }, [setPhaseSynced]);
 
   // Strictly presentation-only CSS --slider-pct sync for muted-lime active track fill
   useEffect(() => {
@@ -178,30 +465,60 @@ export default function SpaceStationView({ fontClassName = '' }: SpaceStationVie
     };
   }, []);
 
+  const isInteriorVisible = phase === 'interior';
+  const isExteriorUIVisible = phase === 'exterior';
+  const isTopBarHidden = phase === 'approaching' || phase === 'blackout' || phase === 'returning';
+
   return (
     <div
-      className={`sim-viewport-page pyros-station-terminal ${fontClassName}`.trim()}
+      className={`sim-viewport-page pyros-station-terminal ${
+        isInteriorVisible ? 'st-mode-interior' : 'st-mode-exterior'
+      } ${isTopBarHidden ? 'st-topbar-hidden' : ''} ${fontClassName}`.trim()}
       data-archive-mode="closed"
       data-archive-sim-active="false"
     >
       <SimulationTopBar
         activeRoute="station"
-        envCode="ISS-0G"
-        shortcuts={STATION_SHORTCUTS}
+        envCode={isInteriorVisible ? 'ISS-0G' : 'ISS-ORBIT'}
+        shortcuts={isInteriorVisible ? STATION_SHORTCUTS : EXTERIOR_SHORTCUTS}
         variant="terminal"
         showExplorerBtn
         showAuditBtn
         showHudToggleBtn
+        showReturnExteriorBtn={isInteriorVisible}
+        returnExteriorLabel="Orbital Exterior"
+        returnExteriorTitle="Return to Orbital exterior space station view"
+        onReturnToExterior={handleReturnToExterior}
         showResetCamBtn
         showResetLabel
         showFullscreenBtn
         showFullscreenLabel
       />
 
-      {/* Fullscreen Three.js Canvas */}
-      <canvas id="canvas-station" className="sim-canvas" />
+      {/* Shared Three.js Canvas */}
+      <canvas id="canvas-station" ref={canvasRef} className="sim-canvas" />
 
-      <EvidenceHandoffBanner simulator="station" onApply={handleApplyHandoff} />
+      <StationExteriorOverlay
+        visible={isExteriorUIVisible}
+        isTransitioning={phase === 'approaching' || phase === 'blackout'}
+        modelLoaded={modelLoaded}
+        showLoader={loaderVisible}
+        loadProgress={loadProgress}
+        modelError={modelError}
+        onSimulate={handleSimulate}
+        onRetryModel={handleRetryModel}
+        onFallbackEnter={handleFallbackEnter}
+      />
+
+      {/* Full-screen black transition screen */}
+      <div
+        className={`st-transition-curtain ${curtainVisible ? 'is-opaque' : ''}`}
+        aria-hidden="true"
+      />
+
+      {/* Preserved Interior Simulation Chrome (kept mounted for stationMain.js DOM bindings) */}
+      <div className={`st-interior-chrome ${isInteriorVisible ? 'is-visible' : 'is-hidden'}`}>
+        <EvidenceHandoffBanner simulator="station" onApply={handleApplyHandoff} />
 
       {/* Reopen Tab (shown when HUD is collapsed) */}
       <button type="button" id="tab-reopen-hud" className="hud-reopen-tab">
@@ -951,6 +1268,7 @@ export default function SpaceStationView({ fontClassName = '' }: SpaceStationVie
           </div>
         </div>
       </aside>
+      </div>
     </div>
   );
 }

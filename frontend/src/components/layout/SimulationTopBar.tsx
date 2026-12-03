@@ -19,6 +19,8 @@ interface SimulationTopBarProps {
   showHudToggleBtn?: boolean;
   showReturnExteriorBtn?: boolean;
   onReturnToExterior?: () => void;
+  returnExteriorLabel?: string;
+  returnExteriorTitle?: string;
   showCombustionDockToggles?: boolean;
   showResetCamBtn?: boolean;
   showResetLabel?: boolean;
@@ -48,6 +50,8 @@ export default function SimulationTopBar({
   showHudToggleBtn = true,
   showReturnExteriorBtn = false,
   onReturnToExterior,
+  returnExteriorLabel = 'Mars Exterior',
+  returnExteriorTitle = 'Return to Mars exterior rover view',
   showCombustionDockToggles = false,
   showResetCamBtn = true,
   showResetLabel = false,
@@ -110,13 +114,13 @@ export default function SimulationTopBar({
             id="btn-return-exterior"
             className="topbar-btn topbar-btn-exterior"
             onClick={onReturnToExterior}
-            title="Return to Mars exterior rover view"
+            title={returnExteriorTitle}
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <line x1="19" y1="12" x2="5" y2="12" />
               <polyline points="12 19 5 12 12 5" />
             </svg>
-            <span className="topbar-btn-label">Mars Exterior</span>
+            <span className="topbar-btn-label">{returnExteriorLabel}</span>
           </button>
         )}
 

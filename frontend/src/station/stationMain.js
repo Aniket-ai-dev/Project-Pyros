@@ -17,9 +17,14 @@ import { WebGL2FluidSolver } from '../physics/WebGL2FluidSolver.js';
 import { VolumetricFirePass } from '../rendering/VolumetricFirePass.js';
 
 export class SpaceStationApp {
-  constructor() {
+  constructor(options = {}) {
     this.canvas = document.getElementById('canvas-station');
-    this.renderer = null;
+    this.renderer = options.renderer || null;
+    this.ownsRenderer = !options.renderer;
+    this.isActive = options.startActive !== undefined ? Boolean(options.startActive) : true;
+    this.isDestroyed = false;
+    this.rafId = null;
+    this.pendingArchiveLaunch = null;
     this.scene = null;
     this.camera = null;
     this.controls = null;
@@ -113,7 +118,17 @@ export class SpaceStationApp {
 
     this._onResize = () => this.onWindowResize();
     window.addEventListener('resize', this._onResize);
-    this.rafId = requestAnimationFrame((t) => this.renderLoop(t));
+
+    if (this.stationScene) {
+      this.stationScene.update(0, 0.016);
+    }
+
+    if (this.isActive) {
+      this.setActive(true);
+    } else if (this.controls) {
+      this.controls.enabled = false;
+      this.controls.disconnect();
+    }
   }
 
   setupFluidPhysics() {
@@ -129,16 +144,21 @@ export class SpaceStationApp {
   }
 
   setupRenderer() {
-    this.renderer = new THREE.WebGLRenderer({
-      canvas: this.canvas,
-      antialias: true,
-      powerPreference: 'high-performance'
-    });
-    this.renderer.setSize(window.innerWidth, window.innerHeight);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.15;
-    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    if (!this.renderer) {
+      this.renderer = new THREE.WebGLRenderer({
+        canvas: this.canvas,
+        antialias: true,
+        powerPreference: 'high-performance'
+      });
+      this.renderer.setSize(window.innerWidth, window.innerHeight);
+      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+    }
+    if (this.isActive) {
+      this.renderer.shadowMap.enabled = false;
+      this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      this.renderer.toneMappingExposure = 1.15;
+      this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    }
   }
 
   setupCamera() {
@@ -166,6 +186,7 @@ export class SpaceStationApp {
 
   setupKeyboardControls() {
     this._onKeyDown = (e) => {
+      if (!this.isActive || this.isDestroyed) return;
       const tag = e.target && e.target.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
 
@@ -366,7 +387,8 @@ export class SpaceStationApp {
     }
 
     // 4. Interactive pointer click on floating physics objects
-    this.canvas.addEventListener('pointerdown', (e) => {
+    this._onCanvasPointerDown = (e) => {
+      if (!this.isActive || this.isDestroyed) return;
       if (e.button !== 0) return; // Only primary left-click
       const rect = this.canvas.getBoundingClientRect();
       this.pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
@@ -376,7 +398,8 @@ export class SpaceStationApp {
       if (this.stationScene) {
         this.stationScene.interactWithObject(this.raycaster);
       }
-    });
+    };
+    this.canvas.addEventListener('pointerdown', this._onCanvasPointerDown);
 
     // 5. Lighting Mode Switchers (User manual Day / Sleep selection with localStorage persistence)
     try {
@@ -411,14 +434,16 @@ export class SpaceStationApp {
     // 6. Reset Camera (Cinematic Return to Corridor Center)
     const resetBtn = document.getElementById('btn-reset-cam');
     if (resetBtn) {
-      resetBtn.addEventListener('click', () => {
+      this._onResetCamClick = () => {
+        if (!this.isActive || this.isDestroyed) return;
         this._currentViewpoint = 'corridor';
         this._hasManualOrbitSinceDock = false;
         this.startCinematicTransition(viewpoints.corridor.pos, viewpoints.corridor.target);
         document.querySelectorAll('.viewpoint-btn').forEach(b => {
           b.classList.toggle('active', b.dataset.view === 'corridor');
         });
-      });
+      };
+      resetBtn.addEventListener('click', this._onResetCamClick);
     }
 
     // 7. Unified Single-Side HUD & Tab Interactions
@@ -484,13 +509,15 @@ export class SpaceStationApp {
     // 8. Fullscreen toggle
     const fsBtn = document.getElementById('btn-fullscreen');
     if (fsBtn) {
-      fsBtn.addEventListener('click', () => {
+      this._onFullscreenClick = () => {
+        if (!this.isActive || this.isDestroyed) return;
         if (!document.fullscreenElement) {
           document.documentElement.requestFullscreen().catch(() => {});
         } else {
           document.exitFullscreen().catch(() => {});
         }
-      });
+      };
+      fsBtn.addEventListener('click', this._onFullscreenClick);
     }
 
     // Initial Telemetry & Physics Sync
@@ -756,7 +783,11 @@ export class SpaceStationApp {
     // 5. Check for pending archive launch handoff from homepage (/)
     const pendingLaunch = consumePendingStationLaunch();
     if (pendingLaunch && this.explorer) {
-      this.explorer.launchInvestigationTest(pendingLaunch.investigationId, pendingLaunch.rowIndex ?? 0);
+      if (this.isActive) {
+        this.explorer.launchInvestigationTest(pendingLaunch.investigationId, pendingLaunch.rowIndex ?? 0);
+      } else {
+        this.pendingArchiveLaunch = pendingLaunch;
+      }
     }
   }
 
@@ -2163,8 +2194,78 @@ export class SpaceStationApp {
     this.renderer.setSize(w, h);
   }
 
-  renderLoop(timestamp) {
+  resetToOverviewImmediate() {
+    this.isTransitioning = false;
+    this.flightVelocity.set(0, 0, 0);
+    this._currentViewpoint = 'corridor';
+    this._hasManualOrbitSinceDock = false;
+    if (this.camera && this.controls) {
+      this.camera.fov = 65;
+      this.camera.aspect = window.innerWidth / Math.max(1, window.innerHeight);
+      this.camera.position.set(0, 0.08, -4.2);
+      this.camera.updateProjectionMatrix();
+      this.controls.target.set(0.18, -0.05, 0.50);
+      this.controls.update();
+    }
+    document.querySelectorAll('.viewpoint-btn').forEach((b) => {
+      b.classList.toggle('active', b.dataset.view === 'corridor');
+    });
+  }
+
+  compileScene() {
+    if (this.renderer && this.scene && this.camera) {
+      this.renderer.compile(this.scene, this.camera);
+    }
+  }
+
+  setActive(active) {
     if (this.isDestroyed) return;
+    this.isActive = Boolean(active);
+
+    if (this.isActive) {
+      if (this.renderer) {
+        this.renderer.shadowMap.enabled = false;
+        this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        this.renderer.toneMappingExposure = 1.15;
+        this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+      }
+      if (this.controls) {
+        this.controls.connect();
+        this.controls.enabled = true;
+        this.controls.update();
+      }
+      this.onWindowResize();
+      this.triggerSpark();
+      this.lastTimestamp = 0;
+
+      if (this.pendingArchiveLaunch && this.explorer) {
+        const pending = this.pendingArchiveLaunch;
+        this.pendingArchiveLaunch = null;
+        this.explorer.launchInvestigationTest(pending.investigationId, pending.rowIndex ?? 0);
+      }
+
+      if (!this.rafId) {
+        this.rafId = requestAnimationFrame((t) => this.renderLoop(t));
+      }
+    } else {
+      if (this.rafId) {
+        cancelAnimationFrame(this.rafId);
+        this.rafId = null;
+      }
+      this.flightVelocity.set(0, 0, 0);
+      this.keys = { forward: false, backward: false, left: false, right: false, up: false, down: false };
+      if (this.controls) {
+        this.controls.enabled = false;
+        this.controls.disconnect();
+      }
+    }
+  }
+
+  renderLoop(timestamp) {
+    if (this.isDestroyed || !this.isActive) {
+      this.rafId = null;
+      return;
+    }
     this.rafId = requestAnimationFrame((t) => this.renderLoop(t));
 
     const time = timestamp * 0.001;
@@ -2233,11 +2334,17 @@ export class SpaceStationApp {
 
   destroy() {
     this.isDestroyed = true;
+    this.isActive = false;
     if (this.rafId) cancelAnimationFrame(this.rafId);
     if (this._onResize) window.removeEventListener('resize', this._onResize);
     if (this._onKeyDown) window.removeEventListener('keydown', this._onKeyDown);
     if (this._onKeyUp) window.removeEventListener('keyup', this._onKeyUp);
-    if (this.renderer) {
+    if (this._onCanvasPointerDown && this.canvas) this.canvas.removeEventListener('pointerdown', this._onCanvasPointerDown);
+    const resetBtn = document.getElementById('btn-reset-cam');
+    if (resetBtn && this._onResetCamClick) resetBtn.removeEventListener('click', this._onResetCamClick);
+    const fsBtn = document.getElementById('btn-fullscreen');
+    if (fsBtn && this._onFullscreenClick) fsBtn.removeEventListener('click', this._onFullscreenClick);
+    if (this.ownsRenderer && this.renderer) {
       try { this.renderer.dispose(); } catch (e) {}
     }
     if (this.controls) {

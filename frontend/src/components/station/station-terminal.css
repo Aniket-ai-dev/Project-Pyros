@@ -1645,7 +1645,435 @@
   .pyros-station-terminal .light-mode-btn,
   .pyros-station-terminal .cd-mini-btn,
   .pyros-station-terminal .nasa-preset-btn,
-  .pyros-station-terminal .cd-range::-webkit-slider-thumb {
+  .pyros-station-terminal .cd-range::-webkit-slider-thumb,
+  .pyros-station-terminal .st-exterior-overlay,
+  .pyros-station-terminal .st-transition-curtain,
+  .pyros-station-terminal .st-interior-chrome {
     transition: none;
+  }
+}
+
+/* ============================================================================
+   5. ENVIRONMENT 01 — ORBITAL EXTERIOR OVERLAY & SCENE TRANSITION CURTAIN
+   ============================================================================ */
+
+.pyros-station-terminal .pyros-topbar {
+  transition: opacity 320ms cubic-bezier(0.22, 1, 0.36, 1), transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pyros-station-terminal.st-topbar-hidden .pyros-topbar {
+  opacity: 0;
+  transform: translateY(-10px);
+  pointer-events: none;
+}
+
+.pyros-station-terminal.st-mode-exterior #btn-open-nasa-explorer,
+.pyros-station-terminal.st-mode-exterior #btn-criteria-audit,
+.pyros-station-terminal.st-mode-exterior #btn-toggle-hud {
+  display: none;
+}
+
+.pyros-station-terminal .topbar-btn-exterior {
+  border-color: rgba(56, 189, 248, 0.44);
+  background: rgba(56, 189, 248, 0.12);
+  color: var(--st-cream);
+}
+
+.pyros-station-terminal .topbar-btn-exterior svg {
+  color: var(--st-cyan);
+}
+
+.pyros-station-terminal .topbar-btn-exterior:hover {
+  border-color: var(--st-cyan);
+  background: rgba(56, 189, 248, 0.22);
+}
+
+/* Interior Chrome Container (keeps all DOM IDs mounted for stationMain.js) */
+.pyros-station-terminal .st-interior-chrome {
+  position: fixed;
+  inset: 0;
+  z-index: 800;
+  pointer-events: none;
+  transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pyros-station-terminal .st-interior-chrome.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.pyros-station-terminal .st-interior-chrome.is-hidden * {
+  pointer-events: none !important;
+}
+
+.pyros-station-terminal .st-interior-chrome.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: none;
+}
+
+.pyros-station-terminal .st-interior-chrome.is-visible .viewpoint-strip,
+.pyros-station-terminal .st-interior-chrome.is-visible .hud-panel-unified:not(.collapsed):not(.hud-collapsed),
+.pyros-station-terminal .st-interior-chrome.is-visible .hud-reopen-tab.visible,
+.pyros-station-terminal .st-interior-chrome.is-visible > aside[aria-label='Evidence Map Handoff Inspector'] {
+  pointer-events: auto;
+}
+
+@media (max-width: 1279px) {
+  .pyros-station-terminal .pyros-topbar--terminal .topbar-btn-exterior .topbar-btn-label {
+    display: none;
+  }
+  .pyros-station-terminal .pyros-topbar--terminal .topbar-btn-exterior {
+    width: 30px;
+    padding: 0;
+  }
+}
+
+/* Full-screen black entry transition curtain */
+.pyros-station-terminal .st-transition-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: #000000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 520ms cubic-bezier(0.32, 0, 0.67, 0);
+}
+
+.pyros-station-terminal .st-transition-curtain.is-opaque {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Minimal Exterior Mission Interface Overlay */
+.pyros-station-terminal .st-exterior-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 620;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: calc(var(--st-topbar-h) + 28px) clamp(24px, 4.5vw, 56px) clamp(28px, 5vh, 52px);
+  transition: opacity 340ms cubic-bezier(0.22, 1, 0.36, 1), transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pyros-station-terminal .st-exterior-overlay.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.pyros-station-terminal .st-exterior-overlay.is-faded {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.pyros-station-terminal .st-exterior-overlay.is-faded * {
+  pointer-events: none !important;
+}
+
+/* Subtle left/bottom editorial gradient scrim so typography reads cleanly over orbital Earth */
+.pyros-station-terminal .st-exterior-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(6, 10, 18, 0.78) 0%, rgba(6, 10, 18, 0.38) 40%, rgba(6, 10, 18, 0) 68%),
+    linear-gradient(0deg, rgba(6, 10, 18, 0.72) 0%, rgba(6, 10, 18, 0.16) 36%, rgba(6, 10, 18, 0) 60%);
+}
+
+.pyros-station-terminal .st-exterior-mission-block {
+  position: relative;
+  z-index: 2;
+  max-width: 460px;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.pyros-station-terminal .st-ext-eyebrow-row {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-family: var(--st-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.pyros-station-terminal .st-ext-brand {
+  color: var(--st-lime);
+}
+
+.pyros-station-terminal .st-ext-sep {
+  color: rgba(233, 223, 195, 0.38);
+}
+
+.pyros-station-terminal .st-ext-env {
+  color: var(--st-cream-dim);
+}
+
+.pyros-station-terminal .st-ext-title {
+  margin: 0;
+  font-family: var(--st-font-display);
+  font-size: clamp(32px, 4.1vw, 52px);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #f4ecda;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55);
+}
+
+.pyros-station-terminal .st-ext-rule {
+  width: 72px;
+  height: 1px;
+  background: rgba(196, 209, 139, 0.52);
+  margin: 2px 0;
+}
+
+.pyros-station-terminal .st-ext-specs {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-family: var(--st-font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--st-cyan);
+}
+
+.pyros-station-terminal .st-ext-desc {
+  margin: 2px 0 4px;
+  max-width: 420px;
+  font-family: var(--st-font-sans);
+  font-size: 14px;
+  line-height: 1.55;
+  color: rgba(233, 223, 195, 0.88);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55);
+}
+
+.pyros-station-terminal .st-ext-loader {
+  width: min(300px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pyros-station-terminal .st-ext-loader-meta {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--st-font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--st-cream-dim);
+}
+
+.pyros-station-terminal .st-ext-loader-track {
+  width: 100%;
+  height: 2px;
+  background: rgba(233, 223, 195, 0.16);
+  overflow: hidden;
+}
+
+.pyros-station-terminal .st-ext-loader-fill {
+  height: 100%;
+  background: var(--st-lime);
+  transition: width 160ms ease;
+}
+
+.pyros-station-terminal .st-ext-error {
+  padding: 10px 12px;
+  border: 1px solid rgba(229, 72, 77, 0.45);
+  background: rgba(16, 18, 22, 0.9);
+  border-radius: 3px;
+  max-width: 390px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pyros-station-terminal .st-ext-error-title {
+  font-family: var(--st-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--st-critical);
+}
+
+.pyros-station-terminal .st-ext-error-detail {
+  font-size: 12px;
+  color: var(--st-cream-dim);
+}
+
+.pyros-station-terminal .st-ext-error-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.pyros-station-terminal .st-ext-secondary-btn {
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 3px;
+  background: rgba(32, 34, 27, 0.9);
+  border: 1px solid rgba(196, 209, 139, 0.38);
+  color: var(--st-cream);
+  font-family: var(--st-font-ui);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pyros-station-terminal .st-ext-secondary-btn:hover {
+  border-color: var(--st-lime);
+  color: var(--st-lime);
+}
+
+.pyros-station-terminal .st-ext-cta-row {
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.pyros-station-terminal .st-ext-simulate-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  height: 44px;
+  padding: 0 24px;
+  border-radius: 3px;
+  background: var(--st-lime);
+  border: 1px solid rgba(210, 223, 155, 0.9);
+  color: #12140f;
+  font-family: var(--st-font-display);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48);
+  transition: background-color 160ms ease, transform 160ms ease, opacity 160ms ease, box-shadow 160ms ease;
+}
+
+.pyros-station-terminal .st-ext-simulate-btn .st-ext-arrow {
+  display: inline-block;
+  transition: transform 160ms ease;
+}
+
+.pyros-station-terminal .st-ext-simulate-btn:hover:not(:disabled) {
+  background: var(--st-lime-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+}
+
+.pyros-station-terminal .st-ext-simulate-btn:hover:not(:disabled) .st-ext-arrow {
+  transform: translateX(3px);
+}
+
+.pyros-station-terminal .st-ext-simulate-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.pyros-station-terminal .st-ext-simulate-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.pyros-station-terminal .st-ext-orbit-hint {
+  font-family: var(--st-font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.05em;
+  color: rgba(233, 223, 195, 0.62);
+}
+
+.pyros-station-terminal .st-ext-credits {
+  position: absolute;
+  right: clamp(20px, 3vw, 40px);
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index: 2;
+  pointer-events: auto;
+  font-family: var(--st-font-mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: rgba(233, 223, 195, 0.56);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.65);
+}
+
+.pyros-station-terminal .st-ext-credits a {
+  color: rgba(233, 223, 195, 0.82);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.pyros-station-terminal .st-ext-credits a:hover {
+  color: var(--st-lime);
+}
+
+@media (max-width: 899px) {
+  .pyros-station-terminal .st-exterior-overlay {
+    padding: calc(var(--st-topbar-h) + 16px) 18px calc(54px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .pyros-station-terminal .st-exterior-scrim {
+    background:
+      linear-gradient(0deg, rgba(6, 10, 18, 0.88) 0%, rgba(6, 10, 18, 0.5) 38%, rgba(6, 10, 18, 0) 68%);
+  }
+
+  .pyros-station-terminal .st-exterior-mission-block {
+    max-width: 100%;
+    gap: 8px;
+  }
+
+  .pyros-station-terminal .st-ext-eyebrow-row {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+  }
+
+  .pyros-station-terminal .st-ext-title {
+    font-size: clamp(25px, 6.8vw, 35px);
+  }
+
+  .pyros-station-terminal .st-ext-specs {
+    font-size: 10px;
+    gap: 8px;
+  }
+
+  .pyros-station-terminal .st-ext-desc {
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  .pyros-station-terminal .st-ext-cta-row {
+    width: 100%;
+    gap: 10px;
+  }
+
+  .pyros-station-terminal .st-ext-simulate-btn {
+    width: 100%;
+    height: 42px;
+  }
+
+  .pyros-station-terminal .st-ext-orbit-hint {
+    display: none;
+  }
+
+  .pyros-station-terminal .st-ext-credits {
+    left: 18px;
+    right: 18px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    font-size: 8.5px;
+    line-height: 1.3;
+    text-align: left;
   }
 }
