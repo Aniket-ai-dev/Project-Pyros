@@ -17,13 +17,14 @@
  *   - Powerful internal living core illumination (warm living quarters light + cyan ice-scattering glow)
  *   - Pressurized airlock vestibule with pressure hatch, viewing window, dog latch handle, and status LED
  *   - Dual flexible umbilical ducts snaking across the regolith
- *   - Left support module (telemetry container with NASA meatball logo, dials, 4 telescoping legs, and work floodlight)
+ *   - Left support module (telemetry container with official NASA logo, dials, 4 telescoping legs, and work floodlight)
  *   - Right support module (ECLSS power generator with dual tanks, 4 outriggers, and red inspection status light)
  *   - Surface combustion research chamber on a machined stand connected via life-support umbilical
  * - 5 Interactive Simulation Modes: Normal, Power, Life Support, Thermal, Emergency
  */
 
 import * as THREE from 'three';
+import { createOfficialNASALogoTexture, createOfficialNASALogoMesh } from './nasaLogoDecal.js';
 
 // Fast 2D Gradient Noise for Lunar Terrain
 class FastPerlin {
@@ -161,6 +162,7 @@ export class MoonBaseScene {
     this.textures.iceDome = this.createIceDomeAlbedoTexture();
     this.textures.iceDomeNormal = this.createIceDomeNormalTexture();
     this.textures.moduleGauges = this.createModuleGaugesTexture();
+    this.textures.nasaLogo = createOfficialNASALogoTexture();
     this.textures.corrugated = this.createCorrugatedHoseTexture();
     this.textures.earth = this.createProceduralEarthTexture();
     this.textures.combustionPlaque = this.createCombustionPlaqueTexture();
@@ -389,29 +391,6 @@ export class MoonBaseScene {
     ctx.strokeStyle = '#9e978e';
     ctx.lineWidth = 3;
     ctx.strokeRect(8, 8, size - 16, size - 16);
-
-    // NASA Meatball Logo
-    const cx = size * 0.35;
-    const cy = size * 0.45;
-
-    ctx.fillStyle = '#0b3d91';
-    ctx.beginPath();
-    ctx.arc(cx, cy, 55, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.strokeStyle = '#ef4444';
-    ctx.lineWidth = 8;
-    ctx.beginPath();
-    ctx.moveTo(cx - 50, cy + 28);
-    ctx.lineTo(cx, cy - 35);
-    ctx.lineTo(cx + 50, cy + 28);
-    ctx.stroke();
-
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 24px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('NASA', cx, cy + 3);
 
     // Dial Gauges
     const g1x = size * 0.75;
@@ -938,6 +917,10 @@ export class MoonBaseScene {
     );
     frontPanel.position.set(0, 1.55, 1.26);
     leftModGroup.add(frontPanel);
+
+    if (this.textures.nasaLogo) {
+      leftModGroup.add(createOfficialNASALogoMesh(this.textures.nasaLogo));
+    }
 
     // 4 Telescoping Legs with Footpads
     [-1.3, 1.3].forEach(lx => {

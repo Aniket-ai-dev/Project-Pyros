@@ -27,6 +27,7 @@
  */
 
 import * as THREE from 'three';
+import { createOfficialNASALogoTexture, createOfficialNASALogoMesh } from '../three/nasaLogoDecal.js';
 
 // =========================================================================
 // FAST 2D GRADIENT NOISE (PERLIN / FBM) FOR GEOLOGICAL SYNTHESIS
@@ -164,6 +165,7 @@ export class MarsSurfaceScene {
     this.textures.iceDome = this.createIceDomeAlbedoTexture();
     this.textures.iceDomeNormal = this.createIceDomeNormalTexture();
     this.textures.moduleGauges = this.createModuleGaugesTexture();
+    this.textures.nasaLogo = createOfficialNASALogoTexture();
     this.textures.corrugated = this.createCorrugatedHoseTexture();
     this.textures.solar = this.createSolarPanelTexture();
     this.textures.foil = this.createGoldFoilTexture();
@@ -496,39 +498,6 @@ export class MarsSurfaceScene {
     ctx.strokeStyle = '#9e978e';
     ctx.lineWidth = 3;
     ctx.strokeRect(8, 8, size - 16, size - 16);
-
-    // --- NASA MEATBALL LOGO BADGE (Top Center) ---
-    const cx = size * 0.35;
-    const cy = size * 0.45;
-
-    // Blue sphere
-    ctx.fillStyle = '#0b3d91';
-    ctx.beginPath();
-    ctx.arc(cx, cy, 55, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Red aeronautics chevron
-    ctx.strokeStyle = '#ef4444';
-    ctx.lineWidth = 8;
-    ctx.beginPath();
-    ctx.moveTo(cx - 50, cy + 28);
-    ctx.lineTo(cx, cy - 35);
-    ctx.lineTo(cx + 50, cy + 28);
-    ctx.stroke();
-
-    // White NASA text
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 24px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('NASA', cx, cy + 2);
-
-    // White orbital ellipse
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.ellipse(cx, cy, 60, 22, -0.45, 0, Math.PI * 2);
-    ctx.stroke();
 
     // --- DUAL INSTRUMENTATION DIAL GAUGES (Right Side) ---
     // Gauge 1: RED DIAL (Top Right)
@@ -1132,7 +1101,7 @@ export class MarsSurfaceScene {
     outpostGroup.add(hose2);
 
     // =======================================================================
-    // D. LEFT SUPPORT MODULE (Telemetry Container with NASA meatball & gauges)
+    // D. LEFT SUPPORT MODULE (Telemetry Container with official NASA logo & gauges)
     // =======================================================================
     const leftModGroup = new THREE.Group();
     leftModGroup.position.set(-8.6, 0, 0.6);
@@ -1150,7 +1119,7 @@ export class MarsSurfaceScene {
     boxBody.receiveShadow = true;
     leftModGroup.add(boxBody);
 
-    // Front instrument panel with NASA logo and dual dial gauges
+    // Front instrument panel with dual dial gauges and official NASA logo decal
     const gaugeMat = new THREE.MeshStandardMaterial({
       map: this.textures.moduleGauges,
       roughness: 0.4,
@@ -1159,6 +1128,10 @@ export class MarsSurfaceScene {
     const frontPanel = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 1.8), gaugeMat);
     frontPanel.position.set(0, 1.55, 1.26);
     leftModGroup.add(frontPanel);
+
+    if (this.textures.nasaLogo) {
+      leftModGroup.add(createOfficialNASALogoMesh(this.textures.nasaLogo));
+    }
 
     // 4 Telescoping Support Legs with Footpads
     [-1.3, 1.3].forEach(lx => {
