@@ -3,7 +3,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import SimulationTopBar from '@/components/layout/SimulationTopBar';
-import InvestigationExplorerModal from '@/components/station/InvestigationExplorerModal';
+import InvestigationExplorerModal, {
+  type ArchiveConditionPayload,
+  type ArchiveStationLaunchPayload,
+} from '@/components/station/InvestigationExplorerModal';
+import { queuePendingStationLaunch } from '@/ui/InvestigationExplorer.js';
 import CriteriaAuditModal from '@/components/station/CriteriaAuditModal';
 import { NASADataService } from '@/services/NASADataService';
 import {
@@ -20,6 +24,7 @@ import {
   generateEvidenceCsvReport,
   generateReproducibleJsonReport,
   generateReproducibleMarkdownReport,
+  getMergedCitationsRegistry,
   getSnapshotEvidencePayload,
   matchesEvidenceFilters,
   pressureFromAtm,
@@ -37,6 +42,7 @@ import { ExperimentalSimulationComparison } from './ExperimentalSimulationCompar
 import { PhysicsModelPanel } from './PhysicsModelPanel';
 import { ParameterSensitivityPanel } from './ParameterSensitivityPanel';
 import { ResearchGapWorkbench } from './ResearchGapWorkbench';
+import { NasaStandardsAndSourcesPanel, type NasaPanelTab } from './NasaStandardsAndSourcesPanel';
 import EvidenceAIAssistant from './EvidenceAIAssistant';
 import './oxygen-map.css';
 
@@ -102,15 +108,41 @@ export default function OxygenMapView({ fontClassName = '' }: OxygenMapViewProps
   const [hoveredPoint, setHoveredPoint] = useState<EvidenceRecord | null>(null);
   const [activeResultTab, setActiveResultTab] = useState<ResultTab>('runs');
   const [explorerOpen, setExplorerOpen] = useState<boolean>(false);
+  const [explorerInitialInvId, setExplorerInitialInvId] = useState<string | null>(null);
   const [showAudit, setShowAudit] = useState<boolean>(false);
   const [showAI, setShowAI] = useState<boolean>(false);
   const [backendAnalysis, setBackendAnalysis] = useState<EvidenceAnalysisResult | null>(null);
+  const [nasaPanelTab, setNasaPanelTab] = useState<NasaPanelTab>('sources');
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const tabParam = params.get('tab');
+    const hash = window.location.hash;
+    if (tabParam === 'std6001' || hash === '#std6001-divergence') {
+      setNasaPanelTab('std6001');
+    } else if (tabParam === 'citations') {
+      setNasaPanelTab('citations');
+    } else if (tabParam === 'sources' || hash === '#nasa-sources') {
+      setNasaPanelTab('sources');
+    }
+    if (tabParam === 'std6001' || tabParam === 'sources' || tabParam === 'citations' || hash === '#std6001-divergence' || hash === '#nasa-sources') {
+      window.setTimeout(() => {
+        document.getElementById('std6001-divergence')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 150);
+    }
+  }, []);
 
   useEffect(() => {
     const expBtn = document.getElementById('btn-open-nasa-explorer');
     const auditBtn = document.getElementById('btn-criteria-audit');
     const fsBtn = document.getElementById('btn-fullscreen');
-    const onExp = () => setExplorerOpen(true);
+    const onExp = () => {
+      setExplorerOpen((prev) => {
+        if (!prev) setExplorerInitialInvId(null);
+        return !prev;
+      });
+    };
     const onAudit = () => setShowAudit(true);
     const onFs = () => {
       if (typeof document === 'undefined') return;
@@ -130,10 +162,18 @@ export default function OxygenMapView({ fontClassName = '' }: OxygenMapViewProps
     };
   }, []);
 
+  useEffect(() => {
+    const expBtn = document.getElementById('btn-open-nasa-explorer');
+    if (!expBtn) return;
+    expBtn.classList.toggle('active', explorerOpen);
+    expBtn.setAttribute('aria-expanded', explorerOpen ? 'true' : 'false');
+    expBtn.setAttribute('aria-pressed', explorerOpen ? 'true' : 'false');
+  }, [explorerOpen]);
+
   // Sync live backend engine non-blockingly with AbortController & schema verification
   useEffect(() => {
     const controller = new AbortController();
-    const service = new NASADataService();
+    const service = dataServiceRef.current ?? new NASADataService();
     dataServiceRef.current = service;
 
     async function syncLiveDataset() {
@@ -341,7 +381,7 @@ export default function OxygenMapView({ fontClassName = '' }: OxygenMapViewProps
     setTargetAirflowCmS(preset.default_airflow_cm_s);
   };
 
-  const handleManualTarget = (nextO2: number, nextAtm: number) => {
+  const handleManualTarget = useCallback((nextO2: number, nextAtm: number) => {
     const clampedO2 = Math.max(0, Math.min(100, Number(nextO2)));
     const clampedAtm = Math.max(0.05, Math.min(5.2, Number(nextAtm)));
     setO2Pct(clampedO2);
@@ -350,7 +390,46 @@ export default function OxygenMapView({ fontClassName = '' }: OxygenMapViewProps
       (p) => Math.abs(p.o2_pct - clampedO2) < 0.25 && Math.abs(p.pressure_atm - clampedAtm) < 0.008,
     );
     setActivePresetId(matchingPreset ? matchingPreset.id : null);
-  };
+  }, []);
+
+  const handleFilterInvestigationFromArchive = useCallback((invId: string) => {
+    setInvestigationFilter(invId);
+    setCampaignFilter('ALL');
+    setExplorerOpen(false);
+    setExplorerInitialInvId(null);
+    document.querySelector('.oxmap-workstation')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, []);
+
+  const handleApplyArchiveCondition = useCallback(
+    (condition: ArchiveConditionPayload) => {
+      const nextO2 = condition.o2Pct !== null ? condition.o2Pct : o2Pct;
+      const nextAtm = condition.pressureAtm !== null ? condition.pressureAtm : pressureAtm;
+      handleManualTarget(nextO2, nextAtm);
+      if (condition.gravityG !== null) {
+        setTargetGravityG(condition.gravityG);
+      }
+      if (condition.airflowCmS !== null) {
+        setTargetAirflowCmS(condition.airflowCmS);
+      }
+      if (condition.material) {
+        setTargetMaterial(condition.material);
+      }
+      setExplorerOpen(false);
+      setExplorerInitialInvId(null);
+      document.querySelector('.oxmap-workstation')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    },
+    [handleManualTarget, o2Pct, pressureAtm],
+  );
+
+  const handleLaunchArchiveInStation = useCallback(
+    (simConfig: ArchiveStationLaunchPayload) => {
+      queuePendingStationLaunch(simConfig);
+      setExplorerOpen(false);
+      setExplorerInitialInvId(null);
+      router.push('/station');
+    },
+    [router],
+  );
 
   const handleSelectPoint = useCallback((pt: EvidenceRecord) => {
     setSelectedPoint(pt);
@@ -468,6 +547,10 @@ export default function OxygenMapView({ fontClassName = '' }: OxygenMapViewProps
 
   const baseCov = payloadMeta.coverage_analytics;
   const displayedHeroPoolTotal = hasActiveFilters ? filteredCoverage.total_individual_runs : baseCov.total_individual_runs;
+  const mergedCitationsRegistry = useMemo(
+    () => getMergedCitationsRegistry(payloadMeta.citations_registry),
+    [payloadMeta.citations_registry],
+  );
 
   const OXYGEN_MAP_SHORTCUTS = useMemo(
     () => [
@@ -528,6 +611,16 @@ export default function OxygenMapView({ fontClassName = '' }: OxygenMapViewProps
               <div className="oxmap-topbar-actions">
                 <button type="button" className="oxmap-topbar-btn" onClick={() => setShowAudit(true)}>
                   NASA-STD-6001 Audit
+                </button>
+                <button
+                  type="button"
+                  className="oxmap-topbar-btn"
+                  onClick={() => {
+                    setNasaPanelTab('sources');
+                    document.getElementById('std6001-divergence')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
+                >
+                  11 NASA Sources ↓
                 </button>
                 <button type="button" className="oxmap-topbar-btn" onClick={() => handleDownloadCsv('matched')}>
                   Export CSV
@@ -1095,6 +1188,7 @@ export default function OxygenMapView({ fontClassName = '' }: OxygenMapViewProps
           <PhysicsModelPanel
             spec={analysis.physics_models}
             gravityG={targetGravityG}
+            citationsRegistry={mergedCitationsRegistry}
             onLaunchSimulator={handleLaunchHabitatSim}
           />
         </section>
@@ -1184,12 +1278,15 @@ export default function OxygenMapView({ fontClassName = '' }: OxygenMapViewProps
             toleranceO2={toleranceO2}
             toleranceAtm={toleranceAtm}
             pressureUnit={pressureUnit}
-            citationsRegistry={payloadMeta.citations_registry}
+            citationsRegistry={mergedCitationsRegistry}
             isComparePinned={Boolean(selectedPoint && pinnedRecords.some((p) => p.point_id === selectedPoint.point_id))}
             pinnedCount={pinnedRecords.length}
             onToggleComparePin={handleToggleComparePin}
             onClose={() => setSelectedPoint(null)}
-            onOpenInvestigationExplorer={() => setExplorerOpen(true)}
+            onOpenInvestigationExplorer={(invId) => {
+              setExplorerInitialInvId(invId || null);
+              setExplorerOpen(true);
+            }}
           />
         </div>
 
@@ -1224,6 +1321,26 @@ export default function OxygenMapView({ fontClassName = '' }: OxygenMapViewProps
           datasetIdentity={payloadMeta.dataset_identity}
           pressureUnit={pressureUnit}
           hasActiveFilters={hasActiveFilters}
+        />
+
+        {/* Verified 11 Official NASA Resources & NASA-STD-6001B Divergence Matrix */}
+        <NasaStandardsAndSourcesPanel
+          activeTab={nasaPanelTab}
+          onTabChange={setNasaPanelTab}
+          targetO2={o2Pct}
+          targetPressureAtm={pressureAtm}
+          targetGravityG={targetGravityG}
+          onFilterInvestigation={(invId) => {
+            setInvestigationFilter(invId);
+            setCampaignFilter('ALL');
+            document.querySelector('.oxmap-workstation')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }}
+          onFilterCampaign={(camp) => {
+            setCampaignFilter(camp);
+            setInvestigationFilter('ALL');
+            document.querySelector('.oxmap-workstation')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }}
+          onOpenAuditModal={() => setShowAudit(true)}
         />
 
         {/* Multi-Run Comparison Queue & 10-Regime Coverage Matrix */}
@@ -1442,7 +1559,19 @@ export default function OxygenMapView({ fontClassName = '' }: OxygenMapViewProps
       {explorerOpen && (
         <InvestigationExplorerModal
           isOpen={explorerOpen}
-          onClose={() => setExplorerOpen(false)}
+          onClose={() => {
+            setExplorerOpen(false);
+            setExplorerInitialInvId(null);
+          }}
+          initialInvestigationId={explorerInitialInvId}
+          activeInvestigationFilter={investigationFilter}
+          dataService={dataServiceRef.current}
+          ntrsInvestigations={payloadMeta.investigations}
+          citationsRegistry={mergedCitationsRegistry}
+          points={points}
+          onFilterOnMap={handleFilterInvestigationFromArchive}
+          onApplyTestCondition={handleApplyArchiveCondition}
+          onLaunchInStation={handleLaunchArchiveInStation}
         />
       )}
 

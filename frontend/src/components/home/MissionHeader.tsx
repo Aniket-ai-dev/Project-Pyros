@@ -9,14 +9,14 @@ interface MissionHeaderProps {
   backendStatus: BackendHealthStatus;
   onRecheckBackend: () => void;
   onOpenScienceMissions: () => void;
-  onReplayIntro: () => void;
+  onOpenSources: () => void;
 }
 
 export default function MissionHeader({
   backendStatus,
   onRecheckBackend,
   onOpenScienceMissions,
-  onReplayIntro,
+  onOpenSources,
 }: MissionHeaderProps) {
   const [statusOpen, setStatusOpen] = useState(false);
   const popoverWrapRef = useRef<HTMLDivElement | null>(null);
@@ -158,10 +158,10 @@ export default function MissionHeader({
 
         <button
           type="button"
-          id="btn-replay-intro"
+          id="btn-nasa-sources"
           className="term-nav-btn"
-          onClick={onReplayIntro}
-          title="Replay supersonic launch intro"
+          onClick={onOpenSources}
+          title="View all official NASA dataset links, portals & citations"
         >
           <svg
             width="15"
@@ -174,10 +174,11 @@ export default function MissionHeader({
             strokeLinejoin="round"
             aria-hidden="true"
           >
-            <circle cx="12" cy="12" r="9" />
-            <polygon points="10 8.5 16 12 10 15.5 10 8.5" fill="currentColor" stroke="none" />
+            <ellipse cx="12" cy="5" rx="8" ry="3" />
+            <path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5" />
+            <path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3" />
           </svg>
-          <span>Replay Intro</span>
+          <span>Sources</span>
         </button>
 
         {statusOpen && (
@@ -198,13 +199,26 @@ export default function MissionHeader({
               <span>Cached Investigations</span>
               <strong>22 FLIGHT RECORDS</strong>
             </div>
-            <button
-              type="button"
-              className="term-status-recheck"
-              onClick={onRecheckBackend}
-            >
-              Re-probe /health endpoint
-            </button>
+            <div className="term-status-pop-row">
+              <span>Verified NASA Sources</span>
+              <strong>11 OFFICIAL PORTALS</strong>
+            </div>
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                className="term-status-recheck"
+                onClick={onRecheckBackend}
+              >
+                Re-probe /health endpoint
+              </button>
+              <Link
+                href="/oxygen-map?tab=sources#nasa-sources"
+                className="term-status-recheck"
+                style={{ textDecoration: 'none' }}
+              >
+                11 NASA Sources ↗
+              </Link>
+            </div>
           </div>
         )}
       </nav>

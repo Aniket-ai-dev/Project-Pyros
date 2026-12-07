@@ -9,6 +9,7 @@ import {
   classifyEvidenceRecord,
   compareRecordToScenarioLocal,
   formatPressureValue,
+  getOfficialInvestigationDetailLink,
 } from '@/lib/oxygenEvidenceMap';
 import {
   HabitatScenarioTarget,
@@ -144,6 +145,12 @@ export function EvidenceInspectorDrawer({
     ([, st]) => !String(st).startsWith('Not reported') && !String(st).startsWith('Not applicable') && !String(st).startsWith('Unknown'),
   ).length;
 
+  const officialDetailLink = getOfficialInvestigationDetailLink(
+    record.investigation_id,
+    record.acronym,
+    record.campaign,
+  );
+
   const handleLaunchSim = (slug: SimulatorSlug, mode: 'experimental' | 'habitat') => {
     const handoff = createEvidenceSimulatorHandoff({
       simulator: slug,
@@ -215,6 +222,16 @@ export function EvidenceInspectorDrawer({
           >
             Original Source ↗
           </a>
+          {officialDetailLink && (
+            <a
+              href={officialDetailLink.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="oxmap-btn-secondary"
+            >
+              {officialDetailLink.label} ↗
+            </a>
+          )}
           <button type="button" className="oxmap-btn-close" onClick={onClose}>
             ✕ Close
           </button>

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { getApiBaseUrl } from '@/services/NASADataService';
 
 interface Props {
@@ -258,6 +259,13 @@ export default function StationHUD({
             >
               <span>Explore 22 NASA Missions</span>
             </button>
+            <Link
+              href="/oxygen-map?tab=sources#nasa-sources"
+              className="cd-action-btn secondary"
+              style={{ width: '100%', marginTop: '8px', display: 'flex', justifyContent: 'center', textDecoration: 'none' }}
+            >
+              View 11 Official NASA Sources ↗
+            </Link>
           </div>
         </div>
       )}
@@ -332,6 +340,13 @@ export default function StationHUD({
             >
               <span>Open Criteria Audit Modal</span>
             </button>
+            <Link
+              href="/oxygen-map?tab=std6001#std6001-divergence"
+              className="cd-action-btn secondary"
+              style={{ width: '100%', marginTop: '8px', display: 'flex', justifyContent: 'center', textDecoration: 'none' }}
+            >
+              NASA-STD-6001B Divergence Matrix ↗
+            </Link>
           </div>
         </div>
       )}

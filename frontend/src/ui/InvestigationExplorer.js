@@ -11,6 +11,7 @@
  */
 
 import './investigation-explorer.css';
+import { getOfficialInvestigationDetailLink } from '../lib/physicsRegistry';
 
 const TERMINAL_FONT_VARS = [
   '--font-terminal-display',
@@ -246,7 +247,14 @@ export class InvestigationExplorer {
 
           <div class="results-meta-bar">
             <span id="txt-results-count" class="results-count">Loading investigations...</span>
-            <span class="results-hint">Select any mission card to open its dossier &amp; test atmosphere conditions</span>
+            <span class="results-hint">
+              Sources:
+              <a href="https://psi.nasa.gov/" target="_blank" rel="noopener noreferrer" class="archive-source-link">PSI ↗</a>
+              <a href="https://ntrs.nasa.gov/" target="_blank" rel="noopener noreferrer" class="archive-source-link">NTRS ↗</a>
+              <a href="https://standards.nasa.gov/standard/NASA/NASA-STD-6001" target="_blank" rel="noopener noreferrer" class="archive-source-link">NASA-STD-6001B ↗</a>
+              <a href="https://www.nasa.gov/wp-content/uploads/2015/10/iss_combustion_science_guide_tagged.pdf" target="_blank" rel="noopener noreferrer" class="archive-source-link">SP-2016-627 ↗</a>
+              <a href="https://www.nasa.gov/glenn/combustion-and-reacting-systems" target="_blank" rel="noopener noreferrer" class="archive-source-link">NASA Glenn ↗</a>
+            </span>
           </div>
 
           <div id="investigations-grid" class="investigations-grid-scroll"></div>
@@ -1127,6 +1135,9 @@ export class InvestigationExplorer {
         </li>
       `).join('');
 
+      const officialPage = getOfficialInvestigationDetailLink(invId, acronym, detail.project);
+      const psiSearchUrl = detail.psi_url || `https://psi.nasa.gov/physci/repo/search?q=${encodeURIComponent(acronym)}`;
+
       content.innerHTML = `
         <div class="dossier-hero-meta">
           <div class="acronym-title-row">
@@ -1139,6 +1150,8 @@ export class InvestigationExplorer {
             <span class="dossier-tag pillar">${escapeHtml(pillar)}</span>
             <span class="dossier-tag gravity">${escapeHtml(gravity)}</span>
             <span class="dossier-tag relevance">RELEVANCE: ${relevanceDisplay}%</span>
+            <a href="${escapeHtml(psiSearchUrl)}" target="_blank" rel="noopener noreferrer" class="archive-source-link">NASA PSI Dataset ↗</a>
+            ${officialPage ? `<a href="${escapeHtml(officialPage.url)}" target="_blank" rel="noopener noreferrer" class="archive-source-link">${escapeHtml(officialPage.label)} ↗</a>` : ''}
           </div>
         </div>
 

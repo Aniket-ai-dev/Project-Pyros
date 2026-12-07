@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import * as THREE from 'three';
 import SimulationTopBar from '../layout/SimulationTopBar';
 import EvidenceHandoffBanner from '../layout/EvidenceHandoffBanner';
@@ -911,6 +912,13 @@ export default function SpaceStationView({ fontClassName = '' }: SpaceStationVie
               >
                 Open Full 22-Investigation Archive
               </button>
+              <Link
+                href="/oxygen-map?tab=std6001#std6001-divergence"
+                className="btn-secondary-inline"
+                style={{ marginTop: 6, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}
+              >
+                NASA-STD-6001B Divergence &amp; 11 Sources ↗
+              </Link>
             </div>
 
             <div className="cd-section-head">
@@ -1070,6 +1078,34 @@ export default function SpaceStationView({ fontClassName = '' }: SpaceStationVie
               <p className="cd-section-hint">
                 As gravitational acceleration approaches zero, buoyant upward flow collapses. Oxygen transport relies on molecular diffusion, forming spherical soot shells with lower peak chemiluminescence in the CH* and C2* spectral bands.
               </p>
+            </div>
+
+            <div className="cd-chart-card">
+              <div className="cd-section-head">
+                <span className="cd-section-title">NASA-STD-6001B Validation</span>
+                <span className="cd-section-badge">0g DIVERGENCE</span>
+              </div>
+              <p className="cd-section-hint">
+                Materials passing 1g Test 1 can burn faster or at lower O₂ in 0g flow (BASS-II, Saffire, SoFIE-GEL). Inspect the divergence matrix and all 11 official NASA data sources.
+              </p>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>
+                <Link
+                  href="/oxygen-map?tab=std6001#std6001-divergence"
+                  className="btn-secondary-inline"
+                  style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}
+                >
+                  Open STD-6001B Matrix →
+                </Link>
+                <a
+                  href="https://standards.nasa.gov/standard/NASA/NASA-STD-6001"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-secondary-inline"
+                  style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}
+                >
+                  NASA-STD-6001B ↗
+                </a>
+              </div>
             </div>
           </div>
 

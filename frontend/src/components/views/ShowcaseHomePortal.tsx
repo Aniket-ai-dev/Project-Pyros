@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import StarsBackground from '../ui/StarsBackground';
 import SupersonicLaunchLoader from './SupersonicLaunchLoader';
+import NasaSourcesModal from '../home/NasaSourcesModal';
 
 interface EnvSpec {
   id: string;
@@ -221,6 +222,7 @@ export default function ShowcaseHomePortal() {
   const [selectedId, setSelectedId] = useState<string>('station');
   const [backendStatus, setBackendStatus] = useState<'checking' | 'online' | 'fallback'>('checking');
   const [showIntro, setShowIntro] = useState(true);
+  const [sourcesOpen, setSourcesOpen] = useState(false);
 
   const explorerRef = useRef<{ open: () => void; closeAll?: () => void; destroy?: () => void } | null>(null);
   const auditRef = useRef<{ open: () => void } | null>(null);
@@ -244,15 +246,6 @@ export default function ShowcaseHomePortal() {
       // Ignore storage access errors
     }
     setShowIntro(false);
-  };
-
-  const handleReplayIntro = () => {
-    try {
-      window.sessionStorage.removeItem('pyros_intro_seen');
-    } catch {
-      // Ignore storage access errors
-    }
-    setShowIntro(true);
   };
 
   useEffect(() => {
@@ -373,15 +366,17 @@ export default function ShowcaseHomePortal() {
 
           <button
             type="button"
-            id="btn-replay-intro"
+            id="btn-nasa-sources"
             className="topbar-btn"
-            onClick={handleReplayIntro}
-            title="Replay supersonic launch intro"
+            onClick={() => setSourcesOpen(true)}
+            title="View all official NASA dataset links, portals & citations"
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-              <polygon points="5 3 19 12 5 21 5 3" />
+              <ellipse cx="12" cy="5" rx="8" ry="3" />
+              <path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5" />
+              <path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3" />
             </svg>
-            <span>Replay Intro</span>
+            <span>Sources</span>
           </button>
         </div>
       </header>
@@ -511,6 +506,11 @@ export default function ShowcaseHomePortal() {
         </section>
       </main>
       </div>
+      <NasaSourcesModal
+        isOpen={sourcesOpen}
+        onClose={() => setSourcesOpen(false)}
+        onOpenArchive={() => explorerRef.current?.open()}
+      />
     </>
   );
 }

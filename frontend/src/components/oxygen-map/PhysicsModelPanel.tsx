@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import {
   APPLICABILITY_LABELS,
   ApplicabilityClassification,
+  CitationRegistryEntry,
   PhysicsModelsSpec,
 } from '@/lib/oxygenEvidenceMap';
 import { SIMULATOR_LABELS, SimulatorSlug } from '@/lib/evidenceSimulationBridge';
@@ -11,6 +12,7 @@ import { SIMULATOR_LABELS, SimulatorSlug } from '@/lib/evidenceSimulationBridge'
 interface PhysicsModelPanelProps {
   spec: PhysicsModelsSpec;
   gravityG: number;
+  citationsRegistry?: Record<string, CitationRegistryEntry>;
   onLaunchSimulator: (slug: SimulatorSlug) => void;
 }
 
@@ -33,6 +35,7 @@ const APP_TONE_CLASS: Record<ApplicabilityClassification, string> = {
 export function PhysicsModelPanel({
   spec,
   gravityG,
+  citationsRegistry = {},
   onLaunchSimulator,
 }: PhysicsModelPanelProps) {
   const [activeModelId, setActiveModelId] = useState<string>(spec.models[0]?.id || 'dalton_po2');
@@ -154,7 +157,36 @@ export function PhysicsModelPanel({
             </div>
             <div>
               <strong>Source Basis:</strong> {selectedModel.theoretical_basis}
-              {selectedModel.citation_ids?.length ? ` [${selectedModel.citation_ids.join(', ')}]` : ''}
+              {selectedModel.citation_ids && selectedModel.citation_ids.length > 0 && (
+                <div className="oxmap-citations-row" style={{ marginTop: 6 }}>
+                  {selectedModel.citation_ids.map((cid) => {
+                    const cit = citationsRegistry[cid];
+                    if (cit && cit.canonical_url && cit.canonical_url.startsWith('http')) {
+                      return (
+                        <a
+                          key={cid}
+                          href={cit.canonical_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="oxmap-citation-pill"
+                          title={`${cit.title} (${cit.verification_status})`}
+                        >
+                          {cit.document_identifier || cid} ↗
+                        </a>
+                      );
+                    }
+                    return (
+                      <span
+                        key={cid}
+                        className="oxmap-citation-pill is-secondary"
+                        title={cit ? `${cit.title} — ${cit.supported_claim}` : cid}
+                      >
+                        {cit?.document_identifier || cid}
+                      </span>
+                    );
+                  })}
+                </div>
+              )}
             </div>
             <div>
               <strong>Assumptions:</strong> {selectedModel.assumptions.join('; ')}

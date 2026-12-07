@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import {
   CoverageAnalytics,
   DatasetIdentity,
+  NASA_OFFICIAL_RESOURCES,
   PressureUnit,
   ReconciliationCounts,
   formatPressureValue,
@@ -189,6 +190,29 @@ export function EvidenceCoverageAnalytics({
         </div>
         <div className="oxmap-mono-muted">
           Axis Completeness (secondary): {reconciliation.both_axes_runs_count.toLocaleString()} both axes · {reconciliation.plottable_missing_pressure_count} plotted P-null + {reconciliation.missing_both_axes_count} both-null = {reconciliation.missing_pressure_runs_count} missing P · {reconciliation.plottable_missing_oxygen_count} plotted O₂-null + {reconciliation.missing_both_axes_count} both-null = {reconciliation.missing_oxygen_runs_count} missing O₂
+        </div>
+      </div>
+
+      <div className="oxmap-nasa-quick-strip">
+        <div className="oxmap-nasa-quick-head">
+          <strong>Verified Official NASA Data Sources Used ({NASA_OFFICIAL_RESOURCES.length} Resources):</strong>
+          <a href="#std6001-divergence" className="oxmap-reset-link">
+            Inspect Full Validation Directory &amp; STD-6001B Matrix ↓
+          </a>
+        </div>
+        <div className="oxmap-citations-row" style={{ marginTop: 6 }}>
+          {NASA_OFFICIAL_RESOURCES.map((src) => (
+            <a
+              key={src.citation_id}
+              href={src.canonical_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="oxmap-citation-pill"
+              title={`${src.title} — ${src.used_for_in_pyros}`}
+            >
+              {String(src.source_number).padStart(2, '0')}. {src.short_label} ↗
+            </a>
+          ))}
         </div>
       </div>
 

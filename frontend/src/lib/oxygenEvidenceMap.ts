@@ -10,10 +10,15 @@
 import scientificEvidenceSnapshot from '../data/scientificEvidenceSnapshot.json';
 import {
   APPLICABILITY_LABELS,
+  CURATED_FLIGHT_NTRS_CITATIONS,
+  NASA_OFFICIAL_RESOURCES,
+  NASA_STD_6001B_DIVERGENCE_MATRIX,
+  OFFICIAL_CITATIONS_OVERRIDES,
   PHYSICS_ENGINE_VERSION,
   buildPhysicsModelsRegistrySpecLocal,
   classifyModelApplicabilityLocal,
   flameHeightScaling,
+  getOfficialInvestigationDetailLink,
   naturalConvectionVelocity,
   buoyancyStrength,
   oxygenEnhancementFactor,
@@ -22,18 +27,40 @@ import {
   roperConfidenceLabelLocal,
   type ApplicabilityClassification,
   type CitationRegistryEntry,
+  type CuratedNtrsCitationItem,
+  type OfficialNasaResource,
   type PhysicsModelSpecItem,
   type PhysicsModelsSpec,
+  type Std6001bDivergenceRow,
+  type Std6001bFlightEvidence,
 } from './physicsRegistry';
 
 export {
   APPLICABILITY_LABELS,
+  CURATED_FLIGHT_NTRS_CITATIONS,
+  NASA_OFFICIAL_RESOURCES,
+  NASA_STD_6001B_DIVERGENCE_MATRIX,
+  OFFICIAL_CITATIONS_OVERRIDES,
   PHYSICS_ENGINE_VERSION,
+  getOfficialInvestigationDetailLink,
   type ApplicabilityClassification,
   type CitationRegistryEntry,
+  type CuratedNtrsCitationItem,
+  type OfficialNasaResource,
   type PhysicsModelSpecItem,
   type PhysicsModelsSpec,
+  type Std6001bDivergenceRow,
+  type Std6001bFlightEvidence,
 };
+
+export function getMergedCitationsRegistry(
+  base?: Record<string, CitationRegistryEntry>,
+): Record<string, CitationRegistryEntry> {
+  return {
+    ...(base || {}),
+    ...OFFICIAL_CITATIONS_OVERRIDES,
+  };
+}
 
 export const ATM_TO_PSI = 14.696;
 export const ATM_TO_KPA = 101.325;
@@ -3306,7 +3333,7 @@ export function buildReproducibleReportObjectLocal(
   const citations: Array<{ investigation: string; reference: string; url: string; citation_ids: string[] }> = [];
   const seenCids = new Set<string>();
   const citationsRegEntries: CitationRegistryEntry[] = [];
-  const regMap = SNAPSHOT.citations_registry || {};
+  const regMap = getMergedCitationsRegistry(SNAPSHOT.citations_registry);
 
   for (const r of [
     ...analysis.matching_executed,
@@ -3392,6 +3419,8 @@ export function buildReproducibleReportObjectLocal(
     matching_planned_missions: analysis.matching_planned,
     source_citations: citations,
     citations_registry_entries: citationsRegEntries,
+    official_nasa_resources: NASA_OFFICIAL_RESOURCES,
+    std_6001b_divergence_matrix: NASA_STD_6001B_DIVERGENCE_MATRIX,
     non_experiment_disclosures: [
       'Derived physics outputs are model-derived screening calculations, NOT experimental NASA test measurements.',
       'Planned lunar investigations (LUCI, FM2) contain 0 flight data and are excluded from executed run counts.',
@@ -3479,6 +3508,13 @@ export function generateReproducibleMarkdownReport(
   for (const cit of report.citations_registry_entries || []) {
     lines.push(
       `- \`${cit.citation_id}\` [${cit.source_tier}, ${cit.verification_status}]: ${cit.document_identifier} — ${cit.title} (${cit.canonical_url})`,
+    );
+  }
+
+  lines.push('', '## 9. Verified Official NASA Resources Used (11 Challenge Sources)');
+  for (const src of NASA_OFFICIAL_RESOURCES) {
+    lines.push(
+      `- **${String(src.source_number).padStart(2, '0')}. ${src.short_label}** (${src.document_identifier}): ${src.canonical_url} — ${src.used_for_in_pyros}`,
     );
   }
 

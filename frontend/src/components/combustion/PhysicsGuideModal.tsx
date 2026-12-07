@@ -47,6 +47,21 @@ export default function PhysicsGuideModal({ isOpen, onClose }: Props) {
               Combustion becomes purely governed by <strong>isotropic molecular diffusion</strong>. Oxygen diffuses symmetrically from all radial directions toward the wick, and combustion products diffuse outward. Because there is no buoyant draft to stretch the gas, the flame naturally settles into a calm, ethereal <strong>spherical blue diffusion dome</strong>.
             </p>
           </div>
+
+          <div className="theory-box" style={{ marginTop: '16px' }}>
+            <div className="theory-heading">3. Official NASA Reference Sources</div>
+            <p style={{ marginBottom: '10px' }}>
+              Equations and flame regimes in this simulator are cross-checked against official NASA microgravity combustion references:
+            </p>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', fontSize: '12px' }}>
+              <a href="https://psi.nasa.gov/" target="_blank" rel="noopener noreferrer" style={{ color: '#38bdf8' }}>NASA PSI ↗</a>
+              <a href="https://ntrs.nasa.gov/" target="_blank" rel="noopener noreferrer" style={{ color: '#38bdf8' }}>NASA NTRS ↗</a>
+              <a href="https://www.nasa.gov/glenn/combustion-and-reacting-systems" target="_blank" rel="noopener noreferrer" style={{ color: '#38bdf8' }}>NASA Glenn Combustion ↗</a>
+              <a href="https://www.nasa.gov/wp-content/uploads/2015/10/iss_combustion_science_guide_tagged.pdf" target="_blank" rel="noopener noreferrer" style={{ color: '#38bdf8' }}>NASA SP-2016-627 PDF ↗</a>
+              <a href="https://standards.nasa.gov/standard/NASA/NASA-STD-6001" target="_blank" rel="noopener noreferrer" style={{ color: '#38bdf8' }}>NASA-STD-6001B ↗</a>
+              <a href="/oxygen-map?tab=sources#nasa-sources" style={{ color: '#c4d18b' }}>All 11 NASA Resources →</a>
+            </div>
+          </div>
         </div>
       </div>
     </div>

@@ -630,6 +630,31 @@
   min-width: 0;
 }
 
+#nasa-explorer-modal .nasa-filter-toolbar.nasa-filter-toolbar--with-search {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-items: end;
+  gap: 10px;
+}
+
+#nasa-explorer-modal .nasa-filter-toolbar--with-search .filter-group--search {
+  grid-column: 1 / span 3;
+}
+
+#nasa-explorer-modal .nasa-filter-toolbar--with-search .filter-group--pillar {
+  grid-column: 4 / span 3;
+}
+
+#nasa-explorer-modal .nasa-filter-toolbar--with-search .filter-group--fuel,
+#nasa-explorer-modal .nasa-filter-toolbar--with-search .filter-group--hardware,
+#nasa-explorer-modal .nasa-filter-toolbar--with-search .relevance-filter-group {
+  grid-column: span 2;
+}
+
+#nasa-explorer-modal .nasa-filter-toolbar--with-search .filter-range-slider {
+  width: 100%;
+}
+
 #nasa-explorer-modal .filter-group {
   display: flex;
   flex-direction: column;
@@ -677,7 +702,8 @@
   color: #171914;
 }
 
-#nasa-explorer-modal .nasa-select {
+#nasa-explorer-modal .nasa-select,
+#nasa-explorer-modal .archive-search-input {
   width: 100%;
   min-width: 0;
   height: 28px;
@@ -688,6 +714,42 @@
   color: var(--arch-cream);
   font-family: var(--arch-font-sans);
   font-size: 11.5px;
+}
+
+#nasa-explorer-modal .filter-group--search {
+  flex: 1 1 200px;
+  min-width: 170px;
+}
+
+#nasa-explorer-modal .archive-search-input::placeholder {
+  color: var(--arch-muted);
+}
+
+#nasa-explorer-modal .results-count-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+#nasa-explorer-modal .archive-filter-reset-btn {
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 3px;
+  background: rgba(229, 160, 59, 0.14);
+  border: 1px solid rgba(229, 160, 59, 0.42);
+  color: var(--arch-amber);
+  font-family: var(--arch-font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+#nasa-explorer-modal .archive-filter-reset-btn:hover {
+  background: rgba(229, 160, 59, 0.24);
+  border-color: var(--arch-amber);
+  color: var(--arch-cream);
 }
 
 #nasa-explorer-modal .filter-label-row {
@@ -715,10 +777,33 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 8px;
   padding: 7px 14px;
   background: #1a1c16;
   border-bottom: 1px solid var(--arch-border-subtle);
+}
+
+#nasa-explorer-modal .archive-source-link {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 6px;
+  padding: 2px 7px;
+  border-radius: 3px;
+  background: rgba(196, 209, 139, 0.12);
+  border: 1px solid rgba(196, 209, 139, 0.42);
+  color: var(--arch-lime);
+  font-family: var(--arch-font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+#nasa-explorer-modal .archive-source-link:hover {
+  background: rgba(196, 209, 139, 0.24);
+  border-color: var(--arch-lime);
+  color: var(--arch-cream);
 }
 
 #nasa-explorer-modal .results-count {
@@ -799,6 +884,11 @@
   background: linear-gradient(180deg, rgba(63, 185, 132, 0.12) 0%, var(--arch-surface) 100%);
 }
 
+#nasa-explorer-modal .investigation-card.is-map-filtered {
+  border-color: rgba(196, 209, 139, 0.72);
+  background: linear-gradient(180deg, rgba(196, 209, 139, 0.1) 0%, var(--arch-surface) 100%);
+}
+
 #nasa-explorer-modal .card-top-row,
 #nasa-explorer-modal .card-meta-footer {
   display: flex;
@@ -858,6 +948,12 @@
   background: rgba(229, 160, 59, 0.14);
   border-color: rgba(229, 160, 59, 0.42);
   color: #f3c173;
+}
+
+#nasa-explorer-modal .inv-sim-badge.map-active {
+  background: rgba(196, 209, 139, 0.18);
+  border-color: rgba(196, 209, 139, 0.58);
+  color: var(--arch-lime);
 }
 
 #nasa-explorer-modal .inv-name-title {
@@ -985,6 +1081,50 @@
   font-family: var(--arch-font-mono);
   font-size: 11px;
   text-overflow: ellipsis;
+}
+
+#nasa-explorer-modal .dossier-map-filter-btn {
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 3px;
+  background: rgba(196, 209, 139, 0.12);
+  border: 1px solid var(--arch-border-strong);
+  color: var(--arch-lime);
+  font-family: var(--arch-font-ui);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+#nasa-explorer-modal .dossier-map-filter-btn:hover {
+  background: var(--arch-lime);
+  border-color: var(--arch-lime);
+  color: #171914;
+}
+
+#nasa-explorer-modal .dossier-map-filter-btn.is-active {
+  background: var(--arch-lime);
+  border-color: var(--arch-lime);
+  color: #171914;
+}
+
+#nasa-explorer-modal .ntrs-dossier-notice {
+  padding: 9px 11px;
+  border-radius: 3px;
+  background: rgba(229, 160, 59, 0.1);
+  border: 1px solid rgba(229, 160, 59, 0.42);
+  font-family: var(--arch-font-mono);
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--arch-cream);
 }
 
 #nasa-explorer-modal .dossier-hero-meta {
@@ -1250,6 +1390,34 @@
   align-items: center;
   justify-content: flex-end;
   gap: 8px;
+  flex-wrap: wrap;
+}
+
+#nasa-explorer-modal .btn-station-launch {
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 3px;
+  background: var(--arch-surface);
+  border: 1px solid var(--arch-border);
+  color: var(--arch-cream);
+  font-family: var(--arch-font-ui);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  white-space: nowrap;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+#nasa-explorer-modal .btn-station-launch:hover {
+  background: var(--arch-elevated);
+  border-color: var(--arch-lime);
+  color: var(--arch-lime);
 }
 
 #nasa-explorer-modal[data-display-mode='docked'] .atmos-card-actions {
@@ -1580,6 +1748,34 @@
   #nasa-explorer-modal .compare-grid,
   #nasa-explorer-modal .atmos-params-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #nasa-explorer-modal .nasa-filter-toolbar.nasa-filter-toolbar--with-search {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 10px 12px;
+  }
+
+  #nasa-explorer-modal .nasa-filter-toolbar--with-search .filter-group--search,
+  #nasa-explorer-modal .nasa-filter-toolbar--with-search .filter-group--pillar,
+  #nasa-explorer-modal .nasa-filter-toolbar--with-search .filter-group--fuel,
+  #nasa-explorer-modal .nasa-filter-toolbar--with-search .filter-group--hardware,
+  #nasa-explorer-modal .nasa-filter-toolbar--with-search .relevance-filter-group {
+    grid-column: 1 / -1;
+  }
+
+  #nasa-explorer-modal .dossier-map-filter-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  #nasa-explorer-modal .atmos-card-actions {
+    justify-content: stretch;
+  }
+
+  #nasa-explorer-modal .atmos-card-actions .btn-apply-atmos,
+  #nasa-explorer-modal .atmos-card-actions .btn-station-launch {
+    flex: 1 1 100%;
   }
 }
 

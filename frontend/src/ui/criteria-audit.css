@@ -312,7 +312,7 @@
   border-bottom: 1px solid var(--audit-border);
   padding: 0 calc(28px + env(safe-area-inset-right, 0px)) 0 calc(28px + env(safe-area-inset-left, 0px));
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 0;
   overflow-x: auto;
   overflow-y: hidden;
@@ -1382,6 +1382,82 @@
 }
 
 /* ============================================================================
+   OBJECTIVE 06: 11 OFFICIAL NASA RESOURCES & VALIDATION LINKS
+   ============================================================================ */
+
+#criteria-audit-modal.audit-overlay .audit-resource-links-row {
+  margin-top: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+#criteria-audit-modal.audit-overlay .audit-resource-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 3px;
+  background: rgba(196, 209, 139, 0.12);
+  border: 1px solid rgba(196, 209, 139, 0.45);
+  color: var(--audit-lime);
+  font-family: var(--audit-font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+#criteria-audit-modal.audit-overlay .audit-resource-link.secondary {
+  background: var(--audit-plot-bg);
+  border-color: var(--audit-border);
+  color: var(--audit-cream-dim);
+}
+
+#criteria-audit-modal.audit-overlay .audit-resource-link:hover {
+  background: rgba(196, 209, 139, 0.24);
+  border-color: var(--audit-lime);
+  color: var(--audit-cream);
+}
+
+#criteria-audit-modal.audit-overlay .nasa-sources-audit-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+#criteria-audit-modal.audit-overlay .nasa-source-audit-card {
+  background: var(--audit-graphite);
+  border: 1px solid var(--audit-border);
+  border-radius: 4px;
+  padding: 15px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#criteria-audit-modal.audit-overlay .nasa-source-audit-card:hover {
+  border-color: var(--audit-lime);
+  background: var(--audit-graphite-elevated);
+}
+
+#criteria-audit-modal.audit-overlay .nasa-source-audit-title {
+  margin: 0;
+  font-family: var(--audit-font-display);
+  font-size: 16.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--audit-cream);
+}
+
+#criteria-audit-modal.audit-overlay .nasa-source-audit-claim {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--audit-sage);
+}
+
+/* ============================================================================
    4. FIXED BOTTOM VERIFICATION FOOTER
    ============================================================================ */
 
@@ -1635,6 +1711,7 @@
   #criteria-audit-modal.audit-overlay .hardware-lineage-grid,
   #criteria-audit-modal.audit-overlay .physics-equations-grid,
   #criteria-audit-modal.audit-overlay .spinoff-cards-grid,
+  #criteria-audit-modal.audit-overlay .nasa-sources-audit-grid,
   #criteria-audit-modal.audit-overlay .calc-controls-row {
     grid-template-columns: 1fr;
   }

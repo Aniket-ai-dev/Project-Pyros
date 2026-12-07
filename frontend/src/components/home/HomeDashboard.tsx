@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from
 import { useRouter } from 'next/navigation';
 import SupersonicLaunchLoader from '../views/SupersonicLaunchLoader';
 import MissionHeader, { type BackendHealthStatus } from './MissionHeader';
+import NasaSourcesModal from './NasaSourcesModal';
 import EnvironmentStatistics from './EnvironmentStatistics';
 import EnvironmentSelector from './EnvironmentSelector';
 import SelectedEnvironmentPanel from './SelectedEnvironmentPanel';
@@ -34,6 +35,7 @@ export default function HomeDashboard({ fontClassName = '' }: HomeDashboardProps
   const [selectedId, setSelectedId] = useState<EnvironmentSpec['id']>(DEFAULT_ENV_ID);
   const [backendStatus, setBackendStatus] = useState<BackendHealthStatus>('checking');
   const [showIntro, setShowIntro] = useState(true);
+  const [sourcesOpen, setSourcesOpen] = useState(false);
 
   const dataServiceRef = useRef<DataServiceLike | null>(null);
   const explorerRef = useRef<ExplorerLike | null>(null);
@@ -59,15 +61,6 @@ export default function HomeDashboard({ fontClassName = '' }: HomeDashboardProps
       // Ignore sessionStorage restrictions
     }
     setShowIntro(false);
-  }, []);
-
-  const handleReplayIntro = useCallback(() => {
-    try {
-      window.sessionStorage.removeItem('pyros_intro_seen');
-    } catch {
-      // Ignore sessionStorage restrictions
-    }
-    setShowIntro(true);
   }, []);
 
   useEffect(() => {
@@ -167,7 +160,7 @@ export default function HomeDashboard({ fontClassName = '' }: HomeDashboardProps
       const auditOpen = !document
         .getElementById('criteria-audit-modal')
         ?.classList.contains('hidden');
-      if (explorerOpen || auditOpen) return;
+      if (explorerOpen || auditOpen || sourcesOpen) return;
 
       const idx = parseInt(e.key, 10) - 1;
       if (idx >= 0 && idx < ENVIRONMENTS.length) {
@@ -177,7 +170,7 @@ export default function HomeDashboard({ fontClassName = '' }: HomeDashboardProps
 
     window.addEventListener('keydown', handleGlobalKey);
     return () => window.removeEventListener('keydown', handleGlobalKey);
-  }, []);
+  }, [sourcesOpen]);
 
   return (
     <>
@@ -193,7 +186,7 @@ export default function HomeDashboard({ fontClassName = '' }: HomeDashboardProps
             backendStatus={backendStatus}
             onRecheckBackend={handleRecheckBackend}
             onOpenScienceMissions={handleOpenScienceMissions}
-            onReplayIntro={handleReplayIntro}
+            onOpenSources={() => setSourcesOpen(true)}
           />
 
           <main className="term-main">
@@ -214,6 +207,12 @@ export default function HomeDashboard({ fontClassName = '' }: HomeDashboardProps
           </main>
         </div>
       </div>
+
+      <NasaSourcesModal
+        isOpen={sourcesOpen}
+        onClose={() => setSourcesOpen(false)}
+        onOpenArchive={handleOpenArchive}
+      />
     </>
   );
 }

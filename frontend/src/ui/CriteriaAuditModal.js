@@ -14,6 +14,7 @@
 
 import './criteria-audit.css';
 import { getApiBaseUrl } from '../services/NASADataService.js';
+import { NASA_OFFICIAL_RESOURCES } from '../lib/physicsRegistry';
 
 const TERMINAL_FONT_VARS = [
   '--font-terminal-display',
@@ -26,7 +27,7 @@ export class CriteriaAuditModal {
   constructor(dataService = null) {
     this.dataService = dataService;
     this.currentStep = 1;
-    this.totalSteps = 5;
+    this.totalSteps = 6;
     this.dom = null;
     this.isOpen = false;
     this.backendLatency = null;
@@ -120,6 +121,10 @@ export class CriteriaAuditModal {
           <button type="button" class="audit-step-tab" id="audit-tab-5" role="tab" aria-selected="false" aria-controls="audit-step-5" tabindex="-1" data-step="5">
             <span class="step-num">05</span>
             <span class="step-label">Earth Spinoffs</span>
+          </button>
+          <button type="button" class="audit-step-tab" id="audit-tab-6" role="tab" aria-selected="false" aria-controls="audit-step-6" tabindex="-1" data-step="6">
+            <span class="step-num">06</span>
+            <span class="step-label">11 NASA Sources</span>
           </button>
         </nav>
 
@@ -246,6 +251,10 @@ export class CriteriaAuditModal {
               </div>
               <h3>Spacesuits, Exploration Atmospheres &amp; Oxidizer Partial Pressure Scaling</h3>
               <p>The challenge details how spacesuits, lunar habitats, and high-O2 experiments differ. Materials do not burn based on oxygen percentage alone, but on <strong>Oxygen Partial Pressure (P_O2 = P_total x O2%)</strong>. Below is the verified live calculation model.</p>
+              <div class="audit-resource-links-row">
+                <a href="https://standards.nasa.gov/standard/NASA/NASA-STD-6001" target="_blank" rel="noopener noreferrer" class="audit-resource-link">NASA-STD-6001B Standard ↗</a>
+                <a href="/oxygen-map?tab=std6001#std6001-divergence" class="audit-resource-link">Open 0g/Partial-g Divergence Matrix →</a>
+              </div>
             </div>
 
             <!-- Comparative Summary Table -->
@@ -346,6 +355,11 @@ export class CriteriaAuditModal {
               </div>
               <h3>Predictive Partial-Gravity Extrapolation (Moon 0.166g &amp; Mars 0.38g)</h3>
               <p>As noted in the NASA brief: <em>"There is currently no partial-gravity combustion data in PSI... Microgravity (0g) and normal gravity (1g) results bound what occurs at intermediate gravity levels."</em> Project Pyros executes deterministic bounding based on Roper buoyancy theory and Grashof convection scaling.</p>
+              <div class="audit-resource-links-row">
+                <a href="https://www.nasa.gov/wp-content/uploads/2015/10/iss_combustion_science_guide_tagged.pdf" target="_blank" rel="noopener noreferrer" class="audit-resource-link">NASA SP-2016-627 ISS Combustion Guide ↗</a>
+                <a href="https://www.nasa.gov/glenn/combustion-and-reacting-systems" target="_blank" rel="noopener noreferrer" class="audit-resource-link">NASA Glenn Combustion &amp; Reacting Systems ↗</a>
+                <a href="https://ntrs.nasa.gov/citations/20240007628" target="_blank" rel="noopener noreferrer" class="audit-resource-link">NTRS SoFIE-GEL (20240007628) ↗</a>
+              </div>
             </div>
 
             <div class="physics-equations-grid">
@@ -436,6 +450,9 @@ export class CriteriaAuditModal {
                 <div class="spinoff-impact">
                   <strong>Terrestrial Impact:</strong> Replaced ozone-depleting Halon extinguishers in data centers, aircraft cargo bays, naval submarines, and heritage museum archives.
                 </div>
+                <div class="audit-resource-links-row">
+                  <a href="https://psi.nasa.gov/physci/repo/investigation-detail/331" target="_blank" rel="noopener noreferrer" class="audit-resource-link">Official FLEX Page (ID 331) ↗</a>
+                </div>
               </article>
 
               <!-- Spinoff 2 -->
@@ -450,6 +467,10 @@ export class CriteriaAuditModal {
                 <p class="spinoff-text">The multi-wavelength optical sensor developed for SAME to distinguish toxic combustion soot from ambient cabin aerosols was transitioned in DAFT to detect mineral regolith dust.</p>
                 <div class="spinoff-impact">
                   <strong>Terrestrial Impact:</strong> Deployed in deep commercial mining shafts, subways, and chemical plants, reducing false alarms from ambient dust by <strong>85%</strong> while speeding up fire detection by 40s.
+                </div>
+                <div class="audit-resource-links-row">
+                  <a href="https://spinoff.nasa.gov/node/9407" target="_blank" rel="noopener noreferrer" class="audit-resource-link">NASA Spinoff 9407 ↗</a>
+                  <a href="https://psi.nasa.gov/physci/repo/investigation-detail/278" target="_blank" rel="noopener noreferrer" class="audit-resource-link">SAME (ID 278) ↗</a>
                 </div>
               </article>
 
@@ -466,6 +487,10 @@ export class CriteriaAuditModal {
                 <div class="spinoff-impact">
                   <strong>Terrestrial Impact:</strong> Transferred directly into municipal firefighter protective turnouts and flashover thermal hoods resisting temperatures exceeding <strong>1,000°F (538°C)</strong>.
                 </div>
+                <div class="audit-resource-links-row">
+                  <a href="https://spinoff.nasa.gov/node/9918" target="_blank" rel="noopener noreferrer" class="audit-resource-link">NASA Spinoff 9918 ↗</a>
+                  <a href="https://psi.nasa.gov/physci/repo/investigation-detail/1747" target="_blank" rel="noopener noreferrer" class="audit-resource-link">Saffire (ID 1747) ↗</a>
+                </div>
               </article>
 
               <!-- Spinoff 4 -->
@@ -481,7 +506,54 @@ export class CriteriaAuditModal {
                 <div class="spinoff-impact">
                   <strong>Terrestrial Impact:</strong> Reduced firefighter breathing apparatus weight by <strong>40%</strong> (from 35 lbs steel tanks to lightweight composites), virtually eliminating chronic spinal compression injuries nationwide.
                 </div>
+                <div class="audit-resource-links-row">
+                  <a href="https://spinoff.nasa.gov/node/9582" target="_blank" rel="noopener noreferrer" class="audit-resource-link">NASA Spinoff 9582 ↗</a>
+                  <a href="https://spinoff.nasa.gov/" target="_blank" rel="noopener noreferrer" class="audit-resource-link">Spinoff Database ↗</a>
+                </div>
               </article>
+            </div>
+          </section>
+
+          <!-- Step 6: Complete 11 Official NASA Data Sources -->
+          <section class="audit-step-content" id="audit-step-6" role="tabpanel" aria-labelledby="audit-tab-6" hidden>
+            <div class="step-hero-banner">
+              <div class="step-hero-meta-row">
+                <span class="objective-tag">PROJECT DATA VALIDATION</span>
+                <span class="objective-ref-code">11 VERIFIED OFFICIAL NASA RESOURCES</span>
+              </div>
+              <h3>Official NASA Data Sources &amp; Standards Used in Project Pyros</h3>
+              <p>Every experiment, physics guardrail, historical fire reconstruction, and terrestrial spinoff in Project Pyros is grounded in the <strong>11 official NASA resources</strong> below. Click any source card link to inspect the primary NASA data directly.</p>
+              <div class="audit-resource-links-row">
+                <a href="/oxygen-map?tab=sources#nasa-sources" class="audit-resource-link">Open Interactive Sources &amp; Evidence Map →</a>
+                <a href="/oxygen-map?tab=std6001#std6001-divergence" class="audit-resource-link">Open NASA-STD-6001B Divergence Matrix →</a>
+              </div>
+            </div>
+
+            <div class="nasa-sources-audit-grid" id="audit-nasa-sources-grid">
+              ${NASA_OFFICIAL_RESOURCES.map((src) => {
+                const altLinks = (src.alternate_urls || []).map(
+                  (alt) => `<a href="${alt.url}" target="_blank" rel="noopener noreferrer" class="audit-resource-link secondary">${alt.label} ↗</a>`
+                ).join('');
+                const spinoffLinks = (src.spinoff_links || []).map(
+                  (sp) => `<a href="${sp.url}" target="_blank" rel="noopener noreferrer" class="audit-resource-link secondary">${sp.title} ↗</a>`
+                ).join('');
+                return `
+                  <article class="nasa-source-audit-card">
+                    <div class="card-env-top">
+                      <span class="card-env-pill station">SOURCE ${String(src.source_number).padStart(2, '0')} · ${src.category}</span>
+                      <span class="card-relevance-pill">${src.document_identifier}</span>
+                    </div>
+                    <h4 class="nasa-source-audit-title">${src.title}</h4>
+                    <p class="card-env-note"><strong>Used in Pyros:</strong> ${src.used_for_in_pyros}</p>
+                    <p class="nasa-source-audit-claim">${src.supported_claim}</p>
+                    <div class="audit-resource-links-row">
+                      <a href="${src.canonical_url}" target="_blank" rel="noopener noreferrer" class="audit-resource-link">Open ${src.short_label} ↗</a>
+                      ${altLinks}
+                      ${spinoffLinks}
+                    </div>
+                  </article>
+                `;
+              }).join('')}
             </div>
           </section>
         </div>
@@ -489,8 +561,8 @@ export class CriteriaAuditModal {
         <!-- Tour Footer Navigation Controls -->
         <footer class="audit-footer-nav">
           <div class="audit-footer-left">
-            <span class="compliance-badge">[VERIFIED] 100% NASA CHALLENGE COMPLIANCE</span>
-            <span class="footer-step-counter">Objective <strong id="audit-step-counter-txt">1</strong> of 5</span>
+            <span class="compliance-badge">VERIFIED</span>
+            <span class="footer-step-counter">Objective <strong id="audit-step-counter-txt">1</strong> of 6</span>
           </div>
           <div class="audit-footer-right">
             <button id="btn-audit-prev" type="button" class="audit-nav-btn prev" disabled>Previous Objective</button>
