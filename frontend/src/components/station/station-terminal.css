@@ -1948,7 +1948,6 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
   height: 44px;
   padding: 0 24px;
   border-radius: 3px;
@@ -1965,19 +1964,10 @@
   transition: background-color 160ms ease, transform 160ms ease, opacity 160ms ease, box-shadow 160ms ease;
 }
 
-.pyros-station-terminal .st-ext-simulate-btn .st-ext-arrow {
-  display: inline-block;
-  transition: transform 160ms ease;
-}
-
 .pyros-station-terminal .st-ext-simulate-btn:hover:not(:disabled) {
   background: var(--st-lime-hover);
   transform: translateY(-1px);
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
-}
-
-.pyros-station-terminal .st-ext-simulate-btn:hover:not(:disabled) .st-ext-arrow {
-  transform: translateX(3px);
 }
 
 .pyros-station-terminal .st-ext-simulate-btn:active:not(:disabled) {

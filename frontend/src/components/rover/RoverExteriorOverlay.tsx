@@ -102,7 +102,6 @@ export default function RoverExteriorOverlay({
             onClick={onSimulate}
           >
             <span>{isTransitioning ? 'ENTERING ROVER...' : 'SIMULATE'}</span>
-            <span className="rv-ext-arrow" aria-hidden="true">→</span>
           </button>
 
           <span className="rv-ext-orbit-hint">Drag to orbit · Scroll to zoom</span>

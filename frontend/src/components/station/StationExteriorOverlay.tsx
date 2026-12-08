@@ -101,7 +101,6 @@ export default function StationExteriorOverlay({
             onClick={onSimulate}
           >
             <span>{isTransitioning ? 'ENTERING LABORATORY...' : 'SIMULATE'}</span>
-            <span className="st-ext-arrow" aria-hidden="true">→</span>
           </button>
 
           <span className="st-ext-orbit-hint">Drag to orbit · Scroll to zoom</span>

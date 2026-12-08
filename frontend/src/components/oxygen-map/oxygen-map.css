@@ -1962,7 +1962,8 @@
     gap: 4px;
   }
 
-  .oxmap-main {
+  .oxmap-main,
+  .oxmap-shell {
     padding: 14px 12px 44px;
   }
 
@@ -1995,7 +1996,7 @@
   z-index: 1;
   max-width: 1520px;
   margin: 0 auto;
-  padding: calc(var(--ox-topbar-h) + 18px) 22px 56px;
+  padding: 18px 22px 56px;
   display: flex;
   flex-direction: column;
   gap: 18px;
