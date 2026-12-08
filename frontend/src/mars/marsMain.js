@@ -6,7 +6,11 @@
 
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { MarsSurfaceScene } from './MarsSurfaceScene.js';
+import {
+  MarsSurfaceScene,
+  MARS_CAMERA_LIMITS,
+  clampMarsExplorationCamera,
+} from './MarsSurfaceScene.js';
 import { CriteriaAuditModal } from '../ui/CriteriaAuditModal.js';
 
 export class MarsApp {
@@ -79,18 +83,19 @@ export class MarsApp {
       52,
       window.innerWidth / window.innerHeight,
       0.1,
-      600
+      MARS_CAMERA_LIMITS.farPlane
     );
-    // Initial scenic panorama viewpoint framing the NASA Ice Home complex
-    this.camera.position.set(0.5, 3.8, 19.5);
+    // Initial scenic panorama viewpoint framing the NASA HDU complex
+    this.camera.position.set(1.2, 5.2, 27.5);
 
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.06;
-    this.controls.target.set(0.0, 3.0, 0.0);
-    this.controls.maxPolarAngle = Math.PI * 0.49; // Don't clip below ground
-    this.controls.minDistance = 1.2;
-    this.controls.maxDistance = 140;
+    this.controls.target.set(0.4, 4.0, 1.5);
+    this.controls.minPolarAngle = MARS_CAMERA_LIMITS.minPolarAngle;
+    this.controls.maxPolarAngle = MARS_CAMERA_LIMITS.maxPolarAngle;
+    this.controls.minDistance = MARS_CAMERA_LIMITS.minDistance;
+    this.controls.maxDistance = MARS_CAMERA_LIMITS.maxDistance;
     this.controls.update();
   }
 
@@ -132,27 +137,23 @@ export class MarsApp {
   }
 
   setupEvents() {
-    // Viewpoint presets (calibrated to frame the NASA Ice Home complex)
+    // Viewpoint presets (calibrated to frame the scaled NASA HDU complex)
     const viewpoints = {
       panorama: {
-        pos: new THREE.Vector3(0.5, 3.8, 19.5),
-        target: new THREE.Vector3(-0.5, 2.2, 3.0)
-      },
-      avionics: {
-        pos: new THREE.Vector3(-10.8, 2.8, 5.8),
-        target: new THREE.Vector3(-8.6, 1.8, 0.6)
+        pos: new THREE.Vector3(1.2, 5.2, 27.5),
+        target: new THREE.Vector3(0.4, 4.0, 1.5)
       },
       lander: {
-        pos: new THREE.Vector3(-10.8, 2.8, 5.8),
-        target: new THREE.Vector3(-8.6, 1.8, 0.6)
+        pos: new THREE.Vector3(-14.4, 2.8, 6.4),
+        target: new THREE.Vector3(-12.0, 1.8, 1.2)
       },
       habitat: {
-        pos: new THREE.Vector3(4.8, 2.8, 11.2),
-        target: new THREE.Vector3(0.5, 2.6, 0.5)
+        pos: new THREE.Vector3(7.5, 4.4, 17.8),
+        target: new THREE.Vector3(0.8, 4.2, 0.5)
       },
       combustion: {
-        pos: new THREE.Vector3(-2.8, 1.65, 9.6),
-        target: new THREE.Vector3(-2.8, 1.35, 6.8)
+        pos: new THREE.Vector3(-2.6, 1.65, 11.6),
+        target: new THREE.Vector3(-2.6, 1.35, 8.8)
       },
       crater: {
         pos: new THREE.Vector3(28, 8.5, -6),
@@ -383,8 +384,18 @@ export class MarsApp {
     if (moved) {
       this.camera.position.add(delta);
       this.controls.target.add(delta);
-      // Clamp altitude so camera stays above terrain
-      if (this.camera.position.y < 0.6) this.camera.position.y = 0.6;
+      this.clampExplorationBounds();
+    }
+  }
+
+  clampExplorationBounds() {
+    if (!this.camera || !this.controls) return;
+    const sampleHeight = this.marsScene && typeof this.marsScene.getTerrainHeight === 'function'
+      ? (x, z) => this.marsScene.getTerrainHeight(x, z)
+      : undefined;
+    const yAdjusted = clampMarsExplorationCamera(this.camera, this.controls.target, sampleHeight);
+    if (yAdjusted) {
+      this.camera.lookAt(this.controls.target);
     }
   }
 
@@ -407,11 +418,19 @@ export class MarsApp {
     this.updateKeyboardMovement(dt);
 
     if (this.marsScene) {
+      if (
+        typeof this.marsScene.consumeShadowMapDirty === 'function' &&
+        this.marsScene.consumeShadowMapDirty()
+      ) {
+        this.renderer.shadowMap.needsUpdate = true;
+      }
       this.marsScene.update(now * 0.001, dt);
     }
 
     if (!this.isTransitioning) {
+      this.clampExplorationBounds();
       this.controls.update();
+      this.clampExplorationBounds();
     }
 
     this.renderer.render(this.scene, this.camera);

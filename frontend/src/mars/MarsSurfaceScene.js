@@ -1,44 +1,55 @@
 /**
  * MarsSurfaceScene.js
  * Ultra-High-Fidelity 3D Mars Planet Surface Environment for PROJECT PYROS.
- * 
+ *
  * Features:
- * - 2048x2048 Procedural PBR Regolith System:
- *   - Fractional Brownian Motion (fBm) multi-octave albedo with ferric rust, dark basalt dunes, and ochre fines
- *   - True Tangent-Space Normal Map computed via 3x3 Sobel kernel over heightfield
- *   - PBR Roughness & Ambient Occlusion maps
- *   - High-frequency micro-detail sand grain normal map for point-blank clarity
- *   - Realistic Rover tire track impressions in the red soil
- * - Geologically Authentic Displaced Terrain:
- *   - Jezero Crater impact basin with raised ejecta rim wall
- *   - Transverse Eolian Ridges (TERs) and wind-sculpted yardangs
- * - Over 2,200 Instanced Martian Boulders & Pebbles (THREE.InstancedMesh):
- *   - Large angular wind-carved ventifacts
- *   - Medium basalt stones
- *   - Dense carpet of hematite spherules ("Martian blueberries") & gravel
- * - Photorealistic Martian Sky & Lighting:
- *   - True butterscotch/salmon dust dome with distant crater ridge silhouettes
- *   - Iconic Martian blue forward-scattering solar halo
- *   - Atmospheric dust haze (tau extinction) and dynamic drifting dust devils
- * - NASA Science Outpost:
- *   - Surveyor lander with steerable mastcam, gold foil, solar arrays
- *   - Pressurized geodesic habitat dome with illuminated quarters
- *   - 0.38g partial-gravity surface combustion chamber
+ * - Seamless 512x512 Toroidal Periodic Regolith PBR System + 256x256 Micro-Detail:
+ *   - Periodic fBm albedo with Jezero ferric rust, dark basalt troughs, and ochre fines
+ *   - True Tangent-Space Normal Map computed via periodic 3x3 Sobel kernel
+ *   - GPU dual-scale anti-tiling & distance-faded micro-sand normal relief
+ * - Infinite Planetary Surface Illusion (r = 520m Squircle-to-Disc):
+ *   - Flat central foundation pad (r <= 18m) for NASA HDU & CIR-M testbed
+ *   - Jezero Crater impact basin, eolian dunes, yardangs, and 360° rim mesas
+ *   - Planetary curvature drop-off & linear-space horizon dust dissolve
+ * - Procedural GLSL Martian Sky Dome:
+ *   - Azimuth-matched horizon scattering & iconic cool-blue Martian sunset halo
+ *   - Distant crater ridge silhouettes & optical-depth attenuated stars
+ * - Sculpted Basalt Ventifacts & Cobbles (2 GPU InstancedMesh draw calls)
+ * - NASA Science Outpost & 0.38g Partial-Gravity Combustion Chamber
  */
 
 import * as THREE from 'three';
 import { createOfficialNASALogoTexture, createOfficialNASALogoMesh } from '../three/nasaLogoDecal.js';
+import {
+  DEFAULT_HABITAT_METRIC_SCALE,
+  disposeHabitatModelTree,
+  getCachedCombinedHabitatUnit,
+  loadCombinedHabitatUnitCached,
+} from '../lib/habitatModelCache.js';
 
 // =========================================================================
-// FAST 2D GRADIENT NOISE (PERLIN / FBM) FOR GEOLOGICAL SYNTHESIS
+// DETERMINISTIC PRNG & TOROIDAL PERIODIC PERLIN / FBM FOR MARS GEOLOGY
 // =========================================================================
+export function createSeededRandom(seed = 1976) {
+  let s = seed % 2147483647;
+  if (s <= 0) s += 2147483646;
+  return () => {
+    s = (s * 16807) % 2147483647;
+    return (s - 1) / 2147483646;
+  };
+}
+
+function smoothstep(edge0, edge1, x) {
+  const t = THREE.MathUtils.clamp((x - edge0) / (edge1 - edge0), 0.0, 1.0);
+  return t * t * (3.0 - 2.0 * t);
+}
+
 class FastPerlin {
   constructor(seed = 1976) {
     this.p = new Uint8Array(512);
     const perm = new Uint8Array(256);
     for (let i = 0; i < 256; i++) perm[i] = i;
 
-    // Seeded shuffle
     let s = seed;
     for (let i = 255; i > 0; i--) {
       s = (s * 16807) % 2147483647;
@@ -82,6 +93,31 @@ class FastPerlin {
     );
   }
 
+  noise2DPeriodic(x, y, px, py) {
+    const fx = Math.floor(x);
+    const fy = Math.floor(y);
+    const X0 = ((fx % px) + px) % px;
+    const Y0 = ((fy % py) + py) % py;
+    const X1 = (X0 + 1) % px;
+    const Y1 = (Y0 + 1) % py;
+
+    const xf = x - fx;
+    const yf = y - fy;
+    const u = this.fade(xf);
+    const v = this.fade(yf);
+
+    const A0 = this.p[X0 & 255] + (Y0 & 255);
+    const A1 = this.p[X0 & 255] + (Y1 & 255);
+    const B0 = this.p[X1 & 255] + (Y0 & 255);
+    const B1 = this.p[X1 & 255] + (Y1 & 255);
+
+    return this.lerp(
+      v,
+      this.lerp(u, this.grad(this.p[A0], xf, yf), this.grad(this.p[B0], xf - 1, yf)),
+      this.lerp(u, this.grad(this.p[A1], xf, yf - 1), this.grad(this.p[B1], xf - 1, yf - 1))
+    );
+  }
+
   fbm(x, y, octaves = 5, lacunarity = 2.0, gain = 0.5) {
     let sum = 0.0;
     let amp = 1.0;
@@ -96,7 +132,37 @@ class FastPerlin {
     }
     return sum / max;
   }
+
+  fbmPeriodic(u, v, basePeriod = 4, octaves = 4, gain = 0.5) {
+    let sum = 0.0;
+    let amp = 1.0;
+    let period = basePeriod;
+    let max = 0.0;
+
+    for (let i = 0; i < octaves; i++) {
+      sum += this.noise2DPeriodic(u * period, v * period, period, period) * amp;
+      max += amp;
+      period *= 2;
+      amp *= gain;
+    }
+    return sum / max;
+  }
 }
+
+const MARS_ATMOSPHERE_PARS_GLSL = /* glsl */`
+uniform vec3 uMarsSunDir;
+uniform vec3 uMarsHorizonBase;
+uniform vec3 uMarsHorizonSun;
+
+vec3 computeMarsHorizonScatter(vec3 dir) {
+  vec2 xz = dir.xz;
+  float xzLen = max(length(xz), 1e-5);
+  vec2 dirXZ = xz / xzLen;
+  vec2 sunXZ = normalize(uMarsSunDir.xz);
+  float sunAlign = max(dot(dirXZ, sunXZ), 0.0);
+  return mix(uMarsHorizonBase, uMarsHorizonSun, pow(sunAlign, 2.2) * 0.72);
+}
+`;
 
 export class MarsSurfaceScene {
   constructor(scene) {
@@ -111,6 +177,14 @@ export class MarsSurfaceScene {
     this.ambientLight = null;
     this.skyMesh = null;
     this.terrainMesh = null;
+    this.sunDir = new THREE.Vector3(-65, 26, -55).normalize();
+    this.atmosphereColors = {
+      horizonBase: new THREE.Color(0x4d2212),
+      horizonSun: new THREE.Color(0x944622),
+      midSky: new THREE.Color(0x281108),
+      zenith: new THREE.Color(0x090403),
+      fogApprox: new THREE.Color(0x582614),
+    };
 
     // Martian Atmosphere Parameters
     this.surfaceGravity = 0.38; // 0.38g (3.72 m/s²)
@@ -135,10 +209,22 @@ export class MarsSurfaceScene {
     this.smokeData = [];
     this.smokeActive = false;
 
+    // Habitat & Outpost state
+    this.habitatContainer = null;
+    this.habitatUnitRoot = null;
+    this.shadowMapDirty = false;
+    this.isDisposed = false;
+
     // Textures cache
     this.textures = {};
 
     this.init();
+  }
+
+  consumeShadowMapDirty() {
+    if (!this.shadowMapDirty) return false;
+    this.shadowMapDirty = false;
+    return true;
   }
 
   init() {
@@ -153,17 +239,15 @@ export class MarsSurfaceScene {
   }
 
   // =========================================================================
-  // 1. 2K PROCEDURAL PBR TEXTURES WITH TRUE SOBEL NORMAL MAPPING
+  // 1. TOROIDAL PERIODIC REGOLITH PBR MAPS & MICRO-DETAIL TEXTURES
   // =========================================================================
   generateHighQualityProceduralTextures() {
-    const pbr = this.create2KRegolithPBRMaps();
+    const pbr = this.createRegolithPBRMaps();
     this.textures.regolith = pbr.albedo;
     this.textures.regolithNormal = pbr.normal;
     this.textures.regolithRoughness = pbr.roughness;
 
     this.textures.microDetail = this.createMicroSandDetailMap();
-    this.textures.iceDome = this.createIceDomeAlbedoTexture();
-    this.textures.iceDomeNormal = this.createIceDomeNormalTexture();
     this.textures.moduleGauges = this.createModuleGaugesTexture();
     this.textures.nasaLogo = createOfficialNASALogoTexture();
     this.textures.corrugated = this.createCorrugatedHoseTexture();
@@ -172,11 +256,12 @@ export class MarsSurfaceScene {
     this.textures.combustionPlaque = this.createCombustionPlaqueTexture();
   }
 
-  create2KRegolithPBRMaps() {
-    const W = 1024;
-    const H = 1024;
+  createRegolithPBRMaps() {
+    const W = 512;
+    const H = 512;
+    const rand = createSeededRandom(7601);
 
-    // 1. Generate High-Res Elevation Heightfield Buffer
+    // 1. Seamless Toroidal Elevation Heightfield Buffer
     const heightBuffer = new Float32Array(W * H);
 
     for (let y = 0; y < H; y++) {
@@ -184,26 +269,22 @@ export class MarsSurfaceScene {
       for (let x = 0; x < W; x++) {
         const nx = x / W;
 
-        // Macro regional geological dunes & basins
-        const macro = this.perlin.fbm(nx * 4.0, ny * 4.0, 4, 2.0, 0.5);
+        // Macro periodic dunes & basaltic plains
+        const macro = this.perlin.fbmPeriodic(nx, ny, 4, 4, 0.50);
 
-        // Prevailing wind sand ripples (Transverse Eolian Ridges) at 22° angle
-        const rx = nx * Math.cos(0.38) - ny * Math.sin(0.38);
-        const ry = nx * Math.sin(0.38) + ny * Math.cos(0.38);
-        const ripple = Math.sin(rx * 140.0 + this.perlin.noise2D(nx * 20.0, ny * 20.0) * 4.0) * 0.18;
+        // Integer-lattice periodic Transverse Eolian Ridges (zero boundary seams)
+        const warp = this.perlin.noise2DPeriodic(nx * 6.0, ny * 6.0, 6, 6) * 1.9;
+        const ripple = Math.sin(Math.PI * 2.0 * (7.0 * nx - 2.0 * ny) + warp) * 0.16;
 
-        // Medium rock gravel & stony patches
-        const gravel = this.perlin.fbm(nx * 32.0, ny * 32.0, 3, 2.2, 0.45) * 0.14;
+        // Medium periodic rock gravel & clods
+        const gravel = this.perlin.fbmPeriodic(nx + 0.37, ny + 0.61, 16, 3, 0.48) * 0.18;
+        const micro = (rand() - 0.5) * 0.025;
 
-        // Micro sand grain noise
-        const micro = (Math.random() - 0.5) * 0.04;
-
-        const hVal = macro * 0.6 + ripple * 0.22 + gravel * 0.5 + micro;
-        heightBuffer[y * W + x] = hVal;
+        heightBuffer[y * W + x] = macro * 0.56 + ripple * 0.24 + gravel * 0.44 + micro;
       }
     }
 
-    // 2. Synthesize 2K Albedo Map (Authentic NASA Jezero Mineral Coloration)
+    // 2. Synthesize Seamless Albedo, Tangent-Space Normal, and Roughness Maps
     const albedoCanvas = document.createElement('canvas');
     albedoCanvas.width = W;
     albedoCanvas.height = H;
@@ -211,7 +292,6 @@ export class MarsSurfaceScene {
     const aImgData = actx.createImageData(W, H);
     const aData = aImgData.data;
 
-    // 3. Synthesize 2K Normal Map via 3x3 Sobel Operator
     const normCanvas = document.createElement('canvas');
     normCanvas.width = W;
     normCanvas.height = H;
@@ -219,7 +299,6 @@ export class MarsSurfaceScene {
     const nImgData = nctx.createImageData(W, H);
     const nData = nImgData.data;
 
-    // 4. Synthesize 2K Roughness Map
     const roughCanvas = document.createElement('canvas');
     roughCanvas.width = W;
     roughCanvas.height = H;
@@ -227,7 +306,7 @@ export class MarsSurfaceScene {
     const rImgData = rctx.createImageData(W, H);
     const rData = rImgData.data;
 
-    const normalScale = 7.5; // Pronounced geological relief
+    const normalScale = 3.2;
 
     for (let y = 0; y < H; y++) {
       const ym1 = (y - 1 + H) % H;
@@ -240,7 +319,6 @@ export class MarsSurfaceScene {
         const idx = (y * W + x) * 4;
         const hCenter = heightBuffer[y * W + x];
 
-        // --- SOBEL OPERATOR ---
         const tl = heightBuffer[ym1 * W + xm1];
         const t = heightBuffer[ym1 * W + x];
         const tr = heightBuffer[ym1 * W + xp1];
@@ -266,40 +344,33 @@ export class MarsSurfaceScene {
         nData[idx + 2] = Math.floor((nz * 0.5 + 0.5) * 255);
         nData[idx + 3] = 255;
 
-        // --- ALBEDO COLORING ---
-        // Normalizes height to blend between dark basalt, ferric red rust, and ochre crests
-        const normH = Math.max(0.0, Math.min(1.0, (hCenter + 0.5) * 1.1));
-
+        // Balanced Jezero ferric oxide / dark basalt / ochre palette
+        const normH = THREE.MathUtils.clamp((hCenter + 0.46) * 1.08, 0.0, 1.0);
         let red, green, blue;
-        if (normH < 0.32) {
-          // Low basaltic sand depressions (dark volcanic basalt)
-          const t = normH / 0.32;
-          red = 68 + t * 65;   // 68 -> 133
-          green = 32 + t * 28;   // 32 -> 60
-          blue = 20 + t * 16;   // 20 -> 36
-        } else if (normH < 0.70) {
-          // Core Martian ferric iron-oxide soil
-          const t = (normH - 0.32) / 0.38;
-          red = 133 + t * 64;  // 133 -> 197
-          green = 60 + t * 35;   // 60 -> 95
-          blue = 36 + t * 18;   // 36 -> 54
+        if (normH < 0.34) {
+          const u = normH / 0.34;
+          red = 84 + u * 58;
+          green = 43 + u * 27;
+          blue = 29 + u * 16;
+        } else if (normH < 0.72) {
+          const u = (normH - 0.34) / 0.38;
+          red = 142 + u * 50;
+          green = 70 + u * 34;
+          blue = 45 + u * 22;
         } else {
-          // Windblown ochre crest dust and pale sulfate coatings
-          const t = (normH - 0.70) / 0.30;
-          red = 197 + t * 35;  // 197 -> 232
-          green = 95 + t * 38;   // 95 -> 133
-          blue = 54 + t * 26;   // 54 -> 80
+          const u = (normH - 0.72) / 0.28;
+          red = 192 + u * 28;
+          green = 104 + u * 24;
+          blue = 67 + u * 17;
         }
 
-        // Granular pebble noise
-        const speckle = (Math.random() - 0.5) * 18;
-        aData[idx] = Math.min(255, Math.max(0, red + speckle));
-        aData[idx + 1] = Math.min(255, Math.max(0, green + speckle * 0.55));
-        aData[idx + 2] = Math.min(255, Math.max(0, blue + speckle * 0.35));
+        const speckle = (rand() - 0.5) * 10;
+        aData[idx] = THREE.MathUtils.clamp(Math.round(red + speckle), 0, 255);
+        aData[idx + 1] = THREE.MathUtils.clamp(Math.round(green + speckle * 0.6), 0, 255);
+        aData[idx + 2] = THREE.MathUtils.clamp(Math.round(blue + speckle * 0.4), 0, 255);
         aData[idx + 3] = 255;
 
-        // --- ROUGHNESS (Fine dust = high 0.95; basalt stone = 0.50) ---
-        const roughVal = Math.floor((0.75 + (1.0 - normH) * 0.20) * 255);
+        const roughVal = Math.min(250, Math.max(198, Math.round((0.95 - normH * 0.15) * 255)));
         rData[idx] = roughVal;
         rData[idx + 1] = roughVal;
         rData[idx + 2] = roughVal;
@@ -312,27 +383,41 @@ export class MarsSurfaceScene {
     rctx.putImageData(rImgData, 0, 0);
 
     const albedoTex = new THREE.CanvasTexture(albedoCanvas);
-    albedoTex.wrapS = THREE.MirroredRepeatWrapping;
-    albedoTex.wrapT = THREE.MirroredRepeatWrapping;
-    albedoTex.repeat.set(4, 4);
-    albedoTex.anisotropy = 16;
+    albedoTex.colorSpace = THREE.SRGBColorSpace;
+    albedoTex.wrapS = THREE.RepeatWrapping;
+    albedoTex.wrapT = THREE.RepeatWrapping;
+    albedoTex.anisotropy = 8;
 
     const normalTex = new THREE.CanvasTexture(normCanvas);
-    normalTex.wrapS = THREE.MirroredRepeatWrapping;
-    normalTex.wrapT = THREE.MirroredRepeatWrapping;
-    normalTex.repeat.set(4, 4);
-    normalTex.anisotropy = 16;
+    normalTex.wrapS = THREE.RepeatWrapping;
+    normalTex.wrapT = THREE.RepeatWrapping;
+    normalTex.anisotropy = 8;
 
     const roughTex = new THREE.CanvasTexture(roughCanvas);
-    roughTex.wrapS = THREE.MirroredRepeatWrapping;
-    roughTex.wrapT = THREE.MirroredRepeatWrapping;
-    roughTex.repeat.set(4, 4);
+    roughTex.wrapS = THREE.RepeatWrapping;
+    roughTex.wrapT = THREE.RepeatWrapping;
+    roughTex.anisotropy = 8;
 
     return { albedo: albedoTex, normal: normalTex, roughness: roughTex };
   }
 
   createMicroSandDetailMap() {
-    const size = 512;
+    const size = 256;
+    const heightBuf = new Float32Array(size * size);
+    const grainBuf = new Float32Array(size * size);
+    const rand = createSeededRandom(8842);
+
+    for (let y = 0; y < size; y++) {
+      const ny = y / size;
+      for (let x = 0; x < size; x++) {
+        const nx = x / size;
+        const clods = this.perlin.fbmPeriodic(nx + 0.19, ny + 0.43, 10, 3, 0.54) * 0.45;
+        const fine = this.perlin.fbmPeriodic(nx + 0.53, ny + 0.11, 28, 2, 0.52) * 0.28;
+        heightBuf[y * size + x] = clods + fine;
+        grainBuf[y * size + x] = (rand() - 0.5) * 0.22;
+      }
+    }
+
     const canvas = document.createElement('canvas');
     canvas.width = size;
     canvas.height = size;
@@ -340,138 +425,22 @@ export class MarsSurfaceScene {
     const imgData = ctx.createImageData(size, size);
     const data = imgData.data;
 
-    // High frequency sand crystalline normal map for extreme closeups
-    for (let i = 0; i < data.length; i += 4) {
-      const rx = (Math.random() - 0.5) * 0.6;
-      const ry = (Math.random() - 0.5) * 0.6;
-      const rz = Math.sqrt(Math.max(0.1, 1.0 - rx * rx - ry * ry));
+    // Pack R = micro-albedo modulation, G/B = tangent slope for GPU micro-normal relief
+    for (let y = 0; y < size; y++) {
+      const ym1 = (y - 1 + size) % size;
+      const yp1 = (y + 1) % size;
+      for (let x = 0; x < size; x++) {
+        const xm1 = (x - 1 + size) % size;
+        const xp1 = (x + 1) % size;
+        const idx = (y * size + x) * 4;
 
-      data[i] = Math.floor((rx * 0.5 + 0.5) * 255);
-      data[i + 1] = Math.floor((ry * 0.5 + 0.5) * 255);
-      data[i + 2] = Math.floor((rz * 0.5 + 0.5) * 255);
-      data[i + 3] = 255;
-    }
+        const hVal = heightBuf[y * size + x] + grainBuf[y * size + x];
+        const dX = heightBuf[y * size + xp1] - heightBuf[y * size + xm1];
+        const dY = heightBuf[yp1 * size + x] - heightBuf[ym1 * size + x];
 
-    ctx.putImageData(imgData, 0, 0);
-    const tex = new THREE.CanvasTexture(canvas);
-    tex.wrapS = THREE.RepeatWrapping;
-    tex.wrapT = THREE.RepeatWrapping;
-    tex.repeat.set(36, 36);
-    tex.anisotropy = 16;
-    return tex;
-  }
-
-  createIceDomeAlbedoTexture() {
-    const W = 1024;
-    const H = 1024;
-    const canvas = document.createElement('canvas');
-    canvas.width = W;
-    canvas.height = H;
-    const ctx = canvas.getContext('2d');
-
-    // Base frosted translucent ice-composite membrane (soft blue-white gradient)
-    const baseGrad = ctx.createLinearGradient(0, 0, 0, H);
-    baseGrad.addColorStop(0.0, '#eaf4fd');
-    baseGrad.addColorStop(0.5, '#dbeefe');
-    baseGrad.addColorStop(1.0, '#b8dcfb');
-    ctx.fillStyle = baseGrad;
-    ctx.fillRect(0, 0, W, H);
-
-    // 16 vertical quilted pillow columns, 8 horizontal rings
-    const cols = 16;
-    const rows = 8;
-    const colW = W / cols;
-    const rowH = H / rows;
-
-    for (let c = 0; c < cols; c++) {
-      for (let r = 0; r < rows; r++) {
-        const x = c * colW;
-        const y = r * rowH;
-
-        // Quilted cell cushion: radial gradient creating convex pillow puffiness
-        const cellGrad = ctx.createRadialGradient(
-          x + colW * 0.5, y + rowH * 0.5, 2,
-          x + colW * 0.5, y + rowH * 0.5, Math.hypot(colW, rowH) * 0.6
-        );
-        cellGrad.addColorStop(0.0, 'rgba(255, 255, 255, 0.95)');
-        cellGrad.addColorStop(0.4, 'rgba(235, 246, 255, 0.85)');
-        cellGrad.addColorStop(0.8, 'rgba(180, 215, 245, 0.65)');
-        cellGrad.addColorStop(1.0, 'rgba(120, 165, 205, 0.45)');
-
-        ctx.fillStyle = cellGrad;
-        ctx.fillRect(x + 2, y + 2, colW - 4, rowH - 4);
-      }
-    }
-
-    // Structural reinforcement seam grid lines (darker structural tape)
-    ctx.strokeStyle = 'rgba(70, 100, 135, 0.75)';
-    ctx.lineWidth = 4;
-    for (let c = 0; c <= cols; c++) {
-      ctx.beginPath();
-      ctx.moveTo(c * colW, 0);
-      ctx.lineTo(c * colW, H);
-      ctx.stroke();
-    }
-    for (let r = 0; r <= rows; r++) {
-      ctx.beginPath();
-      ctx.moveTo(0, r * rowH);
-      ctx.lineTo(W, r * rowH);
-      ctx.stroke();
-    }
-
-    // Fine ice crystalline speckle noise
-    const imgData = ctx.getImageData(0, 0, W, H);
-    const data = imgData.data;
-    for (let i = 0; i < data.length; i += 4) {
-      const speckle = (Math.random() - 0.5) * 16;
-      data[i] = Math.min(255, Math.max(0, data[i] + speckle));
-      data[i + 1] = Math.min(255, Math.max(0, data[i + 1] + speckle));
-      data[i + 2] = Math.min(255, Math.max(0, data[i + 2] + speckle));
-    }
-    ctx.putImageData(imgData, 0, 0);
-
-    const tex = new THREE.CanvasTexture(canvas);
-    tex.wrapS = THREE.RepeatWrapping;
-    tex.wrapT = THREE.ClampToEdgeWrapping;
-    return tex;
-  }
-
-  createIceDomeNormalTexture() {
-    const W = 512;
-    const H = 512;
-    const canvas = document.createElement('canvas');
-    canvas.width = W;
-    canvas.height = H;
-    const ctx = canvas.getContext('2d');
-    const imgData = ctx.createImageData(W, H);
-    const data = imgData.data;
-
-    const cols = 16;
-    const rows = 8;
-    const colW = W / cols;
-    const rowH = H / rows;
-
-    for (let y = 0; y < H; y++) {
-      const cellY = (y % rowH) / rowH;
-      const dY = (cellY - 0.5) * 2.0;
-
-      for (let x = 0; x < W; x++) {
-        const cellX = (x % colW) / colW;
-        const dX = (cellX - 0.5) * 2.0;
-
-        let nx = dX * 0.85;
-        let ny = -dY * 0.85;
-        let nz = Math.sqrt(Math.max(0.1, 1.0 - nx * nx - ny * ny));
-
-        const inv = 1.0 / Math.hypot(nx, ny, nz);
-        nx *= inv;
-        ny *= inv;
-        nz *= inv;
-
-        const idx = (y * W + x) * 4;
-        data[idx]     = Math.floor((nx * 0.5 + 0.5) * 255);
-        data[idx + 1] = Math.floor((ny * 0.5 + 0.5) * 255);
-        data[idx + 2] = Math.floor((nz * 0.5 + 0.5) * 255);
+        data[idx] = THREE.MathUtils.clamp(Math.round(128 + hVal * 130), 0, 255);
+        data[idx + 1] = THREE.MathUtils.clamp(Math.round(128 - dX * 200), 0, 255);
+        data[idx + 2] = THREE.MathUtils.clamp(Math.round(128 - dY * 200), 0, 255);
         data[idx + 3] = 255;
       }
     }
@@ -479,7 +448,8 @@ export class MarsSurfaceScene {
     ctx.putImageData(imgData, 0, 0);
     const tex = new THREE.CanvasTexture(canvas);
     tex.wrapS = THREE.RepeatWrapping;
-    tex.wrapT = THREE.ClampToEdgeWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.anisotropy = 8;
     return tex;
   }
 
@@ -717,20 +687,20 @@ export class MarsSurfaceScene {
   // 2. MARTIAN LIGHTING & ATMOSPHERIC DUST HAZE
   // =========================================================================
   buildAtmosphericLighting() {
-    // Dusky Martian twilight fog
-    const marsFogColor = new THREE.Color(0x35170d);
-    this.scene.fog = new THREE.FogExp2(marsFogColor, 0.0055);
+    // Atmospheric background & subtle exponential haze for props/rocks (terrain uses linear-space scatter)
+    this.scene.background = this.atmosphereColors.fogApprox.clone();
+    this.scene.fog = new THREE.FogExp2(this.atmosphereColors.fogApprox, 0.0022);
 
     // Warm bronze twilight ambient light
-    this.ambientLight = new THREE.AmbientLight(0x422216, 1.15);
+    this.ambientLight = new THREE.AmbientLight(0x4a2517, 1.05);
     this.scene.add(this.ambientLight);
 
     // Low-angled dusk sun on the horizon
-    this.sunLight = new THREE.DirectionalLight(0xf59e0b, 1.45);
+    this.sunLight = new THREE.DirectionalLight(0xf6a952, 1.65);
     this.sunLight.position.set(-65, 26, -55);
     this.sunLight.castShadow = true;
-    this.sunLight.shadow.mapSize.width = 1024;
-    this.sunLight.shadow.mapSize.height = 1024;
+    this.sunLight.shadow.mapSize.width = 2048;
+    this.sunLight.shadow.mapSize.height = 2048;
     this.sunLight.shadow.camera.near = 5;
     this.sunLight.shadow.camera.far = 240;
     this.sunLight.shadow.camera.left = -65;
@@ -738,136 +708,321 @@ export class MarsSurfaceScene {
     this.sunLight.shadow.camera.top = 65;
     this.sunLight.shadow.camera.bottom = -65;
     this.sunLight.shadow.bias = -0.0003;
+    this.sunLight.shadow.normalBias = 0.025;
     this.scene.add(this.sunLight);
 
-    // Subtle warm regolith ground bounce fill
-    const bounceLight = new THREE.DirectionalLight(0x7c3418, 0.55);
+    // Subtle warm regolith ground bounce & sky fill
+    const hemiFill = new THREE.HemisphereLight(0xe8a478, 0x5c2c18, 0.55);
+    this.scene.add(hemiFill);
+
+    const bounceLight = new THREE.DirectionalLight(0x7c3418, 0.48);
     bounceLight.position.set(45, -15, 35);
     this.scene.add(bounceLight);
   }
 
   // =========================================================================
-  // 3. 2K MARTIAN SKY DOME (Moody Twilight Dusk with Horizon Warmth & Stars)
+  // 3. PROCEDURAL GLSL MARTIAN SKY DOME (Zero Banding, Sun-Matched Horizon)
   // =========================================================================
   buildMartianSkyDome() {
-    const skyRadius = 290;
-    const skyGeo = new THREE.SphereGeometry(skyRadius, 48, 32);
-    skyGeo.scale(-1, 1, 1);
+    const skyRadius = 750;
+    const skyGeo = new THREE.SphereGeometry(skyRadius, 36, 20);
 
-    const skyCanvas = document.createElement('canvas');
-    skyCanvas.width = 2048;
-    skyCanvas.height = 1024;
-    const ctx = skyCanvas.getContext('2d');
+    const skyMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uMarsSunDir: { value: this.sunDir },
+        uMarsHorizonBase: { value: this.atmosphereColors.horizonBase },
+        uMarsHorizonSun: { value: this.atmosphereColors.horizonSun },
+        uMarsMidSky: { value: this.atmosphereColors.midSky },
+        uMarsZenith: { value: this.atmosphereColors.zenith },
+      },
+      vertexShader: /* glsl */`
+        varying vec3 vSkyWorldPos;
+        void main() {
+          vec4 worldPos = modelMatrix * vec4(position, 1.0);
+          vSkyWorldPos = worldPos.xyz;
+          gl_Position = projectionMatrix * viewMatrix * worldPos;
+        }
+      `,
+      fragmentShader: /* glsl */`
+        ${MARS_ATMOSPHERE_PARS_GLSL}
+        uniform vec3 uMarsMidSky;
+        uniform vec3 uMarsZenith;
+        varying vec3 vSkyWorldPos;
 
-    // 1. Atmosphere Gradient: Dusky Martian twilight
-    const grad = ctx.createLinearGradient(0, 1024, 0, 0);
-    grad.addColorStop(0.00, '#421a0b'); // Low ground horizon dust boundary
-    grad.addColorStop(0.12, '#6d2e13'); // Warm horizon dusk glow
-    grad.addColorStop(0.32, '#381609'); // Transition to deep twilight bronze
-    grad.addColorStop(0.60, '#160904'); // Dark upper Martian atmosphere
-    grad.addColorStop(1.00, '#070302'); // Deep space zenith
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, 2048, 1024);
+        void main() {
+          vec3 dir = normalize(vSkyWorldPos - cameraPosition);
+          float elev = clamp(dir.y, -1.0, 1.0);
+          vec3 horizonColor = computeMarsHorizonScatter(dir);
 
-    // 2. Distant Crater Rim Mountain Silhouettes on the Horizon
-    ctx.fillStyle = 'rgba(32, 12, 6, 0.85)';
-    ctx.beginPath();
-    ctx.moveTo(0, 780);
-    for (let x = 0; x <= 2048; x += 16) {
-      const ridgeY = 740 + Math.sin(x * 0.008) * 35 + Math.cos(x * 0.024) * 18 + Math.sin(x * 0.06) * 8;
-      ctx.lineTo(x, ridgeY);
-    }
-    ctx.lineTo(2048, 1024);
-    ctx.lineTo(0, 1024);
-    ctx.closePath();
-    ctx.fill();
+          vec3 skyCol = horizonColor;
+          if (elev > 0.0) {
+            float upperBand = smoothstep(0.0, 0.24, elev);
+            float zenithBand = smoothstep(0.18, 0.85, elev);
+            skyCol = mix(horizonColor, uMarsMidSky, upperBand);
+            skyCol = mix(skyCol, uMarsZenith, zenithBand);
 
-    // 3. Sparkling Stars in Upper Night Sky (Matching reference photo!)
-    for (let s = 0; s < 500; s++) {
-      const sx = Math.random() * 2048;
-      const sy = Math.random() * 520;
-      const sr = 0.5 + Math.random() * 1.5;
-      const sa = 0.25 + Math.random() * 0.75;
-      ctx.fillStyle = `rgba(255, 248, 235, ${sa})`;
-      ctx.beginPath();
-      ctx.arc(sx, sy, sr, 0, Math.PI * 2);
-      ctx.fill();
-    }
+            // Martian dust forward scattering: warm outer aureole + cool blue sunset core
+            float sunDot = max(dot(dir, uMarsSunDir), 0.0);
+            float elevHorizonFade = smoothstep(0.0, 0.018, elev);
+            vec3 warmDust = vec3(0.42, 0.16, 0.06) * pow(sunDot, 4.0) * smoothstep(0.0, 0.16, elev) * elevHorizonFade;
+            vec3 blueHalo = vec3(0.24, 0.34, 0.44) * pow(sunDot, 22.0) * smoothstep(0.0, 0.12, elev);
+            vec3 sunCore = vec3(1.10, 0.96, 0.82) * pow(sunDot, 260.0) * smoothstep(0.0, 0.03, elev);
+            skyCol += warmDust + blueHalo + sunCore;
 
-    // 4. Subtle Twilight Horizon Solar Glow
-    const sunX = 520;
-    const sunY = 720;
-    const halo = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, 260);
-    halo.addColorStop(0.00, 'rgba(255, 215, 150, 0.55)');
-    halo.addColorStop(0.35, 'rgba(180, 85, 35, 0.30)');
-    halo.addColorStop(1.00, 'rgba(100, 40, 15, 0)');
-    ctx.fillStyle = halo;
-    ctx.beginPath();
-    ctx.arc(sunX, sunY, 260, 0, Math.PI * 2);
-    ctx.fill();
+            // Distant 360° crater rim silhouette band (azimuth-periodic via dirXZ, C1 continuous at elev = 0)
+            vec2 dirXZ = dir.xz / max(length(dir.xz), 1e-5);
+            float ridgeH = 0.016
+              + 0.009 * sin(dirXZ.x * 5.0 + dirXZ.y * 3.0) * cos(dirXZ.y * 7.0 - dirXZ.x * 2.0)
+              + 0.005 * sin(dirXZ.x * 13.0 - dirXZ.y * 11.0);
+            float ridgeMask = smoothstep(ridgeH + 0.003, ridgeH - 0.002, elev) * smoothstep(0.0, 0.004, elev);
+            vec3 ridgeCol = mix(horizonColor * 0.72, horizonColor, 0.52);
+            skyCol = mix(skyCol, ridgeCol, ridgeMask * 0.80);
 
-    const skyTex = new THREE.CanvasTexture(skyCanvas);
-    const skyMat = new THREE.MeshBasicMaterial({ map: skyTex, depthWrite: false });
+            // Crisp procedural stars attenuated by atmospheric dust near the horizon
+            if (elev > 0.12) {
+              vec3 starGrid = dir * 165.0;
+              vec3 cell = floor(starGrid);
+              vec3 f = fract(starGrid) - 0.5;
+              float h = fract(sin(dot(cell, vec3(127.1, 311.7, 74.7))) * 43758.5453);
+              float h2 = fract(sin(dot(cell, vec3(269.5, 183.3, 246.1))) * 43758.5453);
+              vec3 starOffset = (vec3(h, h2, fract(h * 13.7)) - 0.5) * 0.55;
+              float distToStar = length(f - starOffset);
+              float starMask = step(0.918, h) * smoothstep(0.18, 0.02, distToStar);
+              float starFade = smoothstep(0.12, 0.50, elev) * (1.0 - pow(sunDot, 2.0) * 0.78);
+              skyCol += vec3(0.95, 0.90, 0.84) * starMask * starFade * (0.35 + 0.65 * h2);
+            }
+          }
+
+          gl_FragColor = vec4(skyCol, 1.0);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }
+      `,
+      side: THREE.BackSide,
+      depthWrite: false,
+      fog: false,
+      toneMapped: true,
+    });
+
     this.skyMesh = new THREE.Mesh(skyGeo, skyMat);
     this.rootGroup.add(this.skyMesh);
   }
 
   // =========================================================================
-  // 4. HIGH-DENSITY PROCEDURAL MARTIAN TERRAIN (Jezero Crater & Dunes)
+  // 4. CIRCULAR PLANETARY TERRAIN (r = 520m Squircle-to-Disc & Horizon Blend)
   // =========================================================================
+  getTerrainHeight(x, z) {
+    const r = Math.hypot(x, z);
+    if (r <= 18.0) return 0.0;
+
+    // 1. Broad rolling Transverse Eolian Ridges
+    const dune1 = Math.sin(x * 0.044 + z * 0.029) * 2.1;
+    const dune2 = Math.cos(x * 0.026 - z * 0.050) * 1.5;
+
+    // 2. Jezero Crater Impact Basin at (28, -22) plus subtle secondary depressions
+    let crater = 0.0;
+    const cDist = Math.hypot(x - 28, z + 22);
+    if (cDist < 44.0) {
+      const t = cDist / 44.0;
+      const w = 1.0 - t * t;
+      crater += 4.2 * (w * w * (2.65 * t * t - 1.0));
+    }
+
+    const c2Dist = Math.hypot(x + 68, z - 44);
+    if (c2Dist < 36.0) {
+      const t = c2Dist / 36.0;
+      const w = 1.0 - t * t;
+      crater += 3.1 * (w * w * (2.6 * t * t - 1.0));
+    }
+
+    const c3Dist = Math.hypot(x + 48, z + 66);
+    if (c3Dist < 28.0) {
+      const t = c3Dist / 28.0;
+      const w = 1.0 - t * t;
+      crater += 2.2 * (w * w * (2.6 * t * t - 1.0));
+    }
+
+    // 3. Multi-frequency geological yardang ridges
+    const yardang = this.perlin.fbm(x * 0.032, z * 0.032, 3, 2.05, 0.46) * 1.5;
+
+    // 4. Distant 360° Jezero Crater Rim Escarpment & Mesas (r = 105m..420m)
+    let rimHills = 0.0;
+    if (r > 105.0 && r < 420.0) {
+      const rise = smoothstep(105.0, 215.0, r);
+      const taper = 1.0 - smoothstep(285.0, 420.0, r);
+      const ridgeNoise = this.perlin.fbm(x * 0.011 + 5.3, z * 0.011 - 3.7, 4, 2.05, 0.52);
+      const mesa = Math.min(1.05, Math.max(0.0, ridgeNoise + 0.42) * 1.15);
+      rimHills = rise * taper * (5.5 + mesa * 18.0);
+    }
+
+    // 5. Smooth C2 quintic foundation pad blend (18m -> 30m)
+    let padBlend = 1.0;
+    if (r < 30.0) {
+      const t = (r - 18.0) / 12.0;
+      padBlend = t * t * t * (t * (t * 6.0 - 15.0) + 10.0);
+    }
+
+    // 6. Planetary curvature drop-off beyond 235m so horizon rolls away naturally
+    let curvatureDrop = 0.0;
+    if (r > 235.0) {
+      const d = r - 235.0;
+      curvatureDrop = 0.00042 * d * d;
+    }
+
+    return (dune1 + dune2 + crater + yardang) * padBlend + rimHills - curvatureDrop;
+  }
+
   buildMartianTerrain() {
-    const size = 220;
-    const segments = 200; // 40,000 polygons for smooth dune crests
-    const geo = new THREE.PlaneGeometry(size, size, segments, segments);
+    const radius = 520;
+    const segs = 176; // 30,976 quads (-22.5% polygons vs 200x200) reaching r = 520m
+    const geo = new THREE.PlaneGeometry(2, 2, segs, segs);
     geo.rotateX(-Math.PI / 2);
 
     const pos = geo.attributes.position;
-    const arr = pos.array;
+    const uv = geo.attributes.uv;
+    const colors = new Float32Array(pos.count * 3);
 
-    for (let i = 0; i < arr.length; i += 3) {
-      const x = arr[i];
-      const z = arr[i + 2];
+    for (let i = 0; i < pos.count; i++) {
+      const gx = pos.getX(i);
+      const gz = pos.getZ(i);
 
-      // 1. Broad rolling regional dunes (Transverse Eolian Ridges)
-      const dune1 = Math.sin(x * 0.048 + z * 0.032) * 2.4;
-      const dune2 = Math.cos(x * 0.028 - z * 0.054) * 1.8;
+      // Squircle-to-disc mapping: crisp vertex density near HDU, seamless circular horizon
+      const dx = gx * Math.sqrt(Math.max(0.0, 1.0 - 0.5 * gz * gz));
+      const dz = gz * Math.sqrt(Math.max(0.0, 1.0 - 0.5 * gx * gx));
+      const rUnit = Math.hypot(dx, dz);
+      const radialScale = radius * (0.20 + 0.80 * rUnit);
 
-      // 2. Jezero Crater Impact Basin at X = 28, Z = -22 (Radius 38m)
-      const cDist = Math.hypot(x - 28, z + 22);
-      let crater = 0.0;
-      if (cDist < 44) {
-        const cNorm = cDist / 44.0;
-        // Raised ejecta rim between 0.7 and 0.95, depression at center
-        const rimH = (cNorm > 0.68 && cNorm < 0.94) ? Math.sin((cNorm - 0.68) / 0.26 * Math.PI) * 2.2 : 0.0;
-        const bowl = -3.8 * Math.cos(cNorm * Math.PI * 0.5);
-        crater = bowl + rimH;
+      const vx = dx * radialScale;
+      const vz = dz * radialScale;
+      const h = this.getTerrainHeight(vx, vz);
+
+      pos.setXYZ(i, vx, h, vz);
+      uv.setXY(i, vx / 26.0, -vz / 26.0);
+
+      // World-space macro geological mineral variation (eliminates repeating tile look)
+      const strata = this.perlin.fbm(vx * 0.013 + 17.3, vz * 0.013 - 9.1, 3, 2.0, 0.5);
+      const ironShift = this.perlin.noise2D(vx * 0.022 - 4.2, vz * 0.022 + 11.8);
+      let shade = 0.96 + strata * 0.16;
+
+      // Brighter mineral ejecta around Jezero crater rim
+      const cDist = Math.hypot(vx - 28, vz + 22);
+      if (cDist > 22.0 && cDist < 50.0) {
+        const ejecta = Math.sin(((cDist - 22.0) / 28.0) * Math.PI) * 0.09;
+        shade += ejecta;
       }
 
-      // 3. Multi-frequency geological yardang ridges
-      const yardang = this.perlin.fbm(x * 0.035, z * 0.035, 3, 2.1, 0.45) * 1.6;
-
-      // 4. Smooth level foundation pad for NASA Outpost & Combustion Testbeds (Level at Y=0 within 9.5m)
-      const padDist = Math.hypot(x, z);
-      let flatten = 0.0;
-      if (padDist > 9.5) {
-        const t = Math.min(1.0, (padDist - 9.5) / 8.5);
-        flatten = t * t * (3.0 - 2.0 * t); // Smooth Hermite interpolation
+      // Subtle compacted dust darkening around NASA HDU foundation & combustion walkway
+      const padDist = Math.hypot(vx, vz);
+      if (padDist < 14.0) {
+        const padT = padDist / 14.0;
+        shade -= (1.0 - padT * padT) * 0.06;
       }
 
-      const totalH = (dune1 + dune2 + crater + yardang) * flatten;
-      arr[i + 1] = totalH;
+      const rCol = THREE.MathUtils.clamp(shade * (1.02 + ironShift * 0.07), 0.72, 1.15);
+      const gCol = THREE.MathUtils.clamp(shade * (0.98 + strata * 0.04), 0.68, 1.10);
+      const bCol = THREE.MathUtils.clamp(shade * (0.94 - ironShift * 0.04), 0.65, 1.06);
+
+      colors[i * 3] = rCol;
+      colors[i * 3 + 1] = gCol;
+      colors[i * 3 + 2] = bCol;
     }
 
+    uv.needsUpdate = true;
+    geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     geo.computeVertexNormals();
+    geo.computeBoundingBox();
+    geo.computeBoundingSphere();
 
     const mat = new THREE.MeshStandardMaterial({
       map: this.textures.regolith,
       normalMap: this.textures.regolithNormal,
-      normalScale: new THREE.Vector2(1.8, 1.8),
+      normalScale: new THREE.Vector2(0.95, 0.95),
       roughnessMap: this.textures.regolithRoughness,
-      roughness: 0.88,
-      metalness: 0.12
+      roughness: 0.92,
+      metalness: 0.04,
+      vertexColors: true,
+      fog: false,
     });
+
+    const microDetailMap = this.textures.microDetail;
+    const sunDir = this.sunDir;
+    const horizonBase = this.atmosphereColors.horizonBase;
+    const horizonSun = this.atmosphereColors.horizonSun;
+
+    mat.customProgramCacheKey = () => 'mars-regolith-horizon-v1';
+    mat.onBeforeCompile = (shader) => {
+      shader.uniforms.uMicroDetailMap = { value: microDetailMap };
+      shader.uniforms.uMarsSunDir = { value: sunDir };
+      shader.uniforms.uMarsHorizonBase = { value: horizonBase };
+      shader.uniforms.uMarsHorizonSun = { value: horizonSun };
+
+      shader.vertexShader = shader.vertexShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+          varying vec3 vMarsWorldPos;`
+        )
+        .replace(
+          '#include <project_vertex>',
+          `#include <project_vertex>
+          vMarsWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;`
+        );
+
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          '#include <map_pars_fragment>',
+          `#include <map_pars_fragment>
+          uniform sampler2D uMicroDetailMap;
+          ${MARS_ATMOSPHERE_PARS_GLSL}
+          varying vec3 vMarsWorldPos;`
+        )
+        .replace(
+          '#include <map_fragment>',
+          `float uMarsMicroFade = 0.0;
+          vec3 uMarsMicroSample = vec3(0.5);
+          #ifdef USE_MAP
+            vec2 uvPrimary = vMapUv;
+            vec2 uvMacro = vec2(
+              vMapUv.x * 0.37 - vMapUv.y * 0.23 + 0.17,
+              vMapUv.x * 0.23 + vMapUv.y * 0.37 - 0.31
+            );
+            vec4 regPrimary = texture2D(map, uvPrimary);
+            vec4 regMacro = texture2D(map, uvMacro);
+            float marsViewDistMap = length(vViewPosition);
+            float macroBlend = 0.38 + 0.30 * smoothstep(24.0, 140.0, marsViewDistMap);
+            vec4 sampledDiffuseColor = mix(regPrimary, regMacro, macroBlend);
+            diffuseColor *= sampledDiffuseColor;
+
+            uMarsMicroFade = 1.0 - smoothstep(14.0, 52.0, marsViewDistMap);
+            if (uMarsMicroFade > 0.005) {
+              vec2 microUv = vMarsWorldPos.xz * 0.58;
+              uMarsMicroSample = texture2D(uMicroDetailMap, microUv).rgb;
+              diffuseColor.rgb *= (1.0 + (uMarsMicroSample.r - 0.5) * 0.34 * uMarsMicroFade);
+            }
+          #endif`
+        )
+        .replace(
+          '#include <normal_fragment_maps>',
+          `#include <normal_fragment_maps>
+          #ifdef USE_NORMALMAP_TANGENTSPACE
+            if (uMarsMicroFade > 0.005) {
+              vec2 microSlope = (uMarsMicroSample.gb - 0.5) * (0.78 * uMarsMicroFade);
+              normal = normalize(normal + tbn[0] * microSlope.x + tbn[1] * microSlope.y);
+            }
+          #endif`
+        )
+        .replace(
+          '#include <opaque_fragment>',
+          `#include <opaque_fragment>
+          vec3 marsViewDir = normalize(vMarsWorldPos - cameraPosition);
+          float marsRadialDist = length(vMarsWorldPos.xz);
+          float marsViewDist = length(vViewPosition);
+          float marsAerialHaze = 1.0 - exp(-pow(marsViewDist * 0.0024, 2.0));
+          float marsEdgeDissolve = smoothstep(255.0, 465.0, marsRadialDist);
+          float marsHorizonMix = clamp(max(marsAerialHaze, marsEdgeDissolve), 0.0, 1.0);
+          gl_FragColor.rgb = mix(gl_FragColor.rgb, computeMarsHorizonScatter(marsViewDir), marsHorizonMix);`
+        );
+    };
 
     this.terrainMesh = new THREE.Mesh(geo, mat);
     this.terrainMesh.receiveShadow = true;
@@ -875,201 +1030,242 @@ export class MarsSurfaceScene {
   }
 
   // =========================================================================
-  // 5. NATURAL MARTIAN REGOLITH (Big Rocks & Glitchy Polyhedra Removed)
+  // 5. SMOOTH WELDED MARTIAN BASALT BOULDERS & COBBLES (2 InstancedMesh Calls)
   // =========================================================================
+  weldGeometryVertices(srcGeo) {
+    const posAttr = srcGeo.attributes.position;
+    const uniquePositions = [];
+    const indexMap = new Map();
+    const indices = [];
+    const count = srcGeo.index ? srcGeo.index.count : posAttr.count;
+
+    for (let k = 0; k < count; k++) {
+      const i = srcGeo.index ? srcGeo.index.getX(k) : k;
+      const x = posAttr.getX(i);
+      const y = posAttr.getY(i);
+      const z = posAttr.getZ(i);
+      const key = `${Math.round(x * 1e4)}_${Math.round(y * 1e4)}_${Math.round(z * 1e4)}`;
+      let vertIdx = indexMap.get(key);
+      if (vertIdx === undefined) {
+        vertIdx = uniquePositions.length / 3;
+        indexMap.set(key, vertIdx);
+        uniquePositions.push(x, y, z);
+      }
+      indices.push(vertIdx);
+    }
+
+    const welded = new THREE.BufferGeometry();
+    welded.setAttribute('position', new THREE.Float32BufferAttribute(uniquePositions, 3));
+    welded.setIndex(indices);
+    return welded;
+  }
+
+  createSmoothMarsRockGeometry(detail = 2, seedOffset = 4.2) {
+    const base = new THREE.IcosahedronGeometry(1.0, detail);
+    const geo = this.weldGeometryVertices(base);
+    base.dispose();
+
+    const pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const vx = pos.getX(i);
+      const vy = pos.getY(i);
+      const vz = pos.getZ(i);
+      const len = Math.hypot(vx, vy, vz) || 1.0;
+      const nx = vx / len;
+      const ny = vy / len;
+      const nz = vz / len;
+
+      const n1 = this.perlin.noise2D(nx * 1.8 + seedOffset, nz * 1.8 - seedOffset * 0.7);
+      const n2 = this.perlin.noise2D(ny * 2.4 - seedOffset * 0.4, (nx + nz) * 1.6);
+      const lobe = Math.sin(nx * 2.7 + ny * 1.9 + seedOffset) * Math.cos(nz * 2.5 - ny * 1.6);
+      const disp = 1.0 + n1 * 0.22 + n2 * 0.14 + lobe * 0.08;
+
+      let rx = nx * disp * 1.15;
+      let ry = ny * disp * 0.62;
+      let rz = nz * disp * 0.96;
+
+      if (ry < -0.15) {
+        ry = -0.15 + (ry + 0.15) * 0.42;
+      }
+      pos.setXYZ(i, rx, ry, rz);
+    }
+
+    geo.computeVertexNormals();
+    geo.computeBoundingSphere();
+    return geo;
+  }
+
   buildInstancedBouldersAndPebbles() {
-    // Big rocks, fractured boulders, and low-poly dice removed for a clean,
-    // vast, photographic Martian dune terrain.
+    const rand = createSeededRandom(31415);
+    this.rockMeshes = [];
+
+    const populateRockBatch = ({ count, detail, seedOffset, rMin, rMax, scaleMin, scaleMax, castShadow }) => {
+      const geo = this.createSmoothMarsRockGeometry(detail, seedOffset);
+      const mat = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        roughness: 0.90,
+        metalness: 0.06,
+      });
+
+      const inst = new THREE.InstancedMesh(geo, mat, count);
+      inst.castShadow = castShadow;
+      inst.receiveShadow = true;
+
+      const dummy = new THREE.Object3D();
+      const color = new THREE.Color();
+      let placed = 0;
+      let attempts = 0;
+
+      while (placed < count && attempts < count * 8) {
+        attempts++;
+        const angle = rand() * Math.PI * 2;
+        const t = Math.pow(rand(), 0.78);
+        const radius = rMin + t * (rMax - rMin);
+        const x = Math.cos(angle) * radius;
+        const z = Math.sin(angle) * radius;
+
+        // Keep HDU pad, outpost modules, and camera corridors clear
+        if (Math.hypot(x, z) < 18.2 && x > -15.5 && x < 18.5 && z > -9.5 && z < 12.5) continue;
+        if (Math.hypot(x - 1.2, z - 27.5) < 3.2) continue;
+        if (Math.hypot(x - 28.0, z + 6.0) < 3.2) continue;
+
+        const y = this.getTerrainHeight(x, z);
+        const s = scaleMin + Math.pow(rand(), 1.9) * (scaleMax - scaleMin);
+        const sx = s * (0.85 + rand() * 0.45);
+        const sy = s * (0.65 + rand() * 0.42);
+        const sz = s * (0.85 + rand() * 0.45);
+
+        dummy.position.set(x, y - sy * 0.18, z);
+        dummy.rotation.set((rand() - 0.5) * 0.28, rand() * Math.PI * 2, (rand() - 0.5) * 0.28);
+        dummy.scale.set(sx, sy, sz);
+        dummy.updateMatrix();
+        inst.setMatrixAt(placed, dummy.matrix);
+
+        // Blend between dark volcanic basalt and dust-coated ferric sandstone
+        const dustMix = rand();
+        const shade = 0.78 + rand() * 0.36;
+        color.setRGB(
+          (0.30 + dustMix * 0.28) * shade,
+          (0.16 + dustMix * 0.16) * shade,
+          (0.11 + dustMix * 0.10) * shade
+        );
+        inst.setColorAt(placed, color);
+        placed++;
+      }
+
+      inst.count = placed;
+      inst.instanceMatrix.needsUpdate = true;
+      if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
+      inst.computeBoundingSphere();
+
+      this.rockMeshes.push(inst);
+      this.rootGroup.add(inst);
+    };
+
+    // Batch 1: Medium wind-carved Martian basalt boulders
+    populateRockBatch({
+      count: 110,
+      detail: 2,
+      seedOffset: 4.2,
+      rMin: 18.5,
+      rMax: 145.0,
+      scaleMin: 0.28,
+      scaleMax: 1.05,
+      castShadow: true,
+    });
+
+    // Batch 2: Foreground basalt cobbles & gravel clusters
+    populateRockBatch({
+      count: 220,
+      detail: 1,
+      seedOffset: 11.7,
+      rMin: 13.5,
+      rMax: 68.0,
+      scaleMin: 0.08,
+      scaleMax: 0.24,
+      castShadow: false,
+    });
   }
 
   // =========================================================================
-  // 6. NASA MARS ICE HOME HABITAT & SURFACE POWER OUTPOST COMPLEX
+  // 6. NASA HABITAT DEMONSTRATION UNIT (HDU) & SURFACE POWER OUTPOST COMPLEX
   // =========================================================================
+  attachHabitatUnit(hduRoot) {
+    if (!hduRoot || this.isDisposed) {
+      disposeHabitatModelTree(hduRoot);
+      return;
+    }
+
+    if (this.habitatUnitRoot && this.habitatContainer) {
+      this.habitatContainer.remove(this.habitatUnitRoot);
+      disposeHabitatModelTree(this.habitatUnitRoot);
+    }
+
+    this.habitatUnitRoot = hduRoot;
+    this.habitatContainer.add(hduRoot);
+    this.shadowMapDirty = true;
+  }
+
+  loadHabitatUnitModel() {
+    const cached = getCachedCombinedHabitatUnit({
+      targetScale: DEFAULT_HABITAT_METRIC_SCALE,
+      anisotropy: 8,
+    });
+    if (cached) {
+      this.attachHabitatUnit(cached);
+      return;
+    }
+
+    loadCombinedHabitatUnitCached({
+      targetScale: DEFAULT_HABITAT_METRIC_SCALE,
+      anisotropy: 8,
+    })
+      .then((hduRoot) => {
+        if (this.isDisposed) {
+          disposeHabitatModelTree(hduRoot);
+          return;
+        }
+        this.attachHabitatUnit(hduRoot);
+      })
+      .catch((err) => {
+        if (!this.isDisposed) {
+          console.warn('Unable to load NASA Habitat Demonstration Unit GLBs:', err);
+        }
+      });
+  }
+
   buildNASAScienceOutpost() {
     const outpostGroup = new THREE.Group();
     outpostGroup.position.set(0, 0, 0);
 
-    const darkFrameMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4, metalness: 0.85 });
     const legMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.35, metalness: 0.85 });
 
     // =======================================================================
-    // A. CENTRAL NASA INFLATABLE ICE HOME (Translucent Quilted Dome)
+    // A. CENTRAL COMBINED NASA HABITAT DEMONSTRATION UNIT (PART 1 + PART 2)
     // =======================================================================
-    const domeGroup = new THREE.Group();
-    domeGroup.position.set(0, 0, 0);
+    this.habitatContainer = new THREE.Group();
+    this.habitatContainer.position.set(0, 0, 0);
+    outpostGroup.add(this.habitatContainer);
 
-    // 1. Scalloped / Pillow Foundation Torus Collar (Anchored into regolith)
-    const baseCollarMat = new THREE.MeshStandardMaterial({
-      color: 0x8892a0,
-      roughness: 0.70,
-      metalness: 0.25
-    });
-    const collarGeo = new THREE.TorusGeometry(5.3, 0.42, 16, 48);
-    collarGeo.rotateX(Math.PI / 2);
-    const collarMesh = new THREE.Mesh(collarGeo, baseCollarMat);
-    collarMesh.position.y = 0.35;
-    domeGroup.add(collarMesh);
+    // Exterior HDU Airlock Porch, Stairway Floodlight & Warm Martian Dusk Fill
+    const porchFloodLight = new THREE.PointLight(0xffeedd, 4.6, 36, 1.15);
+    porchFloodLight.position.set(0.8, 5.2, 8.2);
+    outpostGroup.add(porchFloodLight);
 
-    // 2. Translucent Frosted Quilted Ice Membrane Shell
-    const iceDomeMat = new THREE.MeshPhysicalMaterial({
-      map: this.textures.iceDome,
-      normalMap: this.textures.iceDomeNormal,
-      normalScale: new THREE.Vector2(1.2, 1.2),
-      color: 0xf0f7fe,
-      emissive: 0x7dd3fc,
-      emissiveIntensity: 0.18,
-      transparent: true,
-      opacity: 0.84,
-      transmission: 0.65,
-      roughness: 0.28,
-      metalness: 0.04,
-      ior: 1.31,
-      thickness: 1.5,
-      depthWrite: false,
-      side: THREE.DoubleSide
-    });
+    const duskFillLight = new THREE.PointLight(0xfcd5b5, 3.0, 36, 1.2);
+    duskFillLight.position.set(8.0, 7.5, 9.2);
+    outpostGroup.add(duskFillLight);
 
-    // Inflatable double-curved bulbous dome: lower vertical belt + upper hemisphere
-    const lowerBulb = new THREE.Mesh(
-      new THREE.CylinderGeometry(5.3, 5.65, 2.6, 36, 6, true),
-      iceDomeMat
-    );
-    lowerBulb.position.y = 1.75;
-    domeGroup.add(lowerBulb);
+    const stairPoolLight = new THREE.SpotLight(0xfff5e6, 4.4, 24, Math.PI / 2.2, 0.7, 1.15);
+    stairPoolLight.position.set(-3.5, 7.0, 7.2);
+    stairPoolLight.target.position.set(-5.6, 0, 6.2);
+    outpostGroup.add(stairPoolLight);
+    outpostGroup.add(stairPoolLight.target);
 
-    const upperDome = new THREE.Mesh(
-      new THREE.SphereGeometry(5.3, 36, 24, 0, Math.PI * 2, 0, Math.PI * 0.5),
-      iceDomeMat
-    );
-    upperDome.position.y = 3.05;
-    domeGroup.add(upperDome);
-
-    // 3. Inner Habitation Decks & Silhouettes (Visible through translucent membrane)
-    const deckMat = new THREE.MeshStandardMaterial({ color: 0x242e3d, roughness: 0.75, metalness: 0.3 });
-
-    // Main Crew Deck Floor
-    const groundDeck = new THREE.Mesh(new THREE.CylinderGeometry(5.1, 5.1, 0.15, 32), deckMat);
-    groundDeck.position.y = 0.45;
-    domeGroup.add(groundDeck);
-
-    // Science Mezzanine Deck Floor
-    const mezDeck = new THREE.Mesh(new THREE.CylinderGeometry(4.1, 4.1, 0.12, 32), deckMat);
-    mezDeck.position.y = 2.95;
-    domeGroup.add(mezDeck);
-
-    // Central Core Tower / Life-Support Avionics Column
-    const corePillar = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.75, 0.85, 5.8, 16),
-      new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.45, metalness: 0.65 })
-    );
-    corePillar.position.y = 3.2;
-    domeGroup.add(corePillar);
-
-    // Laboratory Equipment Racks & Glowing Workstation Silhouettes
-    const rackMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4, metalness: 0.8 });
-    const screenCyan = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
-    const screenAmber = new THREE.MeshBasicMaterial({ color: 0xfef08a });
-
-    for (let r = 0; r < 7; r++) {
-      const rAngle = (r / 7) * Math.PI * 2;
-      const rx = Math.cos(rAngle) * 3.5;
-      const rz = Math.sin(rAngle) * 3.5;
-
-      const rack = new THREE.Mesh(new THREE.BoxGeometry(0.9, 2.1, 0.55), rackMat);
-      rack.position.set(rx, 1.55, rz);
-      rack.rotation.y = -rAngle + Math.PI / 2;
-      domeGroup.add(rack);
-
-      const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.48, 0.32), r % 2 === 0 ? screenCyan : screenAmber);
-      scr.position.set(rx * 0.93, 1.9, rz * 0.93);
-      scr.rotation.y = -rAngle - Math.PI / 2;
-      domeGroup.add(scr);
-    }
-
-    // 4. POWERFUL INTERNAL HABITAT ILLUMINATION (Casting volumetric glow through dome)
-    // Primary Warm Incandescent Living Quarters Core Light
-    const habCoreLight = new THREE.PointLight(0xfffae8, 5.5, 36, 1.1);
-    habCoreLight.position.set(0, 3.6, 0);
-    domeGroup.add(habCoreLight);
-
-    // Secondary Cool Cyan Ice-Scattering Glow
-    const habIceGlow = new THREE.PointLight(0x7dd3fc, 3.2, 24, 1.4);
-    habIceGlow.position.set(0, 5.2, 0);
-    domeGroup.add(habIceGlow);
-
-    // Downward diffuse light casting glowing pool on the ground
-    const groundPoolLight = new THREE.SpotLight(0xfff7ed, 4.2, 18, Math.PI / 2.2, 0.7, 1.2);
-    groundPoolLight.position.set(0, 6.8, 0);
-    groundPoolLight.target.position.set(0, 0, 0);
-    domeGroup.add(groundPoolLight);
-    domeGroup.add(groundPoolLight.target);
+    this.loadHabitatUnitModel();
 
     // =======================================================================
-    // B. PRESSURIZED AIRLOCK VESTIBULE & PRESSURE HATCH (Front-Right)
-    // =======================================================================
-    const airlockGroup = new THREE.Group();
-    // Positioned on the front-right of the dome facing ~45° outward (matching reference photo)
-    const alAngle = 0.78;
-    const alDist = 5.1;
-    airlockGroup.position.set(Math.sin(alAngle) * alDist, 0, Math.cos(alAngle) * alDist);
-    airlockGroup.rotation.y = alAngle;
-
-    // Airlock Outer Tunnel Vestibule Casing
-    const alHousingMat = new THREE.MeshStandardMaterial({
-      color: 0x828c9a,
-      roughness: 0.50,
-      metalness: 0.65
-    });
-    const alHousing = new THREE.Mesh(new THREE.BoxGeometry(1.8, 2.2, 1.5), alHousingMat);
-    alHousing.position.set(0, 1.2, 0.55);
-    airlockGroup.add(alHousing);
-
-    // Heavy-duty Pressure Door Frame
-    const doorFrameMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.35, metalness: 0.85 });
-    const doorFrame = new THREE.Mesh(new THREE.BoxGeometry(1.25, 1.88, 0.12), doorFrameMat);
-    doorFrame.position.set(0, 1.15, 1.34);
-    airlockGroup.add(doorFrame);
-
-    // Pressure Hatch Door (Beveled with small oval window)
-    const hatchDoorMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.40, metalness: 0.55 });
-    const hatchDoor = new THREE.Mesh(new THREE.BoxGeometry(1.02, 1.70, 0.08), hatchDoorMat);
-    hatchDoor.position.set(0, 1.15, 1.40);
-    airlockGroup.add(hatchDoor);
-
-    // Oval Viewing Window on Hatch
-    const alWindow = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.16, 0.16, 0.12, 20),
-      new THREE.MeshPhysicalMaterial({
-        color: 0x0284c7,
-        transmission: 0.85,
-        roughness: 0.1,
-        transparent: true,
-        opacity: 0.8
-      })
-    );
-    alWindow.rotation.x = Math.PI / 2;
-    alWindow.position.set(0, 1.38, 1.42);
-    airlockGroup.add(alWindow);
-
-    // Curved Dog Latch Mechanical Handle
-    const handleMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.25, metalness: 0.9 });
-    const latchHandle = new THREE.Mesh(new THREE.TorusGeometry(0.10, 0.02, 12, 24, Math.PI * 1.5), handleMat);
-    latchHandle.position.set(0.32, 1.10, 1.46);
-    airlockGroup.add(latchHandle);
-
-    // Exterior Status Indicator Light (Green / Nominal)
-    const statusLed = new THREE.Mesh(
-      new THREE.SphereGeometry(0.035, 12, 12),
-      new THREE.MeshBasicMaterial({ color: 0x22c55e })
-    );
-    statusLed.position.set(-0.32, 1.78, 1.46);
-    airlockGroup.add(statusLed);
-
-    domeGroup.add(airlockGroup);
-    outpostGroup.add(domeGroup);
-
-    // =======================================================================
-    // C. DUAL FLEXIBLE UMBILICAL DUCTS (Snaking across the regolith)
+    // B. DUAL FLEXIBLE UMBILICAL DUCTS (HDU Right Excursion Bay -> ECLSS)
     // =======================================================================
     const hoseMat = new THREE.MeshStandardMaterial({
       map: this.textures.corrugated,
@@ -1079,22 +1275,22 @@ export class MarsSurfaceScene {
     });
 
     const curve1 = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(3.8, 0.25, 4.2),
-      new THREE.Vector3(4.7, 0.14, 4.6),
-      new THREE.Vector3(5.8, 0.13, 4.2),
-      new THREE.Vector3(6.7, 0.28, 3.4),
-      new THREE.Vector3(7.3, 0.65, 2.5)
+      new THREE.Vector3(11.0, 0.55, 1.80),
+      new THREE.Vector3(11.9, 0.18, 2.35),
+      new THREE.Vector3(12.7, 0.15, 2.70),
+      new THREE.Vector3(13.3, 0.36, 2.90),
+      new THREE.Vector3(13.9, 0.68, 3.00)
     ]);
     const hose1 = new THREE.Mesh(new THREE.TubeGeometry(curve1, 40, 0.11, 12, false), hoseMat);
     hose1.castShadow = true;
     outpostGroup.add(hose1);
 
     const curve2 = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(4.0, 0.18, 3.9),
-      new THREE.Vector3(5.0, 0.12, 4.2),
-      new THREE.Vector3(6.1, 0.12, 3.7),
-      new THREE.Vector3(6.9, 0.25, 3.0),
-      new THREE.Vector3(7.4, 0.48, 2.2)
+      new THREE.Vector3(10.8, 0.42, 1.45),
+      new THREE.Vector3(11.8, 0.14, 2.05),
+      new THREE.Vector3(12.6, 0.14, 2.40),
+      new THREE.Vector3(13.3, 0.28, 2.60),
+      new THREE.Vector3(14.0, 0.48, 2.70)
     ]);
     const hose2 = new THREE.Mesh(new THREE.TubeGeometry(curve2, 40, 0.08, 12, false), hoseMat);
     hose2.castShadow = true;
@@ -1104,7 +1300,7 @@ export class MarsSurfaceScene {
     // D. LEFT SUPPORT MODULE (Telemetry Container with official NASA logo & gauges)
     // =======================================================================
     const leftModGroup = new THREE.Group();
-    leftModGroup.position.set(-8.6, 0, 0.6);
+    leftModGroup.position.set(-12.0, 0, 1.2);
     leftModGroup.rotation.y = 0.25;
 
     // Aerospace thermal coating container body
@@ -1184,7 +1380,7 @@ export class MarsSurfaceScene {
     // E. RIGHT SUPPORT MODULE (ECLSS / Power Generator with Red Status Light)
     // =======================================================================
     const rightModGroup = new THREE.Group();
-    rightModGroup.position.set(8.5, 0, 2.0);
+    rightModGroup.position.set(15.2, 0, 2.8);
     rightModGroup.rotation.y = -0.32;
 
     // Dual Curved Cylindrical Tank / Generator Casing
@@ -1249,7 +1445,7 @@ export class MarsSurfaceScene {
   // =========================================================================
   buildSurfaceCombustionExperiment() {
     const expGroup = new THREE.Group();
-    expGroup.position.set(-2.8, 0.0, 6.8);
+    expGroup.position.set(-2.6, 0.0, 8.8);
 
     // 1. Heavy-duty Machined Base Stand (Dark Titanium Pedestal)
     const standMat = new THREE.MeshStandardMaterial({
@@ -1290,9 +1486,9 @@ export class MarsSurfaceScene {
     });
     const ductCurve = new THREE.CatmullRomCurve3([
       new THREE.Vector3(0, 0.25, -0.65),
-      new THREE.Vector3(0.8, 0.15, -1.8),
-      new THREE.Vector3(1.6, 0.14, -3.2),
-      new THREE.Vector3(2.2, 0.22, -4.8)
+      new THREE.Vector3(0.45, 0.15, -1.9),
+      new THREE.Vector3(0.95, 0.14, -3.3),
+      new THREE.Vector3(1.40, 0.22, -4.65)
     ]);
     const ductMesh = new THREE.Mesh(new THREE.TubeGeometry(ductCurve, 36, 0.07, 12, false), umbilicalMat);
     ductMesh.castShadow = true;
@@ -1480,8 +1676,9 @@ export class MarsSurfaceScene {
       color: 0xd97742,
       size: 0.065,
       transparent: true,
-      opacity: 0.65,
-      blending: THREE.NormalBlending
+      opacity: 0.58,
+      blending: THREE.NormalBlending,
+      depthWrite: false
     });
 
     this.dustParticles = new THREE.Points(dustGeo, dustMat);
@@ -1489,7 +1686,7 @@ export class MarsSurfaceScene {
 
     // Distant Martian Dust Devil Column (At X = 48, Z = 36)
     this.dustDevilGroup = new THREE.Group();
-    this.dustDevilGroup.position.set(48, 0, 36);
+    this.dustDevilGroup.position.set(48, this.getTerrainHeight(48, 36), 36);
 
     const ddCount = 220;
     const ddGeo = new THREE.BufferGeometry();
@@ -1511,8 +1708,9 @@ export class MarsSurfaceScene {
       color: 0xbd693c,
       size: 0.14,
       transparent: true,
-      opacity: 0.45,
-      blending: THREE.AdditiveBlending
+      opacity: 0.42,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
     });
 
     const ddPoints = new THREE.Points(ddGeo, ddMat);
@@ -1572,14 +1770,15 @@ export class MarsSurfaceScene {
   // =========================================================================
   update(time, dt = 0.016) {
     // 1. Drifting Martian Dust Particles along prevailing wind
+    const stepScale = dt * 60.0;
     if (this.dustParticles) {
       const posArr = this.dustParticles.geometry.attributes.position.array;
       for (let i = 0; i < this.dustParticleData.length; i++) {
         const pd = this.dustParticleData[i];
         const idx = i * 3;
 
-        posArr[idx] += pd.speedX;
-        posArr[idx + 2] += pd.speedZ;
+        posArr[idx] += pd.speedX * stepScale;
+        posArr[idx + 2] += pd.speedZ * stepScale;
         posArr[idx + 1] = pd.baseY + Math.sin(time * 1.5 + pd.bobPhase) * 0.18;
 
         if (posArr[idx] > 45) posArr[idx] = -45;
@@ -1588,11 +1787,12 @@ export class MarsSurfaceScene {
       this.dustParticles.geometry.attributes.position.needsUpdate = true;
     }
 
-    // 2. Dust Devil Rotation & Slow Drift
+    // 2. Dust Devil Rotation & Slow Terrain-Following Drift
     if (this.dustDevilGroup) {
-      this.dustDevilGroup.rotation.y += 0.045;
-      this.dustDevilGroup.position.x = 48 + Math.sin(time * 0.25) * 3.5;
-      this.dustDevilGroup.position.z = 36 + Math.cos(time * 0.20) * 2.5;
+      this.dustDevilGroup.rotation.y += 2.7 * dt;
+      const ddX = 48 + Math.sin(time * 0.25) * 3.5;
+      const ddZ = 36 + Math.cos(time * 0.20) * 2.5;
+      this.dustDevilGroup.position.set(ddX, this.getTerrainHeight(ddX, ddZ), ddZ);
     }
 
     // 3. Lander Mastcam Surveying Sweep
@@ -1644,4 +1844,77 @@ export class MarsSurfaceScene {
       }
     }
   }
+
+  dispose() {
+    this.isDisposed = true;
+    this.rootGroup.traverse((obj) => {
+      if (obj.geometry) obj.geometry.dispose();
+      if (obj.material) {
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        mats.forEach((m) => {
+          if (!m) return;
+          for (const key of Object.keys(m)) {
+            const val = m[key];
+            if (val && typeof val === 'object' && val.isTexture) {
+              val.dispose();
+            }
+          }
+          if (typeof m.dispose === 'function') m.dispose();
+        });
+      }
+    });
+
+    Object.values(this.textures).forEach((entry) => {
+      if (!entry) return;
+      if (typeof entry.dispose === 'function') {
+        entry.dispose();
+      } else {
+        Object.values(entry).forEach((tex) => tex && typeof tex.dispose === 'function' && tex.dispose());
+      }
+    });
+  }
+}
+
+export const MARS_CAMERA_LIMITS = {
+  farPlane: 1200,
+  minDistance: 1.4,
+  maxDistance: 75,
+  minPolarAngle: 0.10,
+  maxPolarAngle: Math.PI * 0.485,
+  maxTargetRadius: 55,
+  maxCameraRadius: 82,
+  minTargetClearance: 0.15,
+  maxTargetAltitude: 18,
+  minCameraClearance: 0.65,
+  maxCameraAltitude: 38,
+};
+
+/**
+ * Keeps camera and OrbitControls target safely inside the detailed Martian exploration zone
+ * and above local regolith elevation so users cannot escape the horizon boundary.
+ */
+export function clampMarsExplorationCamera(camera, target, getTerrainHeightFn) {
+  if (!camera || !target) return false;
+  const sampleHeight = typeof getTerrainHeightFn === 'function' ? getTerrainHeightFn : () => 0;
+
+  const targetHoriz = Math.hypot(target.x, target.z);
+  if (targetHoriz > MARS_CAMERA_LIMITS.maxTargetRadius) {
+    const scale = MARS_CAMERA_LIMITS.maxTargetRadius / targetHoriz;
+    target.x *= scale;
+    target.z *= scale;
+  }
+  const targetFloor = sampleHeight(target.x, target.z) + MARS_CAMERA_LIMITS.minTargetClearance;
+  target.y = THREE.MathUtils.clamp(target.y, targetFloor, MARS_CAMERA_LIMITS.maxTargetAltitude);
+
+  const camHoriz = Math.hypot(camera.position.x, camera.position.z);
+  if (camHoriz > MARS_CAMERA_LIMITS.maxCameraRadius) {
+    const scale = MARS_CAMERA_LIMITS.maxCameraRadius / camHoriz;
+    camera.position.x *= scale;
+    camera.position.z *= scale;
+  }
+  const camFloor = sampleHeight(camera.position.x, camera.position.z) + MARS_CAMERA_LIMITS.minCameraClearance;
+  const clampedY = THREE.MathUtils.clamp(camera.position.y, camFloor, MARS_CAMERA_LIMITS.maxCameraAltitude);
+  const yChanged = Math.abs(clampedY - camera.position.y) > 1e-5;
+  camera.position.y = clampedY;
+  return yChanged;
 }

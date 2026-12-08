@@ -64,7 +64,7 @@ const ENVIRONMENTS: EnvSpec[] = [
     capabilities: [
       '0.38 g partial buoyancy convection model',
       'Sealed vs vented combustion state toggle',
-      '6 surface & avionics camera viewpoints',
+      '5 surface camera viewpoints',
     ],
   },
   {

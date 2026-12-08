@@ -21,7 +21,7 @@ const MOON_SHORTCUTS = [
 
 const MOON_VIEWPOINTS = [
   { id: 'panorama', label: 'Panorama' },
-  { id: 'habitat', label: 'Ice Home Dome' },
+  { id: 'habitat', label: 'NASA HDU Habitat' },
   { id: 'power', label: 'SOLA Power Grid' },
   { id: 'combustion', label: 'LUCI Chamber' },
 ] as const;

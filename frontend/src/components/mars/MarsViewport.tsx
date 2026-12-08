@@ -3,7 +3,11 @@
 import React, { useEffect, useRef, forwardRef, useImperativeHandle } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { MarsSurfaceScene } from '@/three/MarsSurfaceScene.js';
+import {
+  MarsSurfaceScene,
+  MARS_CAMERA_LIMITS,
+  clampMarsExplorationCamera,
+} from '@/three/MarsSurfaceScene.js';
 
 export interface MarsHandle {
   transitionToView: (view: 'panorama' | 'habitat' | 'chamber' | 'dunes') => void;
@@ -42,10 +46,10 @@ const MarsViewport = forwardRef<MarsHandle, {}>(function MarsViewport(_props, re
   });
 
   const views = {
-    panorama: { pos: new THREE.Vector3(0.5, 3.8, 19.5), target: new THREE.Vector3(0, 2.5, 0) },
-    habitat: { pos: new THREE.Vector3(-1.8, 2.2, 5.2), target: new THREE.Vector3(0, 2.0, 0) },
-    chamber: { pos: new THREE.Vector3(12.2, 1.6, -4.5), target: new THREE.Vector3(13.8, 1.2, -6.0) },
-    dunes: { pos: new THREE.Vector3(22.0, 4.5, 28.0), target: new THREE.Vector3(0, 0, 0) },
+    panorama: { pos: new THREE.Vector3(1.2, 5.2, 27.5), target: new THREE.Vector3(0.4, 4.0, 1.5) },
+    habitat: { pos: new THREE.Vector3(7.5, 4.4, 17.8), target: new THREE.Vector3(0.8, 4.2, 0.5) },
+    chamber: { pos: new THREE.Vector3(-2.6, 1.65, 11.6), target: new THREE.Vector3(-2.6, 1.35, 8.8) },
+    dunes: { pos: new THREE.Vector3(24.0, 5.0, 30.0), target: new THREE.Vector3(0, 0, 0) },
   };
 
   useImperativeHandle(ref, () => ({
@@ -79,16 +83,22 @@ const MarsViewport = forwardRef<MarsHandle, {}>(function MarsViewport(_props, re
     renderer.toneMappingExposure = 1.15;
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 600);
-    camera.position.set(0.5, 3.8, 19.5);
+    const camera = new THREE.PerspectiveCamera(
+      52,
+      window.innerWidth / window.innerHeight,
+      0.1,
+      MARS_CAMERA_LIMITS.farPlane
+    );
+    camera.position.set(1.2, 5.2, 27.5);
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
-    controls.target.set(0, 2.5, 0);
-    controls.maxPolarAngle = Math.PI * 0.495;
-    controls.minDistance = 1.0;
-    controls.maxDistance = 120.0;
+    controls.target.set(0.4, 4.0, 1.5);
+    controls.minPolarAngle = MARS_CAMERA_LIMITS.minPolarAngle;
+    controls.maxPolarAngle = MARS_CAMERA_LIMITS.maxPolarAngle;
+    controls.minDistance = MARS_CAMERA_LIMITS.minDistance;
+    controls.maxDistance = MARS_CAMERA_LIMITS.maxDistance;
 
     const marsScene = new MarsSurfaceScene(scene);
 
@@ -122,9 +132,17 @@ const MarsViewport = forwardRef<MarsHandle, {}>(function MarsViewport(_props, re
         controls.update();
         if (progress >= 1.0) app.isTransitioning = false;
       } else {
+        const sampleH = (x: number, z: number) => marsScene.getTerrainHeight(x, z);
+        clampMarsExplorationCamera(camera, controls.target, sampleH);
         controls.update();
+        if (clampMarsExplorationCamera(camera, controls.target, sampleH)) {
+          camera.lookAt(controls.target);
+        }
       }
 
+      if (marsScene.consumeShadowMapDirty()) {
+        renderer.shadowMap.needsUpdate = true;
+      }
       marsScene.update(now * 0.001, dt);
       renderer.render(scene, camera);
     };
@@ -134,6 +152,7 @@ const MarsViewport = forwardRef<MarsHandle, {}>(function MarsViewport(_props, re
     return () => {
       if (app.rafId) cancelAnimationFrame(app.rafId);
       window.removeEventListener('resize', onResize);
+      marsScene.dispose();
       renderer.dispose();
       controls.dispose();
     };

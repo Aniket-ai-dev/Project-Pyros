@@ -32,10 +32,9 @@ const EARTH_GRAVITY_MS2 = 9.80665;
 
 const MARS_VIEWPOINTS = [
   { id: 'panorama', label: 'Panorama' },
-  { id: 'habitat', label: 'Habitat Dome' },
+  { id: 'habitat', label: 'NASA HDU Habitat' },
   { id: 'combustion', label: 'Combustion Cell' },
   { id: 'lander', label: 'Lander Site' },
-  { id: 'avionics', label: 'Avionics Bay' },
   { id: 'crater', label: 'Jezero Rim' },
 ] as const;
 

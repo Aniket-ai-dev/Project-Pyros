@@ -57,7 +57,7 @@ export default function MarsHUD({ isOpen, onClose, onViewChange }: Props) {
           <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginTop: '10px' }}>
             {[
               { id: 'panorama', label: 'Panorama: Habitat Complex' },
-              { id: 'habitat', label: 'NASA Ice Home Dome' },
+              { id: 'habitat', label: 'NASA HDU Habitat' },
               { id: 'chamber', label: '0.38g Surface Combustion Rig' },
               { id: 'dunes', label: 'Jezero Transverse Dunes' },
             ].map((v) => (

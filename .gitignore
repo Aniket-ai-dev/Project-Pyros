@@ -42,8 +42,10 @@ node_modules/
 dist/
 build/
 .next/
+.next-test/
 out/
 frontend/.next/
+frontend/.next-test/
 frontend/out/
 frontend_legacy_backup/
 npm-debug.log*

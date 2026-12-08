@@ -6,7 +6,11 @@
 
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { MoonBaseScene } from './MoonBaseScene.js';
+import {
+  MoonBaseScene,
+  MOON_CAMERA_LIMITS,
+  clampMoonExplorationCamera,
+} from './MoonBaseScene.js';
 import { CriteriaAuditModal } from '../ui/CriteriaAuditModal.js';
 
 export class MoonBaseApp {
@@ -40,7 +44,7 @@ export class MoonBaseApp {
       down: false
     };
 
-    this.lastTimestamp = 0;
+    this.lastTimestamp = performance.now();
     this.init();
   }
 
@@ -72,7 +76,7 @@ export class MoonBaseApp {
     this.renderer.shadowMap.autoUpdate = false;
     this.renderer.shadowMap.needsUpdate = true;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.15;
+    this.renderer.toneMappingExposure = 1.12;
   }
 
   setupCamera() {
@@ -80,11 +84,11 @@ export class MoonBaseApp {
       50,
       window.innerWidth / window.innerHeight,
       0.1,
-      800
+      MOON_CAMERA_LIMITS.farPlane
     );
     // Scenic elevated panorama view framing the Moon Base and open starry sky
-    this.camera.position.set(-6.2, 6.8, 29.0);
-    this.camera.lookAt(0.0, 2.4, 0.0);
+    this.camera.position.set(-6.5, 7.6, 33.0);
+    this.camera.lookAt(0.4, 4.0, 0.0);
 
     this.userInteracted = false;
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
@@ -92,13 +96,16 @@ export class MoonBaseApp {
     this.controls.dampingFactor = 0.06;
     this.controls.enableRotate = true;
     this.controls.enablePan = true;
+    this.controls.screenSpacePanning = false;
     this.controls.enableZoom = true;
-    this.controls.minDistance = 2.0;
-    this.controls.maxDistance = 68.0;
-    this.controls.maxPolarAngle = Math.PI * 0.48;
-    this.controls.target.set(0.0, 2.4, 0.0);
+    this.controls.minDistance = MOON_CAMERA_LIMITS.minDistance;
+    this.controls.maxDistance = MOON_CAMERA_LIMITS.maxDistance;
+    this.controls.minPolarAngle = MOON_CAMERA_LIMITS.minPolarAngle;
+    this.controls.maxPolarAngle = MOON_CAMERA_LIMITS.maxPolarAngle;
+    this.controls.target.set(0.4, 4.0, 0.0);
     this.controls.addEventListener('start', () => {
       this.userInteracted = true;
+      this.isTransitioning = false;
     });
     this.controls.update();
   }
@@ -108,16 +115,17 @@ export class MoonBaseApp {
       const tag = e.target && e.target.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       switch (e.code) {
-        case 'KeyW': case 'ArrowUp': this.keys.forward = true; this.userInteracted = true; break;
-        case 'KeyS': case 'ArrowDown': this.keys.backward = true; this.userInteracted = true; break;
-        case 'KeyA': case 'ArrowLeft': this.keys.left = true; this.userInteracted = true; break;
-        case 'KeyD': case 'ArrowRight': this.keys.right = true; this.userInteracted = true; break;
+        case 'KeyW': case 'ArrowUp': this.keys.forward = true; this.userInteracted = true; this.isTransitioning = false; break;
+        case 'KeyS': case 'ArrowDown': this.keys.backward = true; this.userInteracted = true; this.isTransitioning = false; break;
+        case 'KeyA': case 'ArrowLeft': this.keys.left = true; this.userInteracted = true; this.isTransitioning = false; break;
+        case 'KeyD': case 'ArrowRight': this.keys.right = true; this.userInteracted = true; this.isTransitioning = false; break;
         case 'Space':
           this.keys.up = true;
           this.userInteracted = true;
+          this.isTransitioning = false;
           e.preventDefault();
           break;
-        case 'ShiftLeft': case 'ShiftRight': this.keys.down = true; this.userInteracted = true; break;
+        case 'ShiftLeft': case 'ShiftRight': this.keys.down = true; this.userInteracted = true; this.isTransitioning = false; break;
       }
     };
     this._onKeyUp = (e) => {
@@ -234,8 +242,8 @@ export class MoonBaseApp {
         // Smoothly glide camera to frame the combustion testbed so the user clearly sees the action!
         this.currentView = 'combustion';
         this.startCinematicTransition(
-          new THREE.Vector3(-2.8, 1.65, 9.6),
-          new THREE.Vector3(-2.8, 1.35, 6.8)
+          new THREE.Vector3(-2.6, 1.65, 11.6),
+          new THREE.Vector3(-2.6, 1.35, 8.8)
         );
 
         if (isChamberVented) {
@@ -387,23 +395,23 @@ export class MoonBaseApp {
     this.currentView = viewType;
     if (viewType === 'combustion') {
       this.startCinematicTransition(
-        new THREE.Vector3(-2.8, 1.65, 9.6),
-        new THREE.Vector3(-2.8, 1.35, 6.8)
+        new THREE.Vector3(-2.6, 1.65, 11.6),
+        new THREE.Vector3(-2.6, 1.35, 8.8)
       );
     } else if (viewType === 'habitat') {
       this.startCinematicTransition(
-        new THREE.Vector3(3.6, 4.4, 14.0),
-        new THREE.Vector3(0.0, 2.4, 0.0)
+        new THREE.Vector3(6.2, 5.4, 19.5),
+        new THREE.Vector3(0.6, 4.2, 0.0)
       );
     } else if (viewType === 'power') {
       this.startCinematicTransition(
-        new THREE.Vector3(14.5, 5.8, 11.8),
-        new THREE.Vector3(6.2, 2.0, 1.5)
+        new THREE.Vector3(20.5, 6.4, 13.8),
+        new THREE.Vector3(12.8, 2.2, 2.4)
       );
     } else {
       this.startCinematicTransition(
-        new THREE.Vector3(-6.2, 6.8, 29.0),
-        new THREE.Vector3(0.0, 2.4, 0.0)
+        new THREE.Vector3(-6.5, 7.6, 33.0),
+        new THREE.Vector3(0.4, 4.0, 0.0)
       );
     }
   }
@@ -439,7 +447,31 @@ export class MoonBaseApp {
     if (moved) {
       this.camera.position.add(this._delta);
       this.controls.target.add(this._delta);
-      if (this.camera.position.y < 0.8) this.camera.position.y = 0.8;
+      this.clampExplorationBounds();
+    }
+  }
+
+  clampExplorationBounds() {
+    if (!this.camera || !this.controls) return;
+    const prevCamX = this.camera.position.x;
+    const prevCamZ = this.camera.position.z;
+    const prevTargetX = this.controls.target.x;
+    const prevTargetY = this.controls.target.y;
+    const prevTargetZ = this.controls.target.z;
+
+    const sampleHeight = this.moonScene && typeof this.moonScene.getTerrainHeight === 'function'
+      ? (x, z) => this.moonScene.getTerrainHeight(x, z)
+      : undefined;
+    const yAdjusted = clampMoonExplorationCamera(this.camera, this.controls.target, sampleHeight);
+    const posAdjusted =
+      yAdjusted ||
+      Math.abs(this.camera.position.x - prevCamX) > 1e-5 ||
+      Math.abs(this.camera.position.z - prevCamZ) > 1e-5 ||
+      Math.abs(this.controls.target.x - prevTargetX) > 1e-5 ||
+      Math.abs(this.controls.target.y - prevTargetY) > 1e-5 ||
+      Math.abs(this.controls.target.z - prevTargetZ) > 1e-5;
+    if (posAdjusted) {
+      this.camera.lookAt(this.controls.target);
     }
   }
 
@@ -447,6 +479,7 @@ export class MoonBaseApp {
     if (!this.camera || !this.renderer) return;
     this.camera.aspect = window.innerWidth / window.innerHeight;
     this.camera.updateProjectionMatrix();
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
     this.renderer.setSize(window.innerWidth, window.innerHeight);
   }
 
@@ -467,13 +500,21 @@ export class MoonBaseApp {
     if (!this.isTransitioning && !this.userInteracted && this.currentView === 'panorama') {
       const driftX = Math.sin(t * 0.22) * 0.45;
       const driftY = Math.cos(t * 0.18) * 0.22;
-      this.camera.position.set(-6.2 + driftX, 6.8 + driftY, 29.0);
-      this.camera.lookAt(0.0, 2.4, 0.0);
+      this.camera.position.set(-6.5 + driftX, 7.6 + driftY, 33.0);
+      this.camera.lookAt(0.4, 4.0, 0.0);
     } else if (!this.isTransitioning && this.controls) {
+      this.clampExplorationBounds();
       this.controls.update();
+      this.clampExplorationBounds();
     }
 
     if (this.moonScene) {
+      if (
+        typeof this.moonScene.consumeShadowMapDirty === 'function' &&
+        this.moonScene.consumeShadowMapDirty()
+      ) {
+        this.renderer.shadowMap.needsUpdate = true;
+      }
       this.moonScene.update(delta, t);
     }
 

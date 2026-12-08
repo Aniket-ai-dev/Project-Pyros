@@ -88,7 +88,7 @@ export const ENVIRONMENTS: EnvironmentSpec[] = [
     capabilities: [
       '0.38 g partial buoyancy convection model',
       'Sealed vs vented combustion state toggle',
-      '6 surface & avionics camera viewpoints',
+      '5 surface camera viewpoints',
     ],
     image: '/assets/showcase/art_mars_sphere@2x.png',
     previewBadge: 'MARS // 0.38g JEZERO DELTA',

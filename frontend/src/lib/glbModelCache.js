@@ -7,6 +7,17 @@
  */
 
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
+
+let sharedDracoLoader = null;
+
+function getSharedDracoLoader() {
+  if (!sharedDracoLoader) {
+    sharedDracoLoader = new DRACOLoader();
+    sharedDracoLoader.setDecoderPath('/draco/gltf/');
+  }
+  return sharedDracoLoader;
+}
 
 function createInitialState() {
   return {
@@ -126,8 +137,11 @@ async function fetchGlbArrayBuffer(url, knownBytes, state, fetchFn) {
   return arrayBuffer;
 }
 
-function defaultParseGltf(arrayBuffer, resourcePath) {
+function defaultParseGltf(arrayBuffer, resourcePath, { useDraco = false } = {}) {
   const loader = new GLTFLoader();
+  if (useDraco) {
+    loader.setDRACOLoader(getSharedDracoLoader());
+  }
   return new Promise((resolve, reject) => {
     loader.parse(arrayBuffer, resourcePath, resolve, reject);
   });
@@ -183,7 +197,7 @@ export function cloneGltfAsset(parsedAsset) {
 /**
  * Builds a singleton GLB cache API bound to a globalThis key and asset URL.
  */
-export function createGlbModelCache({ globalKey, url, knownBytes, label = 'GLB' }) {
+export function createGlbModelCache({ globalKey, url, knownBytes, label = 'GLB', useDraco = false }) {
   const fallbackState = createInitialState();
 
   function getCacheState() {
@@ -210,7 +224,7 @@ export function createGlbModelCache({ globalKey, url, knownBytes, label = 'GLB' 
         }
 
         emitProgress(state, 92);
-        const gltf = await parseGltfFn(arrayBuffer, '/');
+        const gltf = await parseGltfFn(arrayBuffer, '/', { useDraco });
         if (!gltf || !gltf.scene) {
           throw new Error(`Parsed ${label} GLTF is missing root scene`);
         }
