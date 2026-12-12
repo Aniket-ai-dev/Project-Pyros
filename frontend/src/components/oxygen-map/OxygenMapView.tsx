@@ -574,6 +574,7 @@ export default function OxygenMapView({ fontClassName = '' }: OxygenMapViewProps
         showGuideBtn={false}
         showHudToggleBtn={false}
         showResetCamBtn={false}
+        showControlsBtn={false}
         showFullscreenBtn={true}
       />
 

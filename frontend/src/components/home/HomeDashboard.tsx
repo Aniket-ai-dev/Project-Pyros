@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useOptionalGuide } from '../guide/GuideProvider';
 import SupersonicLaunchLoader from '../views/SupersonicLaunchLoader';
 import MissionHeader, { type BackendHealthStatus } from './MissionHeader';
 import NasaSourcesModal from './NasaSourcesModal';
@@ -32,6 +33,7 @@ interface AuditLike {
 
 export default function HomeDashboard({ fontClassName = '' }: HomeDashboardProps) {
   const router = useRouter();
+  const guide = useOptionalGuide();
   const [selectedId, setSelectedId] = useState<EnvironmentSpec['id']>(DEFAULT_ENV_ID);
   const [backendStatus, setBackendStatus] = useState<BackendHealthStatus>('checking');
   const [showIntro, setShowIntro] = useState(true);
@@ -53,6 +55,14 @@ export default function HomeDashboard({ fontClassName = '' }: HomeDashboardProps
       // Ignore sessionStorage restrictions
     }
   }, []);
+
+  const setOnboardingBlocked = guide?.setOnboardingBlocked;
+  useLayoutEffect(() => {
+    setOnboardingBlocked?.(showIntro);
+    return () => {
+      setOnboardingBlocked?.(false);
+    };
+  }, [setOnboardingBlocked, showIntro]);
 
   const handleIntroComplete = useCallback(() => {
     try {
@@ -160,7 +170,11 @@ export default function HomeDashboard({ fontClassName = '' }: HomeDashboardProps
       const auditOpen = !document
         .getElementById('criteria-audit-modal')
         ?.classList.contains('hidden');
-      if (explorerOpen || auditOpen || sourcesOpen) return;
+      const guideOpen = Boolean(
+        document.getElementById('pyros-guide-hub') ||
+          document.getElementById('pyros-spotlight-tour'),
+      );
+      if (explorerOpen || auditOpen || sourcesOpen || guideOpen) return;
 
       const idx = parseInt(e.key, 10) - 1;
       if (idx >= 0 && idx < ENVIRONMENTS.length) {

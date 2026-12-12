@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useOptionalGuide } from '../guide/GuideProvider';
 
 export type BackendHealthStatus = 'checking' | 'online' | 'fallback';
 
@@ -18,6 +19,7 @@ export default function MissionHeader({
   onOpenScienceMissions,
   onOpenSources,
 }: MissionHeaderProps) {
+  const guide = useOptionalGuide();
   const [statusOpen, setStatusOpen] = useState(false);
   const popoverWrapRef = useRef<HTMLDivElement | null>(null);
 
@@ -179,6 +181,31 @@ export default function MissionHeader({
             <path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3" />
           </svg>
           <span>Sources</span>
+        </button>
+
+        <button
+          type="button"
+          id="btn-platform-guide"
+          className="term-nav-btn term-nav-btn-guide"
+          onClick={() => guide?.openHub('portal')}
+          title="Open beginner-friendly interactive Guide & Screen Tour"
+        >
+          <svg
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+            <line x1="12" y1="17" x2="12.01" y2="17" />
+          </svg>
+          <span>Guide</span>
         </button>
 
         {statusOpen && (

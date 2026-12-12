@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import RoverModelPreloader from '@/components/rover/RoverModelPreloader';
 import ServiceWorkerCleanup from '@/components/layout/ServiceWorkerCleanup';
+import GuideProvider from '@/components/guide/GuideProvider';
 import './globals.css';
 
 export const viewport: Viewport = {
@@ -46,7 +47,7 @@ export default function RootLayout({
       <body className="clean-ui-body">
         <ServiceWorkerCleanup />
         <RoverModelPreloader />
-        {children}
+        <GuideProvider>{children}</GuideProvider>
       </body>
     </html>
   );

@@ -337,11 +337,12 @@ export default function CombustionLabView({ fontClassName = '' }: CombustionLabV
         shortcuts={PHYSICS_SHORTCUTS}
         variant="terminal"
         showAuditBtn
-        showGuideBtn
+        showGuideBtn={false}
         showCombustionDockToggles
         showHudToggleBtn={false}
         showResetCamBtn
         showResetLabel
+        showControlsBtn={false}
         showFullscreenBtn
         showFullscreenLabel
       />

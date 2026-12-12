@@ -31,6 +31,12 @@ export default function ControlsPopover({
     const handleKey = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (
+        document.getElementById('pyros-guide-hub') ||
+        document.getElementById('pyros-spotlight-tour')
+      ) {
+        return;
+      }
       if (e.key === 'h' || e.key === 'H' || e.key === '?') {
         toggle();
       } else if (e.key === 'Escape' && open) {

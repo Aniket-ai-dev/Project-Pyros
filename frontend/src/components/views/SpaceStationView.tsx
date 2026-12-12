@@ -487,13 +487,11 @@ export default function SpaceStationView({ fontClassName = '' }: SpaceStationVie
         showAuditBtn
         showHudToggleBtn
         showReturnExteriorBtn={isInteriorVisible}
-        returnExteriorLabel="Orbital Exterior"
+        returnExteriorLabel="Exterior"
         returnExteriorTitle="Return to Orbital exterior space station view"
         onReturnToExterior={handleReturnToExterior}
         showResetCamBtn
-        showResetLabel
         showFullscreenBtn
-        showFullscreenLabel
       />
 
       {/* Shared Three.js Canvas */}

@@ -3,6 +3,8 @@
 import React from 'react';
 import Link from 'next/link';
 import ControlsPopover, { type ControlShortcut } from './ControlsPopover';
+import { useOptionalGuide } from '../guide/GuideProvider';
+import type { GuideSectionId } from '@/lib/guideCatalog';
 
 export type SimRouteId = 'station' | 'mars' | 'rover' | 'moon' | 'combustion' | 'oxygen-map';
 
@@ -24,6 +26,7 @@ interface SimulationTopBarProps {
   showCombustionDockToggles?: boolean;
   showResetCamBtn?: boolean;
   showResetLabel?: boolean;
+  showControlsBtn?: boolean;
   showFullscreenBtn?: boolean;
   showFullscreenLabel?: boolean;
 }
@@ -55,10 +58,13 @@ export default function SimulationTopBar({
   showCombustionDockToggles = false,
   showResetCamBtn = true,
   showResetLabel = false,
+  showControlsBtn = true,
   showFullscreenBtn = true,
   showFullscreenLabel = false,
 }: SimulationTopBarProps) {
   const isTerminal = variant === 'terminal';
+  const guide = useOptionalGuide();
+  const guideSectionId = activeRoute as GuideSectionId;
 
   return (
     <header className={`pyros-topbar ${isTerminal ? 'pyros-topbar--terminal' : ''}`.trim()}>
@@ -267,7 +273,23 @@ export default function SimulationTopBar({
           </button>
         )}
 
-        <ControlsPopover shortcuts={shortcuts} />
+        {showControlsBtn && <ControlsPopover shortcuts={shortcuts} />}
+
+        <button
+          type="button"
+          id="btn-platform-guide"
+          className={`topbar-btn ${guide?.isHubOpen ? 'is-guide-open' : ''}`.trim()}
+          onClick={() => guide?.openHub(guideSectionId)}
+          title="Open interactive Guide & live screen tour for this simulation"
+          aria-label="Open interactive guide"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+            <line x1="12" y1="17" x2="12.01" y2="17" />
+          </svg>
+          <span className="topbar-btn-label">Guide</span>
+        </button>
 
         {showFullscreenBtn && (
           <button

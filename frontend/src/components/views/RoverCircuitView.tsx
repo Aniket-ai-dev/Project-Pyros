@@ -519,11 +519,11 @@ export default function RoverCircuitView({ fontClassName = '' }: RoverCircuitVie
         showScreenshotBtn
         showHudToggleBtn
         showReturnExteriorBtn={isInteriorVisible}
+        returnExteriorLabel="Exterior"
+        returnExteriorTitle="Return to Mars exterior rover view"
         onReturnToExterior={handleReturnToExterior}
         showResetCamBtn
-        showResetLabel
         showFullscreenBtn
-        showFullscreenLabel
       />
 
       <canvas id="canvas-rover" ref={canvasRef} className="sim-canvas" />
